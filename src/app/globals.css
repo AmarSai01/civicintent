@@ -1,26 +1,161 @@
 @import "tailwindcss";
 
+/* CivicIntent design tokens — "isometric town": deep teal ink on mint, sunflower / coral / aqua accents.
+   Token names are semantic; light only by design (public-service clarity). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --sand: #d9f2ec; /* page ground (mint) */
+  --sand-2: #c3e9df; /* secondary ground, chips */
+  --paper: #ffffff; /* cards */
+  --line: #8cc7b9; /* hairlines */
+  --ink: #0d3b3b; /* text + primary */
+  --ink-2: #0f7a6a; /* accent text */
+  --ink-soft: #3d6262; /* secondary text, 5.7:1 on mint */
+  --ink-strong: #082a2a; /* hover, card shadow */
+  --sun: #ffd23f;
+  --sun-2: #e0a800;
+  --coral: #ff5d73;
+  --aqua: #7fd6c2;
+  --ok: #0b6b45;
+  --ok-bg: #d2f1e1;
+  --warn: #6e4a00;
+  --warn-bg: #fff0bf;
+  --bad: #a3172f;
+  --bad-bg: #ffe0e5;
+  --info-bg: #c9efe6;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-sand: var(--sand);
+  --color-sand-2: var(--sand-2);
+  --color-paper: var(--paper);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-strong: var(--ink-strong);
+  --color-sun: var(--sun);
+  --color-sun-2: var(--sun-2);
+  --color-coral: var(--coral);
+  --color-aqua: var(--aqua);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --color-info-bg: var(--info-bg);
+  --font-sans: var(--font-instrument), var(--font-hind), system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  --radius-card: 24px;
+  /* Named breakpoint for large desktops (1440px+), ordered after lg/xl so it wins */
+  --breakpoint-hd: 90rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  font-size: calc(112.5% * var(--text-scale, 1)); /* 18px base */
+  background: var(--sand);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--sand);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+:lang(hi) body,
+[lang="hi"] {
+  line-height: 1.7;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+/* Focus ring: deep teal ring with a sunflower halo — visible on mint, white and teal surfaces */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--sun);
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--sun);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum";
+  letter-spacing: 0;
+}
+
+/* Chunky "town" surfaces: solid bottom shadow instead of blur */
+.chunk {
+  box-shadow: 0 6px 0 var(--ink);
+}
+.chunk-sm {
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+/* Running ticker */
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker-run {
+  display: inline-flex;
+  animation: ticker 28s linear infinite;
+}
+.ticker:hover .ticker-run,
+.ticker:focus-within .ticker-run,
+.ticker[data-paused="true"] .ticker-run {
+  animation-play-state: paused;
+}
+
+/* Kolam icon line redraw on hover */
+.kolam-line {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 0;
+}
+.group:hover .kolam-line {
+  animation: kolam-redraw 1.1s ease;
+}
+@keyframes kolam-redraw {
+  from {
+    stroke-dashoffset: 160;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Highlight used when the intent engine touches an element */
+[data-engine-active="true"] {
+  outline: 3px solid var(--coral);
+  outline-offset: 4px;
+  border-radius: 12px;
+  transition: outline-color 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ticker-run {
+    animation: none !important;
+  }
 }

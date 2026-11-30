@@ -1,0 +1,93 @@
+"use client";
+
+import { useState } from "react";
+import { Check, Droplets, Landmark, Zap } from "lucide-react";
+import { Button, Card, Container, EmptyState, Notice, PageHeader } from "@/components/ui";
+import { useMe, useStore } from "@/lib/store";
+import { fmtDate, inr, useT } from "@/lib/i18n";
+import type { Bill } from "@/lib/types";
+
+const meta: Record<Bill["kind"], { label: string; labelHi: string; Icon: typeof Zap }> = {
+  electricity: { label: "Electricity", labelHi: "बिजली", Icon: Zap },
+  water: { label: "Water", labelHi: "पानी", Icon: Droplets },
+  "property-tax": { label: "Property tax", labelHi: "संपत्ति कर", Icon: Landmark },
+};
+
+export default function BillsPage() {
+  const t = useT();
+  const me = useMe();
+  const lang = useStore((s) => s.lang);
+  const bills = useStore((s) => s.bills);
+  const payBill = useStore((s) => s.payBill);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ id: string; ok: boolean; text: string } | null>(null);
+  const mine = bills.filter((b) => b.ownerId === me.id).sort((a, b) => Number(!!a.paidOn) - Number(!!b.paidOn) || a.dueOn.localeCompare(b.dueOn));
+
+  return (
+    <>
+      <PageHeader title={t("bills")} lead="Electricity, water and property tax in one place. Pay in one tap; the receipt is saved for you." />
+      <Container className="py-10">
+        {mine.length === 0 ? (
+          <EmptyState title="No bills linked to your account" />
+        ) : (
+          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {mine.map((b) => {
+              const m = meta[b.kind];
+              return (
+                <li key={b.id}>
+                  <Card className="flex h-full flex-col" data-bill={b.kind}>
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-sand-2">
+                        <m.Icon size={22} aria-hidden />
+                      </span>
+                      <div>
+                        <h2 className="text-[1.2rem]">{lang === "hi" ? m.labelHi : m.label}</h2>
+                        <p className="text-[0.88rem] text-ink-soft">{b.provider}</p>
+                      </div>
+                    </div>
+                    <p className="num mt-5 text-[2rem] font-medium">{inr(b.amount)}</p>
+                    <p className="text-[0.92rem] text-ink-soft">
+                      {b.period} · account <span className="num">{b.accountNo}</span>
+                    </p>
+                    <div className="mt-auto pt-5">
+                      {b.paidOn ? (
+                        <p className="inline-flex items-center gap-2 font-medium text-ok">
+                          <Check size={20} aria-hidden /> {t("paid")} · <span className="num">{b.paymentRef}</span>
+                        </p>
+                      ) : (
+                        <>
+                          <p className="mb-3 text-[0.95rem]">
+                            {t("due")} <strong>{fmtDate(b.dueOn)}</strong>
+                          </p>
+                          <Button
+                            className="w-full"
+                            data-action="pay-bill"
+                            disabled={busy === b.id}
+                            onClick={async () => {
+                              setBusy(b.id);
+                              await new Promise((r) => setTimeout(r, 800));
+                              const r = payBill(b.id);
+                              setBusy(null);
+                              setMsg({ id: b.id, ok: r.ok, text: r.ok ? `Paid. Reference ${r.value}.` : r.reason });
+                            }}
+                          >
+                            {busy === b.id ? "Paying…" : `${t("pay")} ${inr(b.amount)}`}
+                          </Button>
+                        </>
+                      )}
+                      {msg?.id === b.id && !msg.ok && (
+                        <div className="mt-3">
+                          <Notice tone="bad">{msg.text}</Notice>
+                        </div>
+                      )}
+                    </div>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Container>
+    </>
+  );
+}
