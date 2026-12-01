@@ -18,7 +18,7 @@ const variants: Record<Variant, string> = {
 };
 
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 text-[1rem] font-semibold transition-[transform,background-color,border-color] duration-150 hover:-translate-y-0.5 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 cursor-pointer";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-[1rem] font-semibold transition-[transform,background-color,border-color] duration-150 hover:-translate-y-0.5 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 cursor-pointer";
 
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }>(
   function Button({ variant = "primary", className, ...props }, ref) {
@@ -30,10 +30,11 @@ export function ButtonLink({ variant = "primary", className, ...props }: Compone
   return <Link className={cx(base, variants[variant], className)} {...props} />;
 }
 
-/** Page column. `wide` lets the header and hero use up to 1400px on large screens (1440px+). */
-export function Container({ children, className, wide = false }: { children: ReactNode; className?: string; wide?: boolean }) {
+/** Page column. One width for header, page banners, content and footer, so every left and right edge lines up
+ * (1200px, and 1400px on screens 1440px and wider). */
+export function Container({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx("mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8", wide && "hd:max-w-[1400px]", className)}>{children}</div>
+    <div className={cx("mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8 hd:max-w-[1400px]", className)}>{children}</div>
   );
 }
 
@@ -107,7 +108,7 @@ export function Field({
 }
 
 export const inputCls =
-  "min-h-12 w-full rounded-2xl border-2 border-ink/55 bg-paper px-4 py-2.5 text-ink placeholder:text-ink-soft/80 focus:border-ink focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-2";
+  "min-h-12 w-full rounded-xl border-2 border-ink/55 bg-paper px-4 py-2.5 text-ink placeholder:text-ink-soft/80 focus:border-ink focus:outline-none focus-visible:outline-3 focus-visible:outline-offset-2";
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
@@ -121,7 +122,7 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 export function Notice({ tone = "info", children }: { tone?: "info" | "ok" | "warn" | "bad"; children: ReactNode }) {
   const t = { info: "bg-info-bg text-ink", ok: "bg-ok-bg text-ok", warn: "bg-warn-bg text-warn", bad: "bg-bad-bg text-bad" }[tone];
   return (
-    <div role={tone === "bad" ? "alert" : "status"} className={cx("rounded-2xl px-4 py-3", t)}>
+    <div role={tone === "bad" ? "alert" : "status"} className={cx("rounded-xl px-4 py-3", t)}>
       {children}
     </div>
   );

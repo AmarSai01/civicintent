@@ -51,7 +51,7 @@ export default function ApplicationDetail({ params }: { params: Promise<{ id: st
       </div>
 
       {app.status === "needs-fix" && (
-        <div className="mt-6 rounded-2xl" data-remark>
+        <div className="mt-6 rounded-xl" data-remark>
           <Notice tone="warn">
             <p className="font-semibold">The officer sent this back for a fix</p>
             <p className="mt-1">{app.remark}</p>

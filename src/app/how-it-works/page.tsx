@@ -154,7 +154,7 @@ function HowItWorks() {
   return (
     <>
       <PageHeader title="How it works" lead="One sentence in, a checked and logged result out. Pick any run from your activity log and replay it stage by stage." />
-      <Container wide className="py-10">
+      <Container className="py-10">
         {/* try it */}
         <section aria-labelledby="try" className="chunk rounded-[var(--radius-card)] bg-paper p-5 sm:p-6">
           <h2 id="try" className="text-[1.4rem]">
@@ -199,7 +199,7 @@ function HowItWorks() {
                       aria-pressed={r.id === run.id}
                       onClick={() => setPicked(r.id)}
                       className={cx(
-                        "flex w-[260px] cursor-pointer flex-col gap-1 rounded-2xl border-2 p-3 text-left",
+                        "flex w-[260px] cursor-pointer flex-col gap-1 rounded-xl border-2 p-3 text-left",
                         r.id === run.id ? "border-ink bg-ink text-paper" : "border-ink/30 bg-paper hover:border-ink",
                       )}
                     >
@@ -228,12 +228,12 @@ function HowItWorks() {
                       key={title}
                       animate={{ y: state === "now" ? -4 : 0 }}
                       className={cx(
-                        "flex flex-col rounded-[22px] border-[2.5px] bg-paper p-4",
+                        "flex flex-col rounded-[var(--radius-card)] border-[2.5px] bg-paper p-4",
                         state === "now" ? "border-coral shadow-[0_6px_0_var(--ink)]" : state === "bad" ? "border-bad bg-bad-bg" : "border-transparent shadow-[0_5px_0_var(--ink)]",
-                        state === "todo" || state === "skip" ? "opacity-60" : "",
+                        state === "todo" || state === "skip" ? "opacity-80" : "",
                       )}
                     >
-                      <span className={cx("grid h-8 w-8 place-items-center rounded-full text-[0.95rem] font-bold", state === "done" ? "bg-ink text-sun" : state === "now" ? "bg-coral" : state === "bad" ? "bg-bad text-paper" : "bg-sand-2")}>
+                      <span className={cx("grid h-8 w-8 place-items-center rounded-full text-[0.95rem] font-bold", state === "done" ? "bg-ink text-sun" : state === "now" ? "bg-coral text-ink-strong" : state === "bad" ? "bg-bad text-paper" : "bg-sand-2")}>
                         {state === "done" ? "✓" : state === "bad" ? "✗" : i + 1}
                       </span>
                       <h3 className="mt-2 text-[1.15rem]">{title}</h3>
@@ -260,7 +260,7 @@ function HowItWorks() {
                     <span>— menu</span>
                     <span>- - - button inside a page</span>
                     <span className="font-bold text-ink">
-                      <span className="text-coral">━</span> engine&apos;s route
+                      <span aria-hidden="true" className="text-coral">━</span> engine&apos;s route
                     </span>
                   </p>
                 </div>
@@ -328,7 +328,7 @@ function HowItWorks() {
           <p className="text-ink-soft">Each ability in SNH-WD-05, and where to see it working.</p>
           <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
             {CHECKS.map((c) => (
-              <li key={c.need} className="chunk grid grid-cols-[2rem_minmax(0,1fr)] gap-3 rounded-[20px] bg-paper p-4">
+              <li key={c.need} className="chunk grid grid-cols-[2rem_minmax(0,1fr)] gap-3 rounded-[var(--radius-card)] bg-paper p-4">
                 <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-ink font-bold text-sun">
                   ✓
                 </span>
@@ -342,7 +342,7 @@ function HowItWorks() {
               </li>
             ))}
           </ul>
-          <p className="mt-6 rounded-2xl border-[2.5px] border-ink bg-sun p-4 font-bold">
+          <p className="mt-6 rounded-xl border-[2.5px] border-ink bg-sun p-4 font-bold">
             Gemini only reads the sentence and fills in what you want. Choosing pages, checking permissions and doing the work is plain code, so it stays predictable. With no internet or no API key, the rule parser takes over in all four languages.
           </p>
         </section>

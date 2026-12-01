@@ -51,7 +51,7 @@ function RoleBadge({ role }: { role: Role }) {
   const t = useT();
   if (role === "citizen") return null;
   return (
-    <span className={cx("hidden rounded-full px-2.5 py-0.5 text-[0.78rem] font-bold tracking-[0.04em] uppercase sm:inline-block", role === "admin" ? "bg-ink text-sun" : "bg-coral text-ink")}>
+    <span className={cx("hidden rounded-full px-2.5 py-0.5 text-[0.78rem] font-bold tracking-[0.04em] uppercase sm:inline-block", role === "admin" ? "bg-ink text-sun" : "bg-coral text-ink-strong")}>
       {t(role === "admin" ? "roleAdmin" : "roleOfficer")}
     </span>
   );
@@ -68,7 +68,7 @@ function AskButton({ className }: { className?: string }) {
         type="button"
         onClick={() => ref.current?.showModal()}
         className={cx(
-          "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-coral px-3.5 font-bold text-ink shadow-[0_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-px",
+          "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-coral px-3.5 font-bold text-ink-strong shadow-[0_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-px",
           className,
         )}
       >
@@ -79,7 +79,7 @@ function AskButton({ className }: { className?: string }) {
         ref={ref}
         aria-labelledby="ask-title"
         onClick={(e) => e.target === e.currentTarget && close()}
-        className="m-auto w-[min(640px,calc(100vw-2rem))] rounded-[24px] border-[3px] border-ink bg-sand p-0 text-ink shadow-[0_10px_0_var(--ink)] backdrop:bg-ink/45"
+        className="m-auto w-[min(640px,calc(100vw-2rem))] rounded-[var(--radius-card)] border-[3px] border-ink bg-sand p-0 text-ink shadow-[0_10px_0_var(--ink)] backdrop:bg-ink/45"
       >
         <div className="p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
@@ -217,7 +217,7 @@ export function SiteHeader() {
   const waiting = useStore((s) => s.applications.filter((a) => a.status === "submitted" || a.status === "under-review").length);
   const count = (href: string) =>
     href === "/officer" && waiting > 0 ? (
-      <span className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-coral px-1.5 text-[0.75rem] font-bold text-ink" aria-label={`${waiting} ${t("waitingCount")}`}>
+      <span className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-coral px-1.5 text-[0.75rem] font-bold text-ink-strong" aria-label={`${waiting} ${t("waitingCount")}`}>
         {waiting}
       </span>
     ) : null;
@@ -234,11 +234,11 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-sand/95 backdrop-blur">
       <div className="hidden border-b border-line/60 bg-sand-2/70 lg:block">
-        <Container wide className="flex min-h-14 items-center justify-end">
+        <Container className="flex min-h-14 items-center justify-end">
           <Controls />
         </Container>
       </div>
-      <Container wide className="flex min-h-[72px] items-center justify-between gap-6">
+      <Container className="flex min-h-[72px] items-center justify-between gap-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <Wordmark />
           <RoleBadge role={me.role} />

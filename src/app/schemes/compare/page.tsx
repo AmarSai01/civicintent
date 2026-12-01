@@ -119,7 +119,7 @@ function Compare() {
               {cols.map((id, i) => (
                 <div key={`a-${i}`} className="border-l-2 border-line/60 p-4">
                   {id && result(id).eligible && (
-                    <Link href="/schemes" className="inline-flex min-h-11 items-center rounded-2xl bg-ink px-4 font-bold text-sun">
+                    <Link href="/schemes" className="inline-flex min-h-11 items-center rounded-xl bg-ink px-4 font-bold text-sun">
                       {tx("Apply", "आवेदन करें", "దరఖాస్తు చేయండి", "விண்ணப்பிக்கவும்")}
                     </Link>
                   )}

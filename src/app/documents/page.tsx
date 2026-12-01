@@ -67,7 +67,7 @@ export default function DocumentsPage() {
               <input id="u-title" className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} />
             </Field>
             <Field id="u-file" label="File" help="Demo only: no file leaves your computer.">
-              <input id="u-file" type="file" className="w-full max-w-full min-w-0 text-[0.95rem] file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-sand-2 file:px-4 file:font-medium" />
+              <input id="u-file" type="file" className="w-full max-w-full min-w-0 text-[0.95rem] file:mr-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-sand-2 file:px-4 file:font-medium" />
             </Field>
             <Button type="submit">
               <Upload size={18} aria-hidden /> Save to locker

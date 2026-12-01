@@ -58,7 +58,7 @@ export default async function OpenGraphImage() {
                 </svg>
               </div>
               <div style={{ display: "flex", fontSize: 52, fontWeight: 800 }}>
-                Civic<span style={{ color: "#0f7a6a" }}>Intent</span>
+                Civic<span style={{ color: "#0d7364" }}>Intent</span>
               </div>
             </div>
             <div style={{ display: "flex", flexDirection: "column", marginTop: 54, fontSize: 98, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2 }}>

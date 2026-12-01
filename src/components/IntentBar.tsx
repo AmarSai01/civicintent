@@ -70,7 +70,7 @@ export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSub
       <label htmlFor={id} className={cx("mb-2.5 block font-medium", big ? "text-[1.15rem]" : "text-[1rem]")}>
         {t("intentLabel")}
       </label>
-      <div className={cx("chunk flex flex-col gap-2 rounded-[20px] border-2 border-ink bg-paper p-2 sm:flex-row sm:flex-wrap sm:items-center", big && "sm:p-2.5")}>
+      <div className={cx("chunk flex flex-col gap-2 rounded-[var(--radius-card)] border-2 border-ink bg-paper p-2 sm:flex-row sm:flex-wrap sm:items-center", big && "sm:p-2.5")}>
         <input
           ref={inputRef}
           id={id}
@@ -88,14 +88,14 @@ export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSub
             onClick={listen}
             aria-pressed={listening}
             className={cx(
-              "inline-flex min-h-14 flex-1 basis-auto items-center justify-center gap-2 rounded-2xl px-4 font-semibold transition-colors sm:flex-none cursor-pointer",
+              "inline-flex min-h-14 flex-1 basis-auto items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-colors sm:flex-none cursor-pointer",
               listening ? "bg-bad text-paper" : "bg-sand-2 text-ink hover:bg-sand",
             )}
           >
             <Mic aria-hidden size={20} />
             {listening ? "…" : t("speak")}
           </button>
-          <button type="submit" className="inline-flex min-h-14 flex-[2] basis-auto items-center justify-center text-center gap-2 rounded-2xl bg-coral px-6 font-bold text-ink transition-transform hover:-translate-y-0.5 active:translate-y-px sm:flex-none cursor-pointer">
+          <button type="submit" className="inline-flex min-h-14 flex-[2] basis-auto items-center justify-center text-center gap-2 rounded-xl bg-coral px-6 font-bold text-ink-strong transition-transform hover:-translate-y-0.5 active:translate-y-px sm:flex-none cursor-pointer">
             {t("doIt")}
             <ArrowRight aria-hidden size={20} />
           </button>

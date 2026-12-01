@@ -13,7 +13,7 @@ const LANGS: { id: Lang; label: string; name: string }[] = [
   { id: "ta", label: "த", name: "தமிழ்" },
 ];
 
-const link = "inline-flex min-h-11 items-center underline decoration-ink/30 underline-offset-4 hover:decoration-ink";
+const link = "inline-flex min-h-11 items-center text-paper underline decoration-aqua/50 underline-offset-4 hover:decoration-sun";
 
 export function SiteFooter() {
   const tx = useTx();
@@ -51,21 +51,21 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="mt-20 border-t-[3px] border-ink bg-sand-2/70">
+    <footer className="mt-20 bg-ink text-paper">
       <Container className="py-10">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.3fr_repeat(3,minmax(0,1fr))]">
           <div>
             <p className="flex items-center gap-2.5 text-[1.3rem] font-bold">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink shadow-[0_3px_0_var(--ink-strong)]">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink-strong ring-2 ring-aqua/40">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--sun)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M3 21h18M4 10h16M12 3 3.5 8h17zM6 10v8M10 10v8M14 10v8M18 10v8M4 18h16" />
                 </svg>
               </span>
               <span>
-                Civic<span className="text-ink-2">Intent</span>
+                Civic<span className="text-aqua">Intent</span>
               </span>
             </p>
-            <p className="mt-3 max-w-sm text-[0.95rem] text-ink-soft">
+            <p className="mt-3 max-w-sm text-[0.95rem] text-sand">
               {tx(
                 "Every office. One walk. A demonstration portal: all people, services, departments and numbers are fictional.",
                 "हर दफ़्तर, एक ही रास्ता। यह एक प्रदर्शन पोर्टल है: सभी लोग, सेवाएँ, विभाग और नंबर काल्पनिक हैं।",
@@ -76,7 +76,7 @@ export function SiteFooter() {
           </div>
           {columns.map((c, i) => (
             <nav key={c.title} aria-label={c.title}>
-              <p className="font-bold">{c.title}</p>
+              <p className="font-bold text-sun">{c.title}</p>
               <ul className="mt-1">
                 {c.links.map(([href, label]) => (
                   <li key={href}>
@@ -96,7 +96,7 @@ export function SiteFooter() {
                           aria-label={l.name}
                           aria-pressed={lang === l.id}
                           onClick={() => setLang(l.id)}
-                          className={cx("min-h-11 min-w-11 cursor-pointer rounded-xl border-2 px-2.5 font-bold", lang === l.id ? "border-ink bg-ink text-sun" : "border-ink/30 bg-paper hover:border-ink")}
+                          className={cx("min-h-11 min-w-11 cursor-pointer rounded-xl border-2 px-2.5 font-bold", lang === l.id ? "border-sun bg-sun text-ink" : "border-aqua/50 bg-transparent text-paper hover:border-sun")}
                         >
                           {l.label}
                         </button>
@@ -109,9 +109,9 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 border-t-2 border-line pt-4 text-[0.92rem] text-ink-soft sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-2 border-t-2 border-aqua/30 pt-4 text-[0.92rem] text-sand sm:flex-row sm:items-center sm:justify-between">
           <label className="inline-flex min-h-11 cursor-pointer items-center gap-2" title="Demo control: the next payment times out once, so you can see the engine retry">
-            <input type="checkbox" className="h-5 w-5 accent-[var(--ink)]" checked={failNext} onChange={(e) => setFailNext(e.target.checked)} />
+            <input type="checkbox" className="h-5 w-5 accent-[var(--sun)]" checked={failNext} onChange={(e) => setFailNext(e.target.checked)} />
             {tx("Demo: next payment fails once", "डेमो: अगला भुगतान एक बार असफल होगा", "డెమో: తదుపరి చెల్లింపు ఒకసారి విఫలమవుతుంది", "டெமோ: அடுத்த பணம் செலுத்துதல் ஒருமுறை தோல்வியடையும்")}
           </label>
           <button
@@ -119,7 +119,7 @@ export function SiteFooter() {
             onClick={() => {
               if (confirm("Reset all demo data to the starting state?")) reset();
             }}
-            className="min-h-11 cursor-pointer self-start rounded-lg underline decoration-ink/30 underline-offset-4 hover:decoration-ink sm:self-auto"
+            className="min-h-11 cursor-pointer self-start rounded-xl underline decoration-aqua/50 underline-offset-4 hover:decoration-sun sm:self-auto"
           >
             {tx("Reset demo data", "डेमो डेटा रीसेट करें", "డెమో డేటాను రీసెట్ చేయండి", "டெமோ தரவை மீட்டமைக்கவும்")}
           </button>

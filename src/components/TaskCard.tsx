@@ -104,7 +104,7 @@ function TaskCard() {
 
   const steps = r.plan?.steps ?? [];
   const saved = r.plan ? Math.max(0, r.plan.manualClicks - steps.length) : 0;
-  const btn = "flex min-h-14 w-full items-center justify-center rounded-2xl border-[2.5px] border-ink px-4 text-[1.05rem] font-bold cursor-pointer transition-transform hover:-translate-y-0.5";
+  const btn = "flex min-h-14 w-full items-center justify-center rounded-xl border-[2.5px] border-ink px-4 text-[1.05rem] font-bold cursor-pointer transition-transform hover:-translate-y-0.5";
 
   return (
     <AnimatePresence>
@@ -118,7 +118,7 @@ function TaskCard() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-x-2 bottom-2 z-50 max-h-[60vh] overflow-y-auto rounded-[28px] border-[3px] border-ink bg-paper sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[440px] hd:right-5 hd:bottom-auto hd:top-[148px] hd:w-[420px] hd:max-h-[calc(100vh-170px)]"
+          className="fixed inset-x-2 bottom-2 z-50 max-h-[60vh] overflow-y-auto rounded-[var(--radius-card)] border-[3px] border-ink bg-paper sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[440px] hd:right-5 hd:bottom-auto hd:top-[148px] hd:w-[420px] hd:max-h-[calc(100vh-170px)]"
           style={{ boxShadow: "0 8px 0 var(--ink)" }}
         >
           <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b-[3px] border-ink bg-sun px-4 py-3">
@@ -167,7 +167,7 @@ function TaskCard() {
                 <p className="mb-3 text-[1.2rem] font-bold">{t(r.clarify.question)}</p>
                 <div className="flex flex-col gap-2.5">
                   {r.clarify.options.map((o, i) => (
-                    <button key={i} type="button" onClick={() => chooseClarify(i)} className="min-h-14 rounded-2xl border-[2.5px] border-ink bg-paper px-4 py-2.5 text-left font-bold hover:bg-sun cursor-pointer">
+                    <button key={i} type="button" onClick={() => chooseClarify(i)} className="min-h-14 rounded-xl border-[2.5px] border-ink bg-paper px-4 py-2.5 text-left font-bold hover:bg-sun cursor-pointer">
                       {t(o.label)}
                     </button>
                   ))}
@@ -207,20 +207,20 @@ function TaskCard() {
 
             {r.phase === "asking" && r.ask && <p className="mt-4 text-[1.25rem] font-bold">{t(r.ask)}</p>}
             {r.message && ["running", "failed", "error"].includes(r.phase) && (
-              <p className={cx("mt-4 rounded-2xl px-4 py-3 text-[1rem]", r.phase === "running" ? "bg-warn-bg text-warn" : "bg-bad-bg text-bad")}>{t(r.message)}</p>
+              <p className={cx("mt-4 rounded-xl px-4 py-3 text-[1rem]", r.phase === "running" ? "bg-warn-bg text-warn" : "bg-bad-bg text-bad")}>{t(r.message)}</p>
             )}
-            {r.phase === "denied" && <p className="mt-4 rounded-2xl bg-bad-bg px-4 py-3 font-bold text-bad">{t(L.deniedMsg)}</p>}
+            {r.phase === "denied" && <p className="mt-4 rounded-xl bg-bad-bg px-4 py-3 font-bold text-bad">{t(L.deniedMsg)}</p>}
             {(r.phase === "paused" || r.phase === "declined") && <p className="mt-4 text-[1.1rem] font-bold">{t(r.phase === "paused" ? L.stoppedMsg : L.declinedMsg)}</p>}
 
             {r.phase === "done" && (
               <>
                 {r.resultId && <p className="num mt-4 text-[1.5rem]">{r.resultId}</p>}
                 {r.resultText && (
-                  <p data-result-text className="mt-4 rounded-2xl border-2 border-ink bg-sun/35 px-4 py-3 text-[1.05rem] font-bold">
+                  <p data-result-text className="mt-4 rounded-xl border-2 border-ink bg-sun/35 px-4 py-3 text-[1.05rem] font-bold">
                     {r.resultText}
                   </p>
                 )}
-                <div className="mt-4 flex items-baseline gap-3 rounded-2xl bg-ink px-4 py-3 text-paper">
+                <div className="mt-4 flex items-baseline gap-3 rounded-xl bg-ink px-4 py-3 text-paper">
                   <b className="text-[2.4rem] leading-none text-sun">{saved}</b>
                   <span className="text-[0.98rem]">{fill(t(L.saved), "m", r.plan?.manualClicks ?? 0)}</span>
                 </div>

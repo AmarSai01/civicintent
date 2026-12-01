@@ -39,7 +39,7 @@ function ForYou() {
       <Card className="h-full">
         <h2 className="text-[1.5rem]">Your review queue</h2>
         <p className="mt-2 text-ink-soft">{queue.length} applications are waiting for a decision.</p>
-        <Link href="/officer" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-ink px-5 font-semibold text-sun">
+        <Link href="/officer" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-ink px-5 font-semibold text-sun">
           Open review queue <ArrowUpRight size={18} aria-hidden />
         </Link>
       </Card>
@@ -50,7 +50,7 @@ function ForYou() {
       <Card className="h-full">
         <h2 className="text-[1.5rem]">Platform activity</h2>
         <p className="mt-2 text-ink-soft">See every action, who took it, and how many clicks CivicIntent saved.</p>
-        <Link href="/activity" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-ink px-5 font-semibold text-sun">
+        <Link href="/activity" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-ink px-5 font-semibold text-sun">
           Open activity <ArrowUpRight size={18} aria-hidden />
         </Link>
       </Card>
@@ -120,7 +120,7 @@ export default function Home() {
       <Ticker items={tickerServices[lang]} />
 
       <section>
-        <Container wide className="grid grid-cols-1 items-center gap-6 py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:py-9 hd:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]">
+        <Container className="grid grid-cols-1 items-center gap-6 py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:py-9 hd:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-1.5 text-[0.95rem] font-semibold">
               <KolamIcon name="bills" size={18} />
@@ -176,7 +176,7 @@ export default function Home() {
                   </li>
                 );
               })}
-              <li>
+              <li className="xl:col-span-2">
                 <Link
                   href="/schemes"
                   className="group flex h-full flex-col justify-between gap-3 rounded-[var(--radius-card)] bg-ink p-5 text-paper transition-transform duration-150 hover:-translate-y-1"
@@ -197,7 +197,7 @@ export default function Home() {
         </Container>
       </section>
 
-      <section aria-labelledby="how" className="border-t-[3px] border-ink bg-sand-2/60 py-16">
+      <section aria-labelledby="how" className="-mb-20 border-t-[3px] border-ink bg-paper py-16">
         <Container>
           <h2 id="how" className="text-[2rem] sm:text-[2.4rem]">
             {t("howTitle")}
@@ -211,7 +211,7 @@ export default function Home() {
                 ["how4t", "how4b"],
               ] as const
             ).map(([tk, bk], i) => (
-              <li key={tk} className="chunk rounded-[var(--radius-card)] bg-paper p-5">
+              <li key={tk} className="chunk rounded-[var(--radius-card)] bg-sand p-5">
                 <span className="inline-grid h-9 w-9 place-items-center rounded-full bg-sun text-[1rem] font-bold">{i + 1}</span>
                 <h3 className="mt-3 text-[1.25rem]">{t(tk)}</h3>
                 <p className="mt-2 text-[0.95rem] text-ink-soft">{t(bk)}</p>

@@ -14,7 +14,7 @@ export function InfoPage({ title, lead, children }: { title: string; lead: strin
       <PageHeader title={title} lead={lead} />
       <Container className="py-10">
         {lang !== "en" && (
-          <p className="mb-6 max-w-3xl rounded-2xl border-2 border-dashed border-ink/40 px-4 py-3 text-ink-soft" lang={lang}>
+          <p className="mb-6 max-w-3xl rounded-xl border-2 border-dashed border-ink/40 px-4 py-3 text-ink-soft" lang={lang}>
             {tx("", "यह पेज अभी अंग्रेज़ी में है।", "ఈ పేజీ ప్రస్తుతం ఇంగ్లీషులో ఉంది.", "இந்தப் பக்கம் தற்போது ஆங்கிலத்தில் உள்ளது.")}
           </p>
         )}

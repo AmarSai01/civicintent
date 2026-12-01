@@ -40,7 +40,7 @@ export default function ReportsPage() {
         <div className="flex flex-wrap items-end gap-3 print:hidden">
           <label className="flex flex-col gap-1.5 font-bold">
             {tx("Month", "महीना", "నెల", "மாதம்")}
-            <select id="report-month" value={month} onChange={(e) => setMonth(e.target.value)} className="min-h-12 rounded-2xl border-2 border-ink/55 bg-paper px-4 font-bold">
+            <select id="report-month" value={month} onChange={(e) => setMonth(e.target.value)} className="min-h-12 rounded-xl border-2 border-ink/55 bg-paper px-4 font-bold">
               {(months.includes(month) ? months : [month, ...months]).map((m) => (
                 <option key={m} value={m}>
                   {monthName(m, lang)}
@@ -75,7 +75,7 @@ export default function ReportsPage() {
             <EmptyState title={`${tx("Nothing in", "कुछ नहीं:", "ఏమీ లేదు:", "எதுவும் இல்லை:")} ${monthName(month, lang)}`}>{tx("Pick another month.", "कोई दूसरा महीना चुनें।", "మరో నెల ఎంచుకోండి.", "வேறு மாதத்தைத் தேர்ந்தெடுக்கவும்.")}</EmptyState>
           </div>
         ) : (
-          <article data-report className="mt-8 max-w-3xl rounded-md bg-paper p-6 sm:p-8" style={{ boxShadow: "0 0 0 2px var(--ink), 0 10px 0 var(--ink)" }}>
+          <article data-report className="mt-8 max-w-3xl rounded-[var(--radius-card)] bg-paper p-6 sm:p-8" style={{ boxShadow: "0 0 0 2px var(--ink), 0 10px 0 var(--ink)" }}>
             <h2 className="text-[1.6rem]">CivicIntent · {monthName(month, lang)}</h2>
             <p className="text-ink-soft">
               {me.name} · {me.town} · {tx("generated", "बनाया गया", "తయారైంది", "உருவாக்கப்பட்டது")} {fmtDate(new Date().toISOString())}

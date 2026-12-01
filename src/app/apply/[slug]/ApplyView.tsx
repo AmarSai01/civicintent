@@ -200,7 +200,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
                       {options.length === 0 && <p className="text-ink-soft">No {docKindLabel[k].en.toLowerCase()} in your locker yet.</p>}
                       <div className="flex flex-col gap-2">
                         {options.map((d) => (
-                          <label key={d.id} className={cx("flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-3 py-2", draft.docIds[k] === d.id ? "bg-info-bg" : "hover:bg-sand-2/60")}>
+                          <label key={d.id} className={cx("flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-3 py-2", draft.docIds[k] === d.id ? "bg-info-bg" : "hover:bg-sand-2/60")}>
                             <input type="radio" name={`doc-${k}`} checked={draft.docIds[k] === d.id} onChange={() => attachDoc(k, d.id)} className="h-5 w-5 accent-[var(--ink)]" />
                             <span className="flex-1">
                               {d.title} <span className="text-[0.85rem] text-ink-soft">· added {d.uploadedOn}</span>
@@ -215,7 +215,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
                           const r = uploadDoc(k, `${docKindLabel[k].en} (new upload)`);
                           if (r.ok) attachDoc(k, r.value.id);
                         }}
-                        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-3 font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink cursor-pointer"
+                        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium underline decoration-ink/30 underline-offset-4 hover:decoration-ink cursor-pointer"
                       >
                         <Upload size={18} aria-hidden /> Upload a new file
                       </button>

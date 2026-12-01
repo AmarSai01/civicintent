@@ -38,7 +38,7 @@ export function FlipBoard({
   return (
     <section
       aria-label="Task progress"
-      className="grid overflow-hidden rounded-[28px] border-[3px] border-ink bg-sun md:grid-cols-[1.35fr_1fr]"
+      className="grid overflow-hidden rounded-[var(--radius-card)] border-[3px] border-ink bg-sun md:grid-cols-[1.35fr_1fr]"
       style={{ boxShadow: "0 8px 0 var(--ink)" }}
     >
       <div className="border-b-[3px] border-ink p-6 md:border-r-[3px] md:border-b-0 md:p-7">
@@ -63,16 +63,16 @@ export function FlipBoard({
         {detail && <p className="mt-2 min-h-7 text-[1.05rem]">{detail}</p>}
         {approval && (
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={approval.onYes} className="min-h-12 cursor-pointer rounded-2xl border-[2.5px] border-ink bg-ink px-5 font-bold text-sun">
+            <button type="button" onClick={approval.onYes} className="min-h-12 cursor-pointer rounded-xl border-[2.5px] border-ink bg-ink px-5 font-bold text-sun">
               {approval.label}
             </button>
-            <button type="button" onClick={approval.onNo} className="min-h-12 cursor-pointer rounded-2xl border-[2.5px] border-ink bg-paper px-5 font-bold text-ink">
+            <button type="button" onClick={approval.onNo} className="min-h-12 cursor-pointer rounded-xl border-[2.5px] border-ink bg-paper px-5 font-bold text-ink">
               Not now
             </button>
           </div>
         )}
         {onAgain && (
-          <button type="button" onClick={onAgain} className="mt-3 min-h-11 cursor-pointer rounded-2xl border-[2.5px] border-ink bg-paper px-4 font-bold">
+          <button type="button" onClick={onAgain} className="mt-3 min-h-11 cursor-pointer rounded-xl border-[2.5px] border-ink bg-paper px-4 font-bold">
             Run again
           </button>
         )}

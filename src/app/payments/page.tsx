@@ -97,7 +97,7 @@ export default function PaymentsPage() {
                     </div>
                   </div>
                   {open && p.reason && (
-                    <div data-why={p.id} className="mt-4 rounded-2xl bg-bad-bg p-4 text-bad">
+                    <div data-why={p.id} className="mt-4 rounded-xl bg-bad-bg p-4 text-bad">
                       <p className="font-bold">{tx("Why it failed", "यह क्यों असफल हुआ", "ఇది ఎందుకు విఫలమైంది", "இது ஏன் தோல்வியடைந்தது")}</p>
                       <p className="mt-1">{p.reason}</p>
                       {canRetry ? (

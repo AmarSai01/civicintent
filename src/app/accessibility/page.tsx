@@ -20,7 +20,7 @@ export default function AccessibilityPage() {
     <InfoPage title="Accessibility" lead="CivicIntent is meant for everyone, including people who find websites hard. This is what it does to help.">
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {FEATURES.map(([title, text]) => (
-          <li key={title} className="chunk rounded-[20px] bg-paper p-5">
+          <li key={title} className="chunk rounded-[var(--radius-card)] bg-paper p-5">
             <p className="text-[1.1rem] font-bold">{title}</p>
             <p className="mt-1 text-ink-soft">{text}</p>
           </li>

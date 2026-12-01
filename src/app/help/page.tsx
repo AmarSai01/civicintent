@@ -31,7 +31,7 @@ export default function HelpPage() {
       <ul className="flex flex-col gap-3">
         {QUESTIONS.map(([q, a]) => (
           <li key={q}>
-            <details className="group chunk rounded-[20px] bg-paper">
+            <details className="group chunk rounded-[var(--radius-card)] bg-paper">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-[1.1rem] font-bold">
                 {q}
                 <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand-2 transition-transform group-open:rotate-45">
