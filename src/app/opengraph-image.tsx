@@ -41,7 +41,7 @@ export default async function OpenGraphImage() {
   ];
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#d9f2ec", color: INK, fontFamily: fonts.length ? "Atkinson" : "sans-serif" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#fff6da", color: INK, fontFamily: fonts.length ? "Atkinson" : "sans-serif" }}>
         <div style={{ display: "flex", height: 64, background: INK, color: SUN, alignItems: "center", paddingLeft: 48, fontSize: 26, fontWeight: 800, letterSpacing: 3, whiteSpace: "nowrap" }}>
           {TICKER}
         </div>
@@ -68,7 +68,7 @@ export default async function OpenGraphImage() {
             <div style={{ display: "flex", marginTop: 30, fontSize: 32, color: "#2a4d4d" }}>Say what you need. It does the rest.</div>
           </div>
           <svg width="540" height="566" viewBox="0 0 540 566">
-            <polygon points="20,330 270,205 520,330 270,455" fill="#c3e9df" stroke="#8cc7b9" strokeWidth={3} />
+            <polygon points="20,330 270,205 520,330 270,455" fill="#ffe9a8" stroke="#e3c66d" strokeWidth={3} />
             {block({ x: 70, y: 330, w: 50, h: 70, top: SUN, left: "#e0a800", right: "#c99700" })}
             {block({ x: 220, y: 260, w: 50, h: 130, top: "#7fd6c2", left: "#4fb8a1", right: "#3a9c87" })}
             {block({ x: 350, y: 310, w: 50, h: 80, top: "#ff5d73", left: "#e04a60", right: "#c43c51" })}

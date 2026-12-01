@@ -197,7 +197,7 @@ export default function Home() {
         </Container>
       </section>
 
-      <section aria-labelledby="how" className="-mb-20 border-t-[3px] border-ink bg-paper py-16">
+      <section aria-labelledby="how" className="-mb-20 border-t-[3px] border-ink bg-sand-2 py-16">
         <Container>
           <h2 id="how" className="text-[2rem] sm:text-[2.4rem]">
             {t("howTitle")}
@@ -211,7 +211,7 @@ export default function Home() {
                 ["how4t", "how4b"],
               ] as const
             ).map(([tk, bk], i) => (
-              <li key={tk} className="chunk rounded-[var(--radius-card)] bg-sand p-5">
+              <li key={tk} className="chunk rounded-[var(--radius-card)] bg-paper p-5">
                 <span className="inline-grid h-9 w-9 place-items-center rounded-full bg-sun text-[1rem] font-bold">{i + 1}</span>
                 <h3 className="mt-3 text-[1.25rem]">{t(tk)}</h3>
                 <p className="mt-2 text-[0.95rem] text-ink-soft">{t(bk)}</p>

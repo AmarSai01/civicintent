@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
-/* CivicIntent design tokens — "isometric town": deep teal ink on mint, sunflower / coral / aqua accents.
+/* CivicIntent design tokens — "isometric town": deep teal ink on haldi (turmeric cream), sunflower / coral / aqua accents.
    Token names are semantic; light only by design (public-service clarity). */
 :root {
   color-scheme: light;
-  --sand: #d9f2ec; /* page ground (mint) */
-  --sand-2: #c3e9df; /* secondary ground, chips */
+  --sand: #fff6da; /* page ground (haldi cream) */
+  --sand-2: #ffe9a8; /* secondary ground: bands, chips, the town's ground */
   --paper: #ffffff; /* cards */
-  --line: #8cc7b9; /* hairlines */
+  --line: #e3c66d; /* hairlines */
   --ink: #0d3b3b; /* text + primary */
   --ink-2: #0d7364; /* accent text */
-  --ink-soft: #2a4d4d; /* secondary text, ~8:1 on mint, ~9.5:1 on white */
+  --ink-soft: #2a4d4d; /* secondary text, ~8.6:1 on haldi, ~9.5:1 on white */
   --ink-strong: #082a2a; /* hover, card shadow */
   --sun: #ffd23f;
   --sun-2: #e0a800;
@@ -19,10 +19,10 @@
   --ok: #0b6b45;
   --ok-bg: #d2f1e1;
   --warn: #6e4a00;
-  --warn-bg: #fff0bf;
+  --warn-bg: #ffd9b3; /* amber, so warnings stand apart from the cream page */
   --bad: #a3172f;
   --bad-bg: #ffe0e5;
-  --info-bg: #c9efe6;
+  --info-bg: #dcefe9; /* soft teal, so info stands apart from the cream page */
 }
 
 @theme inline {
@@ -106,7 +106,7 @@ h3 {
   text-wrap: balance;
 }
 
-/* Focus ring: deep teal ring with a sunflower halo — visible on mint, white and teal surfaces */
+/* Focus ring: deep teal ring with a sunflower halo — visible on cream, white and teal surfaces */
 :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
