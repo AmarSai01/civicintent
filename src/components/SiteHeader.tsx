@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Languages, Menu, Sparkles, X } from "lucide-react";
 import { TEXT_SCALES, useMe, useStore } from "@/lib/store";
 import { useT, type DictKey } from "@/lib/i18n";
@@ -213,6 +214,9 @@ export function SiteHeader() {
   const longNav = useStore((s) => s.lang) === "ta";
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  // where the open menu starts: right under the header, whatever its height (it grows with larger text)
+  const [menuTop, setMenuTop] = useState(73);
   const links = menus[me.role];
   const waiting = useStore((s) => s.applications.filter((a) => a.status === "submitted" || a.status === "under-review").length);
   const count = (href: string) =>
@@ -229,10 +233,11 @@ export function SiteHeader() {
   }
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    if (open && headerRef.current) setMenuTop(Math.round(headerRef.current.getBoundingClientRect().bottom));
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 bg-sand/95 backdrop-blur">
+    <header ref={headerRef} className="sticky top-0 z-40 bg-sand/95 backdrop-blur">
       <div className="hidden border-b border-line/60 bg-sand-2/70 lg:block">
         <Container className="flex min-h-14 items-center justify-end">
           <Controls />
@@ -279,8 +284,9 @@ export function SiteHeader() {
         </button>
         </div>
       </Container>
-      {open && (
-        <div id="mobile-menu" className={cx("fixed inset-x-0 bottom-0 top-[73px] lg:top-[129px] z-40 overflow-y-auto bg-sand", longNav ? "hd:hidden" : "xl:hidden")}>
+      {/* drawn at the page top level: the header's blur would otherwise squeeze this fixed panel to 0px tall */}
+      {open && createPortal(
+        <div id="mobile-menu" style={{ top: menuTop }} className={cx("fixed inset-x-0 bottom-0 z-40 overflow-y-auto bg-sand", longNav ? "hd:hidden" : "xl:hidden")}>
           <Container className="flex flex-col gap-6 py-6">
             <nav aria-label="Main mobile">
               <ul className={cx("flex flex-col gap-1", longNav ? "hd:hidden" : "xl:hidden")}>
@@ -296,7 +302,8 @@ export function SiteHeader() {
             </nav>
             <Controls />
           </Container>
-        </div>
+        </div>,
+        document.body,
       )}
     </header>
   );
