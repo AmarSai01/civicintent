@@ -84,8 +84,14 @@ function titleOf(node: string): Text {
 }
 
 /* ---------------- helpers that animate the real UI ---------------- */
-async function typeField(ctx: ActionContext, key: string, value: string) {
+async function typeField(ctx: ActionContext, key: string, value: string, type = "text") {
   const sel = `[data-field="${key}"]`;
+  // dates, numbers and dropdowns only accept complete values: set them in one go
+  if (type !== "text" && type !== "textarea") {
+    S().setDraftField(key, value);
+    await ctx.touch(sel, 260);
+    return;
+  }
   const step = Math.max(1, Math.ceil(value.length / 14));
   for (let i = step; i < value.length + step; i += step) {
     if (ctx.isStopped()) return;
@@ -155,7 +161,7 @@ const actions: Record<string, ActionDef<A>> = {
         const v = f.profileKey ? p[f.profileKey] : undefined;
         const value = v !== undefined && v !== "" ? String(v) : defaultFor(f.key, f.options, a);
         if (!value) return { ok: false, reason: `I need one more detail: ${f.label}` };
-        await typeField(ctx, f.key, value);
+        await typeField(ctx, f.key, value, f.type);
       }
       return { ok: true, detail: `${s.fields.length} fields` };
     },
