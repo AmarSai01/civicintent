@@ -11,6 +11,7 @@ import { say, type Text } from "@/engine/core";
 import { answerAsk, approvePlan, chooseClarify, closeCard, resumeRun, setNavigator, stopRun, useRun } from "@/engine/civic/run";
 import { cx } from "./ui";
 import type { Lang } from "@/lib/types";
+import type { ParsedIntent } from "@/engine/civic/rules";
 
 const L = {
   understanding: { en: "Understanding…", hi: "समझ रहे हैं…", te: "అర్థం చేసుకుంటోంది…", ta: "புரிந்துகொள்கிறது…" },
@@ -47,6 +48,9 @@ const L = {
 } satisfies Record<string, Text>;
 
 const fill = (t: string, k: string, v: string | number) => t.replace(`{${k}}`, String(v));
+
+/** Which helper understood the request, in words a citizen or judge can read. */
+const sourceName = (p: ParsedIntent) => (p.source === "groq" ? "Groq" : p.source === "gemini" ? (p.model?.includes("lite") ? "Gemini Lite" : "Gemini") : "rules");
 
 function speak(text: string, lang: Lang) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -224,7 +228,7 @@ function TaskCard() {
             )}
 
             {r.parsed && r.phase === "plan" && (
-              <p className="mt-4 text-[0.88rem] text-ink-soft">{fill(t(L.via), "s", r.parsed.source === "gemini" ? "Gemini" : "rules")} · {Math.round(r.parsed.confidence * 100)}%</p>
+              <p className="mt-4 text-[0.88rem] text-ink-soft">{fill(t(L.via), "s", sourceName(r.parsed))} · {Math.round(r.parsed.confidence * 100)}%</p>
             )}
 
             <div className="mt-5 flex flex-col gap-2.5">

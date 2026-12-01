@@ -113,12 +113,15 @@ npm run dev
 
 Open http://localhost:3000.
 
-**Optional: Gemini.** Without a key the rule-based parser handles every request above. To understand any sentence, create a free key in Google AI Studio and add a `.env.local` file:
+**Optional: AI understanding.** Without any key the rule-based parser handles every request above. To understand any sentence, add free keys in a `.env.local` file. Requests try **Gemini Lite → Gemini → Groq → rules** in that order; a model that is busy, rate-limited or slow is skipped for a minute, and repeated sentences are answered from a cache.
 
 ```bash
-GEMINI_API_KEY=your-key
-# optional, defaults to gemini-flash-latest
-GEMINI_MODEL=gemini-flash-latest
+GEMINI_API_KEY=your-google-ai-studio-key
+# optional: models tried in order (default shown)
+GEMINI_MODELS=gemini-flash-lite-latest,gemini-flash-latest
+# optional backup AI, free key from console.groq.com
+GROQ_API_KEY=your-groq-key
+GROQ_MODEL=openai/gpt-oss-20b
 ```
 
 **Demo accounts:** use **Signed in as** in the top bar to switch between Meera (citizen), two citizens named Ravi Kumar, Anita (officer) and Kiran (admin). **Reset demo data** in the footer restores the starting state. All people, services and numbers are fictional.

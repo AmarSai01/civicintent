@@ -9,7 +9,9 @@ export interface ParsedIntent {
   goal: "apply_service" | "pay_bill" | "fix_application" | "check_schemes" | "file_complaint" | "decide_application" | "compare_schemes" | "explain_payment" | "monthly_report" | "open_page" | "unknown";
   slots: Record<string, string>;
   confidence: number;
-  source: "rules" | "gemini";
+  source: "rules" | "gemini" | "groq";
+  /** Which AI model answered (absent for the rule parser). */
+  model?: string;
 }
 
 /** Telugu/Tamil stems per service so inflected words still match (పత్రానికి, சான்றிதழுக்கு). */
