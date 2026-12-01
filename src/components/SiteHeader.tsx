@@ -19,6 +19,11 @@ const languages: { id: Lang; label: string }[] = [
   { id: "ta", label: "தமிழ் (Tamil)" },
 ];
 
+/** Hover on a menu link: it lifts into a white chip with the cards' hard teal shadow.
+ * The teal edge is an inset shadow, not a border, so links keep their width and the menu still fits. */
+const chipHover =
+  "transition-[background-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:bg-paper hover:shadow-[inset_0_0_0_2px_var(--ink),0_3px_0_var(--ink)]";
+
 /** Each role sees the pages that matter to its job, in the order it uses them. */
 const menus: Record<Role, { href: string; key: DictKey }[]> = {
   citizen: [
@@ -258,8 +263,8 @@ export function SiteHeader() {
                     href={n.href}
                     aria-current={active ? "page" : undefined}
                     className={cx(
-                      "inline-flex min-h-11 items-center rounded-full px-4 text-[0.95rem] font-medium transition-colors",
-                      active ? "bg-ink text-sun" : "hover:bg-paper",
+                      "inline-flex min-h-11 items-center rounded-full px-4 text-[0.95rem] font-medium",
+                      active ? "bg-ink text-sun" : chipHover,
                     )}
                   >
                     {t(n.key)}
@@ -292,7 +297,7 @@ export function SiteHeader() {
               <ul className={cx("flex flex-col gap-1", longNav ? "hd:hidden" : "xl:hidden")}>
                 {links.map((n) => (
                   <li key={n.href}>
-                    <Link href={n.href} className="flex min-h-14 items-center rounded-xl px-4 text-[1.2rem] font-medium hover:bg-sand-2">
+                    <Link href={n.href} className={cx("flex min-h-14 items-center rounded-xl px-4 text-[1.2rem] font-medium", path === n.href || path.startsWith(n.href + "/") ? "bg-ink text-sun" : chipHover)}>
                       {t(n.key)}
                       {count(n.href)}
                     </Link>
