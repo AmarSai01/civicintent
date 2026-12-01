@@ -25,7 +25,7 @@ const Answer = z.object({
   appId: z.string().optional(),
   schemes: z.array(z.string()).optional(),
   month: z.string().regex(/^\d{4}-\d{2}$/).optional(),
-  page: z.enum(["applications", "documents", "activity", "bills", "schemes", "complaints", "services", "payments", "reports"]).optional(),
+  page: z.enum(["applications", "documents", "activity", "bills", "schemes", "complaints", "services", "payments", "reports", "officer"]).optional(),
   confidence: z.number().min(0).max(1),
 });
 
@@ -43,7 +43,7 @@ const schema = {
     appId: { type: "string" },
     schemes: { type: "array", items: { type: "string", enum: schemes.map((x) => x.id) } },
     month: { type: "string", description: "YYYY-MM" },
-    page: { type: "string", enum: ["applications", "documents", "activity", "bills", "schemes", "complaints", "services", "payments", "reports"] },
+    page: { type: "string", enum: ["applications", "documents", "activity", "bills", "schemes", "complaints", "services", "payments", "reports", "officer"] },
     confidence: { type: "number" },
   },
   required: ["goal", "confidence"],
@@ -60,7 +60,7 @@ The request may be in English, Hindi, Telugu or Tamil (or mixed). Pick exactly o
 - compare_schemes: compare two or three welfare schemes side by side. Set "schemes" to their ids in the order mentioned: ${schemes.map((x) => `${x.id} (${x.name})`).join("; ")}.
 - explain_payment: find out why a payment failed or did not go through. Set "bill" if the kind is clear.
 - monthly_report: prepare a report or summary of a month's payments and applications. Set "month" as YYYY-MM only if a month is named (today is ${new Date().toISOString().slice(0, 7)}); leave it out for "last month".
-- open_page: just show a page.
+- open_page: just show a page. "officer" is the review queue of applications waiting for an officer's decision; "applications" is the person's own applications.
 - unknown: anything else.
 Never invent values. Set "confidence" between 0 and 1.`;
 

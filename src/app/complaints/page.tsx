@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Card, Container, EmptyState, Field, Notice, PageHeader, inputCls } from "@/components/ui";
+import { Button, Card, Container, EmptyState, Field, Notice, PageHeader, inputCls, cx } from "@/components/ui";
 import { useMe, useStore } from "@/lib/store";
 import { fmtDate, useT } from "@/lib/i18n";
 import type { ComplaintCategory } from "@/lib/types";
@@ -21,7 +21,10 @@ export default function ComplaintsPage() {
   const me = useMe();
   const all = useStore((s) => s.complaints);
   const fileComplaint = useStore((s) => s.fileComplaint);
-  const mine = all.filter((c) => c.ownerId === me.id);
+  const people = useStore((s) => s.people);
+  const staff = me.role !== "citizen";
+  // officers and admins follow every complaint; citizens see their own
+  const mine = staff ? [...all].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : all.filter((c) => c.ownerId === me.id);
   const [category, setCategory] = useState<ComplaintCategory>("water");
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
@@ -30,7 +33,8 @@ export default function ComplaintsPage() {
   return (
     <>
       <PageHeader title={t("complaints")} lead="Report a local problem. It goes straight to the right department, and you can follow it here." />
-      <Container className="grid gap-8 py-10 lg:grid-cols-[1fr_1.1fr]">
+      <Container className={cx("grid gap-8 py-10", !staff && "lg:grid-cols-[1fr_1.1fr]")}>
+        {!staff && (
         <Card className="h-fit">
           <h2 className="text-[1.3rem]">Report a problem</h2>
           <form
@@ -65,8 +69,9 @@ export default function ComplaintsPage() {
             <Button type="submit">Send complaint</Button>
           </form>
         </Card>
+        )}
         <div>
-          <h2 className="text-[1.3rem]">Your complaints</h2>
+          <h2 className="text-[1.3rem]">{staff ? `All complaints (${mine.length})` : "Your complaints"}</h2>
           {mine.length === 0 ? (
             <div className="mt-4">
               <EmptyState title="No complaints yet" />
@@ -80,6 +85,7 @@ export default function ComplaintsPage() {
                       <div>
                         <p className="font-medium">{categories.find((x) => x.id === c.category)?.label}</p>
                         <p className="text-[0.9rem] text-ink-soft">
+                          {staff && <>{people.find((p) => p.id === c.ownerId)?.name} · </>}
                           <span className="num">{c.id}</span> · {c.location} · {fmtDate(c.createdAt)}
                         </p>
                       </div>

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Languages, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Languages, Menu, Sparkles, X } from "lucide-react";
 import { useMe, useStore, type TextScale } from "@/lib/store";
 import { useT, type DictKey } from "@/lib/i18n";
 import { cx, Container } from "./ui";
+import { IntentBar } from "./IntentBar";
 import type { Lang, Role } from "@/lib/types";
 
 /** English is the default; each language is shown in its own script so people can find it. */
@@ -17,16 +18,86 @@ const languages: { id: Lang; label: string }[] = [
   { id: "ta", label: "தமிழ் (Tamil)" },
 ];
 
-const nav: { href: string; key: DictKey; roles: Role[] }[] = [
-  { href: "/services", key: "services", roles: ["citizen", "officer", "admin"] },
-  { href: "/applications", key: "applications", roles: ["citizen"] },
-  { href: "/bills", key: "bills", roles: ["citizen"] },
-  { href: "/schemes", key: "schemes", roles: ["citizen"] },
-  { href: "/complaints", key: "complaints", roles: ["citizen"] },
-  { href: "/documents", key: "documents", roles: ["citizen"] },
-  { href: "/officer", key: "officer", roles: ["officer"] },
-  { href: "/activity", key: "activity", roles: ["admin", "officer", "citizen"] },
-];
+/** Each role sees the pages that matter to its job, in the order it uses them. */
+const menus: Record<Role, { href: string; key: DictKey }[]> = {
+  citizen: [
+    { href: "/services", key: "services" },
+    { href: "/applications", key: "applications" },
+    { href: "/bills", key: "bills" },
+    { href: "/schemes", key: "schemes" },
+    { href: "/complaints", key: "complaints" },
+    { href: "/documents", key: "documents" },
+    { href: "/activity", key: "activity" },
+  ],
+  officer: [
+    { href: "/officer", key: "officer" },
+    { href: "/complaints", key: "complaints" },
+    { href: "/services", key: "services" },
+    { href: "/activity", key: "activity" },
+    { href: "/how-it-works", key: "howItWorks" },
+  ],
+  admin: [
+    { href: "/services", key: "services" },
+    { href: "/officer", key: "officer" },
+    { href: "/payments", key: "navPayments" },
+    { href: "/complaints", key: "complaints" },
+    { href: "/activity", key: "activity" },
+    { href: "/how-it-works", key: "howItWorks" },
+  ],
+};
+
+/** "ADMIN" / "OFFICER" next to the logo, so it is always clear whose view this is. */
+function RoleBadge({ role }: { role: Role }) {
+  const t = useT();
+  if (role === "citizen") return null;
+  return (
+    <span className={cx("hidden rounded-full px-2.5 py-0.5 text-[0.78rem] font-bold tracking-[0.04em] uppercase sm:inline-block", role === "admin" ? "bg-ink text-sun" : "bg-coral text-ink")}>
+      {t(role === "admin" ? "roleAdmin" : "roleOfficer")}
+    </span>
+  );
+}
+
+/** The request box in a dialog, so a request can be made from any page. */
+function AskButton({ className }: { className?: string }) {
+  const t = useT();
+  const ref = useRef<HTMLDialogElement>(null);
+  const close = () => ref.current?.close();
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => ref.current?.showModal()}
+        className={cx(
+          "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-coral px-3.5 font-bold text-ink shadow-[0_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-px",
+          className,
+        )}
+      >
+        <Sparkles size={18} aria-hidden />
+        {t("ask")}
+      </button>
+      <dialog
+        ref={ref}
+        aria-labelledby="ask-title"
+        onClick={(e) => e.target === e.currentTarget && close()}
+        className="m-auto w-[min(640px,calc(100vw-2rem))] rounded-[24px] border-[3px] border-ink bg-sand p-0 text-ink shadow-[0_10px_0_var(--ink)] backdrop:bg-ink/45"
+      >
+        <div className="p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-3">
+            <h2 id="ask-title" className="text-[1.4rem]">
+              {t("askTitle")}
+            </h2>
+            <button type="button" onClick={close} aria-label={t("close")} className="grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-xl bg-sand-2 hover:bg-paper">
+              <X aria-hidden size={20} />
+            </button>
+          </div>
+          <div className="mt-3">
+            <IntentBar size="md" id="ask-intent" autoFocus onSubmitted={close} />
+          </div>
+        </div>
+      </dialog>
+    </>
+  );
+}
 
 /** The CivicIntent logo mark: a public building. */
 export function BuildingIcon({ size = 22, color = "currentColor" }: { size?: number; color?: string }) {
@@ -115,7 +186,14 @@ export function SiteHeader() {
   const longNav = useStore((s) => s.lang) === "ta";
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const links = nav.filter((n) => n.roles.includes(me.role));
+  const links = menus[me.role];
+  const waiting = useStore((s) => s.applications.filter((a) => a.status === "submitted" || a.status === "under-review").length);
+  const count = (href: string) =>
+    href === "/officer" && waiting > 0 ? (
+      <span className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-coral px-1.5 text-[0.75rem] font-bold text-ink" aria-label={`${waiting} ${t("waitingCount")}`}>
+        {waiting}
+      </span>
+    ) : null;
 
   const [lastPath, setLastPath] = useState(path);
   if (path !== lastPath) {
@@ -134,7 +212,10 @@ export function SiteHeader() {
         </Container>
       </div>
       <Container wide className="flex min-h-[72px] items-center justify-between gap-6">
-        <Wordmark />
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Wordmark />
+          <RoleBadge role={me.role} />
+        </div>
         <nav aria-label="Main" className={cx("hidden", longNav ? "hd:block" : "xl:block")}>
           <ul className="flex items-center gap-1 whitespace-nowrap">
             {links.map((n) => {
@@ -150,12 +231,15 @@ export function SiteHeader() {
                     )}
                   >
                     {t(n.key)}
+                    {count(n.href)}
                   </Link>
                 </li>
               );
             })}
           </ul>
         </nav>
+        <div className="flex items-center gap-2">
+        <AskButton />
         <button
           type="button"
           className={cx("inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl bg-sand-2 cursor-pointer", longNav ? "hd:hidden" : "xl:hidden")}
@@ -166,6 +250,7 @@ export function SiteHeader() {
         >
           {open ? <X aria-hidden /> : <Menu aria-hidden />}
         </button>
+        </div>
       </Container>
       {open && (
         <div id="mobile-menu" className={cx("fixed inset-x-0 bottom-0 top-[73px] lg:top-[129px] z-40 overflow-y-auto bg-sand", longNav ? "hd:hidden" : "xl:hidden")}>
@@ -176,6 +261,7 @@ export function SiteHeader() {
                   <li key={n.href}>
                     <Link href={n.href} className="flex min-h-14 items-center rounded-xl px-4 text-[1.2rem] font-medium hover:bg-sand-2">
                       {t(n.key)}
+                      {count(n.href)}
                     </Link>
                   </li>
                 ))}

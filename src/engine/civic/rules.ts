@@ -38,6 +38,7 @@ const RX = {
   compare: /compare|\bvs\.?\s|versus|which is better|तुलना|పోల్చ|పోలిక|ஒப்பிடு|ஒப்பீ/,
   payFailed: /(payment|paid|pay|transaction).*(fail|declin|didn.?t go|did not go|stuck)|(fail|declin)\w*.*(payment|transaction)|(भुगतान|पेमेंट).*(असफल|विफल|फेल)|(असफल|विफल|फेल).*(भुगतान|पेमेंट)|చెల్లింపు.*విఫల|విఫల.*చెల్లింపు|(பணம் செலுத்த|பரிவர்த்தனை).*தோல்வி|தோல்வி.*(பணம்|பரிவர்த்தனை)/,
   report: /monthly (report|summary|statement)|(report|summary|statement).*(month|payments|spent|spending)|(month|payments).*(report|summary|statement)|मासिक रिपोर्ट|महीने की रिपोर्ट|रिपोर्ट.*(महीने|भुगतान)|నెలవారీ నివేదిక|నివేదిక|மாதாந்திர அறிக்கை|அறிக்கை/,
+  pageQueue: /review queue|waiting for (review|approval|a decision)|pending applications|समीक्षा सूची|పరిశీలన జాబితా|பரிசீலனைப் பட்டியல்/,
   pageApps: /my applications|track|status of|मेरे आवेदन|నా దరఖాస్తులు|என் விண்ணப்ப/,
   pageDocs: /document locker|my documents|दस्तावेज़ लॉकर|పత్రాల లాకర్|ஆவணப் பெட்டக/,
   pageActivity: /activity|history|गतिविधि|కార్యకలాప|செயல்பாடு/,
@@ -128,6 +129,7 @@ export function parseRules(raw: string): ParsedIntent {
   );
   if (svc) return out("apply_service", { service: svc.slug }, 0.85);
 
+  if (has(s, RX.pageQueue)) return out("open_page", { page: "officer" }, 0.75);
   if (has(s, RX.pageApps)) return out("open_page", { page: "applications" }, 0.7);
   if (has(s, RX.pageDocs)) return out("open_page", { page: "documents" }, 0.7);
   if (has(s, RX.pageActivity)) return out("open_page", { page: "activity" }, 0.7);

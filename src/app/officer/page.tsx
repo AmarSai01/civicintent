@@ -16,13 +16,14 @@ export default function OfficerPage() {
   const [remarks, setRemarks] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ id: string; ok: boolean; text: string } | null>(null);
 
-  if (me.role !== "officer")
+  if (me.role === "citizen")
     return (
       <Container className="py-16">
         <Notice tone="warn">This page is for officers. Switch to Anita Nair (officer) from the top bar to review applications.</Notice>
       </Container>
     );
 
+  const canDecide = me.role === "officer";
   const queue = apps.filter((a) => a.status === "submitted" || a.status === "under-review").sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const done = apps.filter((a) => a.history.some((h) => h.by === me.name && ["approved", "rejected", "needs-fix"].includes(h.status)));
 
@@ -30,6 +31,11 @@ export default function OfficerPage() {
     <>
       <PageHeader title={t("officer")} lead={`${queue.length} applications waiting. Oldest first.`} />
       <Container className="py-10">
+        {!canDecide && (
+          <div className="mb-6">
+            <Notice>You are viewing the queue as an admin. Only officers can approve, send back or reject, so the decision buttons are hidden.</Notice>
+          </div>
+        )}
         {queue.length === 0 ? (
           <EmptyState title="The queue is empty">New applications will appear here as citizens submit them.</EmptyState>
         ) : (
@@ -51,6 +57,7 @@ export default function OfficerPage() {
                       </div>
                       <StatusBadge status={a.status} />
                     </div>
+                    {canDecide && (
                     <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
                       <Field id={`r-${a.id}`} label="Reason (needed to send back or reject)">
                         <input id={`r-${a.id}`} className={inputCls} value={remarks[a.id] ?? ""} onChange={(e) => setRemarks({ ...remarks, [a.id]: e.target.value })} />
@@ -77,6 +84,7 @@ export default function OfficerPage() {
                         ))}
                       </div>
                     </div>
+                    )}
                     {msg?.id === a.id && !msg.ok && (
                       <div className="mt-3">
                         <Notice tone="bad">{msg.text}</Notice>
