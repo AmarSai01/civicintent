@@ -13,6 +13,14 @@ const dict = {
   documents: { en: "Document locker", hi: "दस्तावेज़ लॉकर", te: "పత్రాల లాకర్", ta: "ஆவணப் பெட்டகம்" },
   officer: { en: "Review queue", hi: "समीक्षा सूची", te: "పరిశీలన జాబితా", ta: "பரிசீலனைப் பட்டியல்" },
   activity: { en: "Activity", hi: "गतिविधि", te: "కార్యకలాపాలు", ta: "செயல்பாடுகள்" },
+  navPayments: { en: "Payments", hi: "भुगतान", te: "చెల్లింపులు", ta: "பணம் செலுத்துதல்" },
+  howItWorks: { en: "How it works", hi: "यह कैसे काम करता है", te: "ఇది ఎలా పనిచేస్తుంది", ta: "இது எப்படி வேலை செய்கிறது" },
+  ask: { en: "Ask", hi: "पूछें", te: "అడగండి", ta: "கேளுங்கள்" },
+  askTitle: { en: "What do you need done?", hi: "आपको क्या काम करवाना है?", te: "మీకు ఏ పని కావాలి?", ta: "உங்களுக்கு என்ன வேலை ஆக வேண்டும்?" },
+  close: { en: "Close", hi: "बंद करें", te: "మూసివేయండి", ta: "மூடு" },
+  roleAdmin: { en: "Admin", hi: "एडमिन", te: "అడ్మిన్", ta: "நிர்வாகி" },
+  roleOfficer: { en: "Officer", hi: "अधिकारी", te: "అధికారి", ta: "அலுவலர்" },
+  waitingCount: { en: "waiting", hi: "प्रतीक्षा में", te: "వేచి ఉన్నాయి", ta: "காத்திருக்கின்றன" },
   engine: { en: "How it works", hi: "यह कैसे काम करता है", te: "ఇది ఎలా పనిచేస్తుంది", ta: "இது எப்படிச் செயல்படுகிறது" },
   textSize: { en: "Text size", hi: "अक्षर आकार", te: "అక్షర పరిమాణం", ta: "எழுத்து அளவு" },
   language: { en: "Language", hi: "भाषा", te: "భాష", ta: "மொழி" },
@@ -113,6 +121,12 @@ export function pick(x: Localized, lang: Lang): string {
   return x[lang] ?? x.en;
 }
 
+/** Inline words for one page: tx("Paid", "भुगतान हुआ", "చెల్లించబడింది", "செலுத்தப்பட்டது"). */
+export function useTx() {
+  const lang = useStore((s) => s.lang);
+  return (en: string, hi: string, te: string, ta: string) => pick({ en, hi, te, ta }, lang);
+}
+
 export function useT() {
   const lang = useStore((s) => s.lang);
   return (k: DictKey) => dict[k][lang];
@@ -140,9 +154,38 @@ export function useLocal() {
   };
 }
 
-/** Form field label in the current language. Telugu/Tamil field labels arrive on Day 4; English until then. */
-export function fieldLabel(f: { label: string; labelHi: string }, lang: Lang) {
-  return lang === "hi" ? f.labelHi : f.label;
+/** Telugu and Tamil form labels, by field key (Hindi lives on the field itself). */
+const fieldTeTa: Record<string, { te: string; ta: string }> = {
+  fullName: { te: "పూర్తి పేరు", ta: "முழுப் பெயர்" },
+  fatherName: { te: "తండ్రి లేదా భర్త పేరు", ta: "தந்தை அல்லது கணவர் பெயர்" },
+  fatherNameOnly: { te: "తండ్రి పేరు", ta: "தந்தை பெயர்" },
+  motherName: { te: "తల్లి పేరు", ta: "தாய் பெயர்" },
+  dob: { te: "పుట్టిన తేదీ", ta: "பிறந்த தேதி" },
+  address: { te: "చిరునామా", ta: "முகவரி" },
+  town: { te: "పట్టణం లేదా గ్రామం", ta: "நகரம் அல்லது கிராமம்" },
+  purpose: { te: "ఉద్దేశ్యం", ta: "நோக்கம்" },
+  occupation: { te: "వృత్తి", ta: "தொழில்" },
+  annualIncome: { te: "కుటుంబ వార్షిక ఆదాయం (₹)", ta: "குடும்ப ஆண்டு வருமானம் (₹)" },
+  yearsLiving: { te: "ఈ చిరునామాలో ఎన్ని సంవత్సరాలు", ta: "இந்த முகவரியில் எத்தனை ஆண்டுகள்" },
+  childName: { te: "బిడ్డ పేరు", ta: "குழந்தையின் பெயர்" },
+  childDob: { te: "బిడ్డ పుట్టిన తేదీ", ta: "குழந்தையின் பிறந்த தேதி" },
+  placeOfBirth: { te: "పుట్టిన స్థలం", ta: "பிறந்த இடம்" },
+  connectionType: { te: "కనెక్షన్ రకం", ta: "இணைப்பு வகை" },
+  businessName: { te: "వ్యాపారం పేరు", ta: "வணிகத்தின் பெயர்" },
+  businessType: { te: "వ్యాపార రకం", ta: "வணிக வகை" },
+  surveyNo: { te: "సర్వే లేదా ప్లాట్ నంబర్", ta: "சர்வே அல்லது மனை எண்" },
+  landAcres: { te: "విస్తీర్ణం (ఎకరాలు)", ta: "பரப்பளவு (ஏக்கர்)" },
+  vehicleClass: { te: "వాహన రకం", ta: "வாகன வகை" },
+  change: { te: "ఏమి మార్చాలి", ta: "எதை மாற்ற வேண்டும்" },
+  details: { te: "మార్పు వివరాలు", ta: "மாற்றத்தின் விவரங்கள்" },
+};
+
+/** Form field label in the current language. Falls back to English for any field without a translation. */
+export function fieldLabel(f: { key?: string; label: string; labelHi: string }, lang: Lang) {
+  if (lang === "hi") return f.labelHi;
+  if (lang === "en" || !f.key) return f.label;
+  const k = f.key === "fatherName" && f.label === "Father's name" ? "fatherNameOnly" : f.key;
+  return fieldTeTa[k]?.[lang] ?? f.label;
 }
 
 export const statusLabel: Record<string, Localized> = {

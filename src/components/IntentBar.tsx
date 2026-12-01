@@ -28,7 +28,7 @@ export const examplePrompts: Record<Lang, string>[] = [
 
 
 /** The request box: hands the sentence to the intent engine (understand → plan → approve → run). */
-export function IntentBar({ size = "lg" }: { size?: "lg" | "md" }) {
+export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSubmitted }: { size?: "lg" | "md"; id?: string; autoFocus?: boolean; onSubmitted?: () => void }) {
   const t = useT();
   const lang = useStore((s) => s.lang);
   const [text, setText] = useState("");
@@ -37,6 +37,7 @@ export function IntentBar({ size = "lg" }: { size?: "lg" | "md" }) {
 
   function run(q: string) {
     void startIntent(q);
+    onSubmitted?.();
   }
 
   function listen() {
@@ -66,13 +67,14 @@ export function IntentBar({ size = "lg" }: { size?: "lg" | "md" }) {
       }}
       className="w-full"
     >
-      <label htmlFor="intent" className={cx("mb-2.5 block font-medium", big ? "text-[1.15rem]" : "text-[1rem]")}>
+      <label htmlFor={id} className={cx("mb-2.5 block font-medium", big ? "text-[1.15rem]" : "text-[1rem]")}>
         {t("intentLabel")}
       </label>
       <div className={cx("chunk flex flex-col gap-2 rounded-[20px] border-2 border-ink bg-paper p-2 sm:flex-row sm:flex-wrap sm:items-center", big && "sm:p-2.5")}>
         <input
           ref={inputRef}
-          id="intent"
+          id={id}
+          autoFocus={autoFocus}
           name="intent"
           autoComplete="off"
           value={text}
@@ -80,20 +82,20 @@ export function IntentBar({ size = "lg" }: { size?: "lg" | "md" }) {
           placeholder={t("intentPlaceholder")}
           className={cx("min-h-14 min-w-0 flex-1 rounded-xl bg-transparent px-3 sm:min-w-[10rem] text-ink placeholder:text-ink-soft/80 focus:outline-none", big ? "text-[1.15rem]" : "text-[1rem]")}
         />
-        <div className="flex shrink-0 gap-2 sm:ml-auto">
+        <div className="flex min-w-0 flex-wrap gap-2 sm:ml-auto sm:shrink-0">
           <button
             type="button"
             onClick={listen}
             aria-pressed={listening}
             className={cx(
-              "inline-flex min-h-14 flex-1 items-center justify-center gap-2 rounded-2xl px-4 font-semibold transition-colors sm:flex-none cursor-pointer",
+              "inline-flex min-h-14 flex-1 basis-auto items-center justify-center gap-2 rounded-2xl px-4 font-semibold transition-colors sm:flex-none cursor-pointer",
               listening ? "bg-bad text-paper" : "bg-sand-2 text-ink hover:bg-sand",
             )}
           >
             <Mic aria-hidden size={20} />
             {listening ? "…" : t("speak")}
           </button>
-          <button type="submit" className="inline-flex min-h-14 flex-[2] items-center justify-center gap-2 rounded-2xl bg-coral px-6 font-bold text-ink transition-transform hover:-translate-y-0.5 active:translate-y-px sm:flex-none cursor-pointer">
+          <button type="submit" className="inline-flex min-h-14 flex-[2] basis-auto items-center justify-center text-center gap-2 rounded-2xl bg-coral px-6 font-bold text-ink transition-transform hover:-translate-y-0.5 active:translate-y-px sm:flex-none cursor-pointer">
             {t("doIt")}
             <ArrowRight aria-hidden size={20} />
           </button>

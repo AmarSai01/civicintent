@@ -1,7 +1,14 @@
 import type { Application, Payment } from "./types";
 import { services } from "./seed";
 
-export const monthName = (ym: string) => new Date(`${ym}-01T00:00:00`).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+export const monthName = (ym: string, lang: string = "en") =>
+  new Date(`${ym}-01T00:00:00`).toLocaleDateString(`${lang}-IN`, { month: "long", year: "numeric" });
+
+/** "2026-11" when today is in December 2026. */
+export function previousMonth(d = new Date()) {
+  const m = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+  return `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, "0")}`;
+}
 
 /** One month of a person's payments and applications, with totals. */
 export function buildReport(ownerId: string, month: string, payments: Payment[], applications: Application[]) {

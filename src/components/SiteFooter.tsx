@@ -2,32 +2,126 @@
 
 import Link from "next/link";
 import { useStore } from "@/lib/store";
-import { Container } from "./ui";
+import { useTx } from "@/lib/i18n";
+import type { Lang } from "@/lib/types";
+import { Container, cx } from "./ui";
+
+const LANGS: { id: Lang; label: string; name: string }[] = [
+  { id: "en", label: "EN", name: "English" },
+  { id: "hi", label: "हिं", name: "हिन्दी" },
+  { id: "te", label: "తె", name: "తెలుగు" },
+  { id: "ta", label: "த", name: "தமிழ்" },
+];
+
+const link = "inline-flex min-h-11 items-center underline decoration-ink/30 underline-offset-4 hover:decoration-ink";
 
 export function SiteFooter() {
+  const tx = useTx();
+  const lang = useStore((s) => s.lang);
+  const setLang = useStore((s) => s.setLang);
   const reset = useStore((s) => s.resetDemo);
   const failNext = useStore((s) => s.gatewayFailNext);
   const setFailNext = useStore((s) => s.setGatewayFailNext);
+
+  const columns: { title: string; links: [string, string][] }[] = [
+    {
+      title: tx("Use the portal", "पोर्टल का उपयोग", "పోర్టల్ వాడండి", "போர்ட்டலைப் பயன்படுத்துங்கள்"),
+      links: [
+        ["/services", tx("Services", "सेवाएँ", "సేవలు", "சேவைகள்")],
+        ["/bills", tx("Pay a bill", "बिल भरें", "బిల్లు చెల్లించండి", "கட்டணம் செலுத்துங்கள்")],
+        ["/schemes", tx("Schemes", "योजनाएँ", "పథకాలు", "திட்டங்கள்")],
+        ["/complaints", tx("Report a problem", "समस्या बताएँ", "సమస్యను తెలియజేయండి", "பிரச்சினையைத் தெரிவிக்கவும்")],
+      ],
+    },
+    {
+      title: tx("Understand it", "इसे समझें", "దీన్ని అర్థం చేసుకోండి", "இதைப் புரிந்துகொள்ளுங்கள்"),
+      links: [
+        ["/how-it-works", tx("How it works", "यह कैसे काम करता है", "ఇది ఎలా పనిచేస్తుంది", "இது எப்படி வேலை செய்கிறது")],
+        ["/about", tx("About CivicIntent", "CivicIntent के बारे में", "CivicIntent గురించి", "CivicIntent பற்றி")],
+        ["/activity", tx("Activity log", "गतिविधि लॉग", "కార్యకలాపాల లాగ్", "செயல்பாட்டுப் பதிவு")],
+      ],
+    },
+    {
+      title: tx("Help", "सहायता", "సహాయం", "உதவி"),
+      links: [
+        ["/help", tx("Help and questions", "सहायता और प्रश्न", "సహాయం, ప్రశ్నలు", "உதவி, கேள்விகள்")],
+        ["/accessibility", tx("Accessibility", "सुलभता", "సులభ వినియోగం", "அணுகல்தன்மை")],
+      ],
+    },
+  ];
+
   return (
-    <footer className="mt-20 border-t border-line/60 bg-sand-2/60">
-      <Container className="flex flex-col gap-4 py-8 text-[0.9rem] text-ink-soft sm:flex-row sm:items-center sm:justify-between">
-        <p>CivicIntent is a demonstration portal. All people, services, departments and numbers are fictional.</p>
-        <div className="flex flex-wrap items-center gap-4">
+    <footer className="mt-20 border-t-[3px] border-ink bg-sand-2/70">
+      <Container className="py-10">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.3fr_repeat(3,minmax(0,1fr))]">
+          <div>
+            <p className="flex items-center gap-2.5 text-[1.3rem] font-bold">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-ink shadow-[0_3px_0_var(--ink-strong)]">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--sun)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 21h18M4 10h16M12 3 3.5 8h17zM6 10v8M10 10v8M14 10v8M18 10v8M4 18h16" />
+                </svg>
+              </span>
+              <span>
+                Civic<span className="text-ink-2">Intent</span>
+              </span>
+            </p>
+            <p className="mt-3 max-w-sm text-[0.95rem] text-ink-soft">
+              {tx(
+                "Every office. One walk. A demonstration portal: all people, services, departments and numbers are fictional.",
+                "हर दफ़्तर, एक ही रास्ता। यह एक प्रदर्शन पोर्टल है: सभी लोग, सेवाएँ, विभाग और नंबर काल्पनिक हैं।",
+                "ప్రతి కార్యాలయం, ఒకే దారి. ఇది ప్రదర్శన పోర్టల్: వ్యక్తులు, సేవలు, శాఖలు, సంఖ్యలు అన్నీ కల్పితం.",
+                "ஒவ்வொரு அலுவலகமும், ஒரே வழி. இது ஒரு செயல்விளக்க போர்ட்டல்: மக்கள், சேவைகள், துறைகள், எண்கள் அனைத்தும் கற்பனையானவை.",
+              )}
+            </p>
+          </div>
+          {columns.map((c, i) => (
+            <nav key={c.title} aria-label={c.title}>
+              <p className="font-bold">{c.title}</p>
+              <ul className="mt-1">
+                {c.links.map(([href, label]) => (
+                  <li key={href}>
+                    <Link href={href} className={link}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+                {i === 2 && (
+                  <li className="mt-1">
+                    <div role="group" aria-label={tx("Language", "भाषा", "భాష", "மொழி")} className="flex flex-wrap gap-1.5">
+                      {LANGS.map((l) => (
+                        <button
+                          key={l.id}
+                          type="button"
+                          lang={l.id}
+                          aria-label={l.name}
+                          aria-pressed={lang === l.id}
+                          onClick={() => setLang(l.id)}
+                          className={cx("min-h-11 min-w-11 cursor-pointer rounded-xl border-2 px-2.5 font-bold", lang === l.id ? "border-ink bg-ink text-sun" : "border-ink/30 bg-paper hover:border-ink")}
+                        >
+                          {l.label}
+                        </button>
+                      ))}
+                    </div>
+                  </li>
+                )}
+              </ul>
+            </nav>
+          ))}
+        </div>
+
+        <div className="mt-8 flex flex-col gap-2 border-t-2 border-line pt-4 text-[0.92rem] text-ink-soft sm:flex-row sm:items-center sm:justify-between">
           <label className="inline-flex min-h-11 cursor-pointer items-center gap-2" title="Demo control: the next payment times out once, so you can see the engine retry">
             <input type="checkbox" className="h-5 w-5 accent-[var(--ink)]" checked={failNext} onChange={(e) => setFailNext(e.target.checked)} />
-            Demo: next payment fails once
+            {tx("Demo: next payment fails once", "डेमो: अगला भुगतान एक बार असफल होगा", "డెమో: తదుపరి చెల్లింపు ఒకసారి విఫలమవుతుంది", "டெமோ: அடுத்த பணம் செலுத்துதல் ஒருமுறை தோல்வியடையும்")}
           </label>
-          <Link href="/how-it-works" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
-            How it works
-          </Link>
           <button
             type="button"
             onClick={() => {
               if (confirm("Reset all demo data to the starting state?")) reset();
             }}
-            className="min-h-11 rounded-lg px-3 underline decoration-ink/30 underline-offset-4 hover:decoration-ink cursor-pointer"
+            className="min-h-11 cursor-pointer self-start rounded-lg underline decoration-ink/30 underline-offset-4 hover:decoration-ink sm:self-auto"
           >
-            Reset demo data
+            {tx("Reset demo data", "डेमो डेटा रीसेट करें", "డెమో డేటాను రీసెట్ చేయండి", "டெமோ தரவை மீட்டமைக்கவும்")}
           </button>
         </div>
       </Container>

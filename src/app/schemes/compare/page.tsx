@@ -7,12 +7,13 @@ import { ButtonLink, Container, EmptyState, PageHeader, cx } from "@/components/
 import { ageOf, useMe } from "@/lib/store";
 import { schemes } from "@/lib/seed";
 import { checkScheme } from "@/lib/eligibility";
-import { useLocal, useT } from "@/lib/i18n";
+import { useLocal, useT, useTx } from "@/lib/i18n";
 import { useUi } from "@/lib/ui";
 import { bestOf, schemeFacts } from "@/lib/compare";
 
 function Compare() {
   const t = useT();
+  const tx = useTx();
   const local = useLocal();
   const me = useMe();
   const params = useSearchParams();
@@ -30,15 +31,16 @@ function Compare() {
   const best = bestOf(ids, (id) => result(id).eligible);
   const cols = [...ids, ...Array(Math.max(0, 3 - ids.length)).fill(null)] as (string | null)[];
 
-  const rows: { label: string; cell: (id: string) => React.ReactNode }[] = [
-    { label: "What you get", cell: (id) => schemes.find((s) => s.id === id)!.benefit },
+  const rows: { id: string; label: string; cell: (id: string) => React.ReactNode }[] = [
+    { id: "What you get", label: tx("What you get", "क्या मिलेगा", "మీకు ఏమి వస్తుంది", "உங்களுக்கு என்ன கிடைக்கும்"), cell: (id) => schemes.find((s) => s.id === id)!.benefit },
     {
-      label: "Can you get it?",
+      id: "Can you get it?",
+      label: tx("Can you get it?", "क्या आपको मिलेगा?", "మీకు వస్తుందా?", "உங்களுக்குக் கிடைக்குமா?"),
       cell: (id) => {
         const r = result(id);
         return (
           <>
-            <span className={cx("inline-flex rounded-full px-3 py-1 text-[0.9rem] font-bold", r.eligible ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad")}>{r.eligible ? "Yes" : "No"}</span>
+            <span className={cx("inline-flex rounded-full px-3 py-1 text-[0.9rem] font-bold", r.eligible ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad")}>{r.eligible ? tx("Yes", "हाँ", "అవును", "ஆம்") : tx("No", "नहीं", "లేదు", "இல்லை")}</span>
             <ul className="mt-2 flex flex-col gap-1 text-[0.95rem]">
               {r.reasons.map((x) => (
                 <li key={x}>{x}</li>
@@ -48,8 +50,8 @@ function Compare() {
         );
       },
     },
-    { label: "What you need", cell: (id) => schemeFacts[id].needs },
-    { label: "Usually takes", cell: (id) => schemeFacts[id].time },
+    { id: "What you need", label: tx("What you need", "क्या चाहिए", "మీకు ఏమి కావాలి", "உங்களுக்கு என்ன தேவை"), cell: (id) => schemeFacts[id].needs },
+    { id: "Usually takes", label: tx("Usually takes", "आमतौर पर समय", "సాధారణంగా పట్టే సమయం", "வழக்கமாக ஆகும் நேரம்"), cell: (id) => schemeFacts[id].time },
   ];
 
   return (
@@ -60,7 +62,7 @@ function Compare() {
         </ButtonLink>
       </PageHeader>
       <Container className="py-10">
-        <div role="group" aria-label="Schemes to compare" className="flex flex-wrap gap-2">
+        <div role="group" aria-label={tx("Schemes to compare", "तुलना के लिए योजनाएँ", "పోల్చాల్సిన పథకాలు", "ஒப்பிட வேண்டிய திட்டங்கள்")} className="flex flex-wrap gap-2">
           {schemes.map((s) => {
             const on = ids.includes(s.id);
             return (
@@ -77,11 +79,11 @@ function Compare() {
             );
           })}
         </div>
-        <p className="mt-3 text-ink-soft">{ids.length}/3 selected</p>
+        <p className="mt-3 text-ink-soft">{ids.length}/3 {tx("selected", "चुनी गईं", "ఎంచుకున్నారు", "தேர்ந்தெடுக்கப்பட்டன")}</p>
 
         {ids.length === 0 ? (
           <div className="mt-6">
-            <EmptyState title="Pick up to 3 schemes to compare">Or ask on the home page: “Compare old age pension, home repair aid and family health cover”.</EmptyState>
+            <EmptyState title={tx("Pick up to 3 schemes to compare", "तुलना के लिए 3 तक योजनाएँ चुनें", "పోల్చడానికి 3 వరకు పథకాలు ఎంచుకోండి", "ஒப்பிட 3 திட்டங்கள் வரை தேர்ந்தெடுக்கவும்")}>Or ask on the home page: “Compare old age pension, home repair aid and family health cover”.</EmptyState>
           </div>
         ) : (
           <div className="mt-6 overflow-x-auto">
@@ -94,20 +96,20 @@ function Compare() {
                       <p className="text-[1.15rem] font-bold">{local(schemes.find((s) => s.id === id)!)}</p>
                       {id === best && (
                         <span data-best className="mt-1 inline-block rounded-full bg-ink px-3 py-0.5 text-[0.85rem] font-bold text-sun">
-                          Biggest benefit for you
+                          {tx("Biggest benefit for you", "आपके लिए सबसे बड़ा लाभ", "మీకు అతిపెద్ద లాభం", "உங்களுக்கு மிகப்பெரிய பலன்")}
                         </span>
                       )}
                     </>
                   ) : (
-                    <p className="text-ink-soft">Pick a scheme</p>
+                    <p className="text-ink-soft">{tx("Pick a scheme", "योजना चुनें", "పథకం ఎంచుకోండి", "திட்டத்தைத் தேர்ந்தெடுக்கவும்")}</p>
                   )}
                 </div>
               ))}
               {rows.map((r) => (
-                <div key={r.label} className="contents">
+                <div key={r.id} className="contents">
                   <div className="border-b-2 border-line/60 bg-sand/50 p-4 font-bold text-ink-soft">{r.label}</div>
                   {cols.map((id, i) => (
-                    <div key={`${r.label}-${i}`} data-compare-cell={`${r.label}-${i}`} className="border-b-2 border-l-2 border-line/60 p-4">
+                    <div key={`${r.id}-${i}`} data-compare-cell={`${r.id}-${i}`} className="border-b-2 border-l-2 border-line/60 p-4">
                       {id ? r.cell(id) : null}
                     </div>
                   ))}
@@ -118,7 +120,7 @@ function Compare() {
                 <div key={`a-${i}`} className="border-l-2 border-line/60 p-4">
                   {id && result(id).eligible && (
                     <Link href="/schemes" className="inline-flex min-h-11 items-center rounded-2xl bg-ink px-4 font-bold text-sun">
-                      Apply
+                      {tx("Apply", "आवेदन करें", "దరఖాస్తు చేయండి", "விண்ணப்பிக்கவும்")}
                     </Link>
                   )}
                 </div>

@@ -6,7 +6,7 @@ import { IntentBar } from "@/components/IntentBar";
 import { IsoTown } from "@/components/IsoTown";
 import { KolamIcon, lifeEventKolam } from "@/components/KolamIcon";
 import { Ticker } from "@/components/Ticker";
-import { Card, Container, StatusBadge } from "@/components/ui";
+import { Card, Container, StatusBadge, cx } from "@/components/ui";
 import { useMe, useStore, serviceBySlug } from "@/lib/store";
 import { lifeEvents, services } from "@/lib/seed";
 import { fmtDate, inr, useLocal, useT } from "@/lib/i18n";
@@ -29,6 +29,7 @@ function ForYou() {
   const t = useT();
   const me = useMe();
   const local = useLocal();
+  const lang = useStore((s) => s.lang);
   const apps = useStore((s) => s.applications);
   const bills = useStore((s) => s.bills);
 
@@ -125,7 +126,15 @@ export default function Home() {
               <KolamIcon name="bills" size={18} />
               {t("heroBadge")}
             </p>
-            <h1 className="mt-4 text-[2.7rem] leading-[1] sm:text-[3.6rem] lg:text-[3.9rem]">{t("heroTitle")}</h1>
+            <h1
+              className={cx(
+                "mt-4 leading-[1.05]",
+                // Tamil and Telugu words are long: a smaller size keeps every word whole on its line
+                lang === "ta" ? "text-[2rem] sm:text-[2.7rem] lg:text-[2.9rem]" : lang === "te" ? "text-[2.3rem] sm:text-[3.1rem] lg:text-[3.4rem]" : "text-[2.7rem] sm:text-[3.6rem] lg:text-[3.9rem]",
+              )}
+            >
+              {t("heroTitle")}
+            </h1>
             <p className="mt-4 max-w-xl text-[1.1rem] text-ink-soft">{t("heroLead")}</p>
             <div className="mt-6">
               <IntentBar />

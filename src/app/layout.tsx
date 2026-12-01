@@ -15,10 +15,18 @@ const anekDeva = Anek_Devanagari({ subsets: ["devanagari"], variable: "--font-an
 const anekTelugu = Anek_Telugu({ subsets: ["telugu"], variable: "--font-anek-telugu" });
 const anekTamil = Anek_Tamil({ subsets: ["tamil"], variable: "--font-anek-tamil" });
 
+/* Links in share cards need a full address: the live site on Vercel, or this computer while developing. */
+const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000";
+const description =
+  "Say what you need in English, Hindi, Telugu or Tamil. CivicIntent opens the right service, fills the form, attaches your documents and pays the fee, with your approval.";
+
 export const metadata: Metadata = {
-  title: "CivicIntent — Public services by intent",
-  description:
-    "Say what you need in English or Hindi. CivicIntent opens the right service, fills the form, attaches your documents, pays the fee and tracks it for you.",
+  metadataBase: new URL(siteUrl),
+  title: { default: "CivicIntent — Public services by intent", template: "%s · CivicIntent" },
+  description,
+  applicationName: "CivicIntent",
+  openGraph: { type: "website", siteName: "CivicIntent", title: "CivicIntent — Every office. One walk.", description, locale: "en_IN" },
+  twitter: { card: "summary_large_image", title: "CivicIntent — Every office. One walk.", description },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

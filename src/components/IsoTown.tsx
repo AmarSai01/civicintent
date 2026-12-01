@@ -1,6 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useStore } from "@/lib/store";
+import type { Lang } from "@/lib/types";
+
+const PINS: Record<string, Record<Lang, string>> = {
+  revenue: { en: "Revenue", hi: "राजस्व", te: "రెవెన్యూ", ta: "வருவாய்" },
+  water: { en: "Water board", hi: "जल बोर्ड", te: "జల మండలి", ta: "குடிநீர் வாரியம்" },
+  transport: { en: "Transport", hi: "परिवहन", te: "రవాణా", ta: "போக்குவரத்து" },
+  municipal: { en: "Municipal", hi: "नगर पालिका", te: "పురపాలిక", ta: "நகராட்சி" },
+  you: { en: "You", hi: "आप", te: "మీరు", ta: "நீங்கள்" },
+  done: { en: "Done ✓", hi: "हो गया ✓", te: "పూర్తి ✓", ta: "முடிந்தது ✓" },
+};
 
 /** Isometric block: top, left and right faces. */
 function Block({ x, y, w, h, top, left, right }: { x: number; y: number; w: number; h: number; top: string; left: string; right: string }) {
@@ -22,10 +33,17 @@ function Block({ x, y, w, h, top, left, right }: { x: number; y: number; w: numb
 function Pin({ x, y, w, label, tone = "light" }: { x: number; y: number; w: number; label: string; tone?: "light" | "dark" | "sun" }) {
   const fill = tone === "dark" ? "var(--ink)" : tone === "sun" ? "var(--sun)" : "#fff";
   const text = tone === "dark" ? "#fff" : "var(--ink)";
+  // the pin grows to fit its word, so Telugu and Tamil labels never spill out
+  const ref = useRef<SVGTextElement>(null);
+  const [width, setWidth] = useState(w);
+  useLayoutEffect(() => {
+    const b = ref.current?.getBBox();
+    if (b) setWidth(Math.max(w, Math.ceil(b.width) + 22));
+  }, [label, w]);
   return (
     <g transform={`translate(${x},${y})`}>
-      <rect x={-4} y={-16} width={w} height={24} rx={12} fill={fill} stroke="var(--ink)" strokeWidth={tone === "dark" ? 0 : 2} />
-      <text x={w / 2 - 4} y={1} textAnchor="middle" fill={text} fontSize={13.5} fontWeight={700}>
+      <rect x={-4} y={-16} width={width} height={24} rx={12} fill={fill} stroke="var(--ink)" strokeWidth={tone === "dark" ? 0 : 2} />
+      <text ref={ref} x={width / 2 - 4} y={1} textAnchor="middle" fill={text} fontSize={13.5} fontWeight={700}>
         {label}
       </text>
     </g>
@@ -40,6 +58,7 @@ const KOLAM_ROUTE =
  * with a number (0–1) it walks to that point — the intent engine drives this.
  */
 export function IsoTown({ progress = null, className }: { progress?: number | null; className?: string }) {
+  const lang = useStore((s) => s.lang);
   const pathRef = useRef<SVGPathElement>(null);
   const walkerRef = useRef<SVGGElement>(null);
   const target = useRef<number | null>(progress);
@@ -96,12 +115,12 @@ export function IsoTown({ progress = null, className }: { progress?: number | nu
         <circle r={11} fill="var(--coral)" stroke="var(--ink)" strokeWidth={3} />
         <circle r={4.5} cy={-21} fill="var(--ink)" />
       </g>
-      <Pin x={150} y={268} w={74} label="Revenue" />
-      <Pin x={350} y={180} w={100} label="Water board" />
-      <Pin x={492} y={178} w={86} label="Transport" />
-      <Pin x={232} y={100} w={86} label="Municipal" />
-      <Pin x={70} y={438} w={48} label="You" tone="dark" />
-      <Pin x={400} y={118} w={70} label="Done ✓" tone="sun" />
+      <Pin x={150} y={268} w={74} label={PINS.revenue[lang]} />
+      <Pin x={350} y={180} w={100} label={PINS.water[lang]} />
+      <Pin x={492} y={178} w={86} label={PINS.transport[lang]} />
+      <Pin x={232} y={100} w={86} label={PINS.municipal[lang]} />
+      <Pin x={70} y={438} w={48} label={PINS.you[lang]} tone="dark" />
+      <Pin x={400} y={118} w={70} label={PINS.done[lang]} tone="sun" />
     </svg>
   );
 }
