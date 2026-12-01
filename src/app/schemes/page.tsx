@@ -93,7 +93,7 @@ export default function SchemesPage() {
               </li>
             ))}
           </ul>
-          {lang === "hi" && <p className="mt-4 text-[0.9rem] text-ink-soft">योजना के नियम अंग्रेज़ी में दिखाए गए हैं।</p>}
+          {lang !== "en" && <p className="mt-4 text-[0.95rem] text-ink-soft">{t("englishOnlyNote")}</p>}
         </div>
       </Container>
     </>

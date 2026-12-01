@@ -42,8 +42,8 @@ export function FlipBoard({
       style={{ boxShadow: "0 8px 0 var(--ink)" }}
     >
       <div className="border-b-[3px] border-ink p-6 md:border-r-[3px] md:border-b-0 md:p-7">
-        <p className="font-mono text-[0.85rem]">You said: “{said}”</p>
-        <div className="relative mt-2 h-[clamp(5.2rem,11vw,9.5rem)] overflow-hidden" aria-live="polite" aria-atomic="true">
+        <p className="text-[0.95rem] font-semibold">You said: “{said}”</p>
+        <div className="relative mt-2 h-[clamp(4.2rem,8.4vw,7.4rem)] overflow-hidden" aria-live="polite" aria-atomic="true">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.p
               key={word}
@@ -52,10 +52,9 @@ export function FlipBoard({
               exit={{ y: "-100%" }}
               transition={{ duration: 0.42, ease: [0.2, 0.8, 0.2, 1] }}
               className={cx(
-                "absolute inset-0 m-0 text-[clamp(4.6rem,11vw,9.5rem)] leading-none font-bold tracking-[-0.05em] uppercase",
+                "absolute inset-0 m-0 text-[clamp(3.6rem,7.6vw,6.6rem)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap uppercase",
                 tone === "done" ? "text-bad" : "text-ink",
               )}
-              style={{ fontStretch: "75%" }}
             >
               {word}
             </motion.p>
@@ -83,7 +82,7 @@ export function FlipBoard({
           <li key={s.id} className={cx("flex items-center gap-3 text-[1rem] transition-opacity", s.state === "todo" ? "opacity-50" : "opacity-100", s.state === "now" && "font-bold")}>
             <span
               className={cx(
-                "grid h-7 w-7 shrink-0 place-items-center rounded-full border-[2.5px] border-ink text-[0.8rem] font-bold",
+                "grid h-7 w-7 shrink-0 place-items-center rounded-full border-[2.5px] border-ink text-[0.875rem] font-bold",
                 s.state === "ok" && "bg-ink text-sun",
                 s.state === "now" && "bg-sun",
                 s.state === "failed" && "border-bad bg-bad text-paper",

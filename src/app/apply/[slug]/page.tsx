@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Button, ButtonLink, Card, Container, Field, Notice, cx, inputCls } from "@/components/ui";
 import { serviceBySlug, useMe, useStore } from "@/lib/store";
 import { docKindLabel } from "@/lib/seed";
-import { inr, useLocal, useT } from "@/lib/i18n";
+import { fieldLabel, inr, pick, useLocal, useT } from "@/lib/i18n";
 import type { DocKind, DraftStep } from "@/lib/types";
 
 const steps: { id: DraftStep; label: string }[] = [
@@ -159,7 +159,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
                   };
                   return (
                     <div key={f.key} className={f.type === "textarea" ? "md:col-span-2" : undefined}>
-                      <Field id={id} label={lang === "hi" ? f.labelHi : f.label} error={errors[f.key] || undefined}>
+                      <Field id={id} label={fieldLabel(f, lang)} error={errors[f.key] || undefined}>
                         {f.type === "select" ? (
                           <select {...common} onChange={(e) => onChange(e.target.value)} className={inputCls}>
                             <option value="">Choose…</option>
@@ -196,7 +196,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
                   const options = myDocs.filter((d) => d.kind === k);
                   return (
                     <fieldset key={k} data-doc={k} className="rounded-xl border border-line/70 p-4">
-                      <legend className="px-1 font-medium">{docKindLabel[k][lang]}</legend>
+                      <legend className="px-1 font-medium">{pick(docKindLabel[k], lang)}</legend>
                       {options.length === 0 && <p className="text-ink-soft">No {docKindLabel[k].en.toLowerCase()} in your locker yet.</p>}
                       <div className="flex flex-col gap-2">
                         {options.map((d) => (
@@ -205,7 +205,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
                             <span className="flex-1">
                               {d.title} <span className="text-[0.85rem] text-ink-soft">· added {d.uploadedOn}</span>
                             </span>
-                            {d.quality === "unclear" && <span className="rounded-full bg-warn-bg px-2 py-0.5 text-[0.8rem] font-medium text-warn">May be unclear</span>}
+                            {d.quality === "unclear" && <span className="rounded-full bg-warn-bg px-2 py-0.5 text-[0.875rem] font-medium text-warn">May be unclear</span>}
                           </label>
                         ))}
                       </div>
@@ -247,13 +247,13 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
               <dl className="mt-6 grid gap-x-8 gap-y-4 md:grid-cols-2">
                 {svc.fields.map((f) => (
                   <div key={f.key} className="border-b border-line/50 pb-3">
-                    <dt className="text-[0.9rem] text-ink-soft">{lang === "hi" ? f.labelHi : f.label}</dt>
+                    <dt className="text-[0.9rem] text-ink-soft">{fieldLabel(f, lang)}</dt>
                     <dd className="mt-0.5 font-medium">{draft.values[f.key] || "—"}</dd>
                   </div>
                 ))}
                 {svc.docs.map((k) => (
                   <div key={k} className="border-b border-line/50 pb-3">
-                    <dt className="text-[0.9rem] text-ink-soft">{docKindLabel[k][lang]}</dt>
+                    <dt className="text-[0.9rem] text-ink-soft">{pick(docKindLabel[k], lang)}</dt>
                     <dd className="mt-0.5 font-medium">{myDocs.find((d) => d.id === draft.docIds[k])?.title ?? "—"}</dd>
                   </div>
                 ))}

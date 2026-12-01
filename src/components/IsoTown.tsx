@@ -25,7 +25,7 @@ function Pin({ x, y, w, label, tone = "light" }: { x: number; y: number; w: numb
   return (
     <g transform={`translate(${x},${y})`}>
       <rect x={-4} y={-16} width={w} height={24} rx={12} fill={fill} stroke="var(--ink)" strokeWidth={tone === "dark" ? 0 : 2} />
-      <text x={w / 2 - 4} y={1} textAnchor="middle" fill={text} fontSize={12} fontWeight={600}>
+      <text x={w / 2 - 4} y={1} textAnchor="middle" fill={text} fontSize={13.5} fontWeight={700}>
         {label}
       </text>
     </g>

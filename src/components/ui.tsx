@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { forwardRef, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
 import { useStore } from "@/lib/store";
-import { statusLabel } from "@/lib/i18n";
+import { pick, statusLabel } from "@/lib/i18n";
 import type { AppStatus } from "@/lib/types";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -72,7 +72,7 @@ export function StatusBadge({ status }: { status: AppStatus }) {
   const lang = useStore((s) => s.lang);
   return (
     <span className={cx("inline-flex items-center rounded-full px-3 py-1 text-[0.85rem] font-semibold whitespace-nowrap", statusTone[status])}>
-      {statusLabel[status][lang]}
+      {pick(statusLabel[status], lang)}
     </span>
   );
 }

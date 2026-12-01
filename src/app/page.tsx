@@ -15,10 +15,14 @@ import { fmtDate, inr, useLocal, useT } from "@/lib/i18n";
 const tickerServices = {
   en: ["Income certificate", "Electricity bill", "Water connection", "Land record", "Birth certificate", "Senior citizen card", "Trade licence"],
   hi: ["आय प्रमाण पत्र", "बिजली का बिल", "पानी कनेक्शन", "भूमि अभिलेख", "जन्म प्रमाण पत्र", "वरिष्ठ नागरिक कार्ड", "व्यापार लाइसेंस"],
+  te: ["ఆదాయ ధృవీకరణ పత్రం", "కరెంటు బిల్లు", "నీటి కనెక్షన్", "భూమి రికార్డు", "జనన ధృవీకరణ పత్రం", "వృద్ధుల కార్డు", "వ్యాపార లైసెన్స్"],
+  ta: ["வருமானச் சான்றிதழ்", "மின் கட்டணம்", "குடிநீர் இணைப்பு", "நிலப் பதிவேடு", "பிறப்புச் சான்றிதழ்", "மூத்த குடிமக்கள் அட்டை", "வணிக உரிமம்"],
 };
 const tickerSteps = {
   en: ["Say it", "We plan the path", "You approve", "It gets done", "Every step recorded"],
   hi: ["बस कहिए", "हम रास्ता बनाते हैं", "आप मंज़ूरी देते हैं", "काम हो जाता है", "हर कदम दर्ज"],
+  te: ["చెప్పండి", "మేము దారి వేస్తాం", "మీరు అనుమతిస్తారు", "పని పూర్తవుతుంది", "ప్రతి అడుగు నమోదు"],
+  ta: ["சொல்லுங்கள்", "நாங்கள் வழி அமைக்கிறோம்", "நீங்கள் ஒப்புதல் தருகிறீர்கள்", "வேலை முடிகிறது", "ஒவ்வொரு படியும் பதிவு"],
 };
 
 function ForYou() {
@@ -115,9 +119,9 @@ export default function Home() {
       <Ticker items={tickerServices[lang]} />
 
       <section>
-        <Container wide className="grid items-center gap-6 py-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-start lg:py-9 hd:grid-cols-[0.95fr_1.15fr]">
+        <Container wide className="grid items-center gap-6 py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:py-9 hd:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-1.5 font-mono text-[0.82rem]">
+            <p className="inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-1.5 text-[0.95rem] font-semibold">
               <KolamIcon name="bills" size={18} />
               {t("heroBadge")}
             </p>
@@ -134,7 +138,7 @@ export default function Home() {
       <Ticker items={tickerSteps[lang]} tone="sun" reverse />
 
       <section aria-labelledby="events" className="py-16">
-        <Container className="grid gap-8 lg:grid-cols-[1fr_360px]">
+        <Container className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div>
             <div className="flex items-end justify-between gap-4">
               <div>
@@ -199,7 +203,7 @@ export default function Home() {
               ] as const
             ).map(([tk, bk], i) => (
               <li key={tk} className="chunk rounded-[var(--radius-card)] bg-paper p-5">
-                <span className="inline-grid h-9 w-9 place-items-center rounded-full bg-sun font-mono text-[0.95rem] font-semibold">{i + 1}</span>
+                <span className="inline-grid h-9 w-9 place-items-center rounded-full bg-sun text-[1rem] font-bold">{i + 1}</span>
                 <h3 className="mt-3 text-[1.25rem]">{t(tk)}</h3>
                 <p className="mt-2 text-[0.95rem] text-ink-soft">{t(bk)}</p>
               </li>

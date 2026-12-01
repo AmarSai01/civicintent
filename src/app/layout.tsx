@@ -1,14 +1,18 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Instrument_Sans, Hind, DM_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Atkinson_Hyperlegible_Mono, Anek_Devanagari, Anek_Telugu, Anek_Tamil } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
-const instrument = Instrument_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-instrument" });
-const hind = Hind({ subsets: ["devanagari", "latin"], weight: ["400", "500", "600"], variable: "--font-hind" });
-const dmMono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-dm-mono" });
+/* Atkinson Hyperlegible (Braille Institute): every letter is distinct, built for low-vision readers.
+   Anek Devanagari / Telugu / Tamil render the Indian scripts; the Mono cut is used only for application numbers and amounts. */
+const atkinson = Atkinson_Hyperlegible_Next({ subsets: ["latin", "latin-ext"], variable: "--font-atkinson" });
+const atkinsonMono = Atkinson_Hyperlegible_Mono({ subsets: ["latin"], variable: "--font-atkinson-mono" });
+const anekDeva = Anek_Devanagari({ subsets: ["devanagari"], variable: "--font-anek-deva" });
+const anekTelugu = Anek_Telugu({ subsets: ["telugu"], variable: "--font-anek-telugu" });
+const anekTamil = Anek_Tamil({ subsets: ["tamil"], variable: "--font-anek-tamil" });
 
 export const metadata: Metadata = {
   title: "CivicIntent — Public services by intent",
@@ -18,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${instrument.variable} ${hind.variable} ${dmMono.variable} h-full`}>
+    <html lang="en" className={`${atkinson.variable} ${atkinsonMono.variable} ${anekDeva.variable} ${anekTelugu.variable} ${anekTamil.variable} h-full`}>
       <body className="min-h-full flex flex-col">
         <Providers>
           <a

@@ -1,4 +1,4 @@
-import type { Application, Bill, Complaint, Person, Scheme, Service, ServiceField, StoredDocument } from "./types";
+import type { Application, Bill, Complaint, Localized, Person, Scheme, Service, ServiceField, StoredDocument } from "./types";
 
 /* Everything here is fictional: people, places, departments, schemes and numbers. */
 
@@ -326,7 +326,7 @@ export const complaints: Complaint[] = [
   { id: "GR-2026-01882", ownerId: "u-meera", category: "streetlight", location: "Neem Lane, Ward 4", description: "Street light near the temple has been off for two weeks.", status: "in-progress", createdAt: "2026-11-22T19:10:00" },
 ];
 
-export const lifeEvents: { id: Service["lifeEvent"]; name: string; nameHi: string }[] = [
+export const lifeEvents: { id: Service["lifeEvent"]; name: string; nameHi: string; nameTe?: string; nameTa?: string }[] = [
   { id: "certificates", name: "Certificates", nameHi: "प्रमाण पत्र" },
   { id: "family", name: "Family & birth", nameHi: "परिवार और जन्म" },
   { id: "home-utilities", name: "Home & utilities", nameHi: "घर और सुविधाएँ" },
@@ -336,11 +336,46 @@ export const lifeEvents: { id: Service["lifeEvent"]; name: string; nameHi: strin
   { id: "transport", name: "Transport", nameHi: "परिवहन" },
 ];
 
-export const docKindLabel: Record<string, { en: string; hi: string }> = {
-  identity: { en: "Identity proof", hi: "पहचान प्रमाण" },
-  address: { en: "Address proof", hi: "पता प्रमाण" },
-  photo: { en: "Passport photo", hi: "पासपोर्ट फोटो" },
-  income: { en: "Income proof", hi: "आय प्रमाण" },
-  land: { en: "Land record", hi: "भूमि अभिलेख" },
-  birth: { en: "Hospital birth slip", hi: "अस्पताल जन्म पर्ची" },
+export const docKindLabel: Record<string, Localized> = {
+  identity: { en: "Identity proof", hi: "पहचान प्रमाण", te: "గుర్తింపు రుజువు", ta: "அடையாளச் சான்று" },
+  address: { en: "Address proof", hi: "पता प्रमाण", te: "చిరునామా రుజువు", ta: "முகவரிச் சான்று" },
+  photo: { en: "Passport photo", hi: "पासपोर्ट फोटो", te: "పాస్‌పోర్ట్ ఫోటో", ta: "பாஸ்போர்ட் புகைப்படம்" },
+  income: { en: "Income proof", hi: "आय प्रमाण", te: "ఆదాయ రుజువు", ta: "வருமானச் சான்று" },
+  land: { en: "Land record", hi: "भूमि अभिलेख", te: "భూమి రికార్డు", ta: "நிலப் பதிவேடு" },
+  birth: { en: "Hospital birth slip", hi: "अस्पताल जन्म पर्ची", te: "ఆసుపత్రి జనన రసీదు", ta: "மருத்துவமனைப் பிறப்புச் சீட்டு" },
 };
+
+/* ---------- Telugu / Tamil names (draft translations; native-speaker review pending) ---------- */
+const teTa: Record<string, [string, string]> = {
+  // services (by slug)
+  "income-certificate": ["ఆదాయ ధృవీకరణ పత్రం", "வருமானச் சான்றிதழ்"],
+  "residence-certificate": ["నివాస ధృవీకరణ పత్రం", "இருப்பிடச் சான்றிதழ்"],
+  "birth-certificate": ["జనన ధృవీకరణ పత్రం", "பிறப்புச் சான்றிதழ்"],
+  "senior-citizen-card": ["వృద్ధుల కార్డు", "மூத்த குடிமக்கள் அட்டை"],
+  "water-connection": ["కొత్త నీటి కనెక్షన్", "புதிய குடிநீர் இணைப்பு"],
+  "trade-licence": ["వ్యాపార లైసెన్స్", "வணிக உரிமம்"],
+  "land-record-copy": ["భూమి రికార్డు ప్రతి", "நிலப் பதிவேட்டு நகல்"],
+  "learner-permit": ["లెర్నర్ డ్రైవింగ్ పర్మిట్", "பழகுநர் ஓட்டுநர் அனுமதி"],
+  "ration-card-update": ["రేషన్ కార్డు నవీకరణ", "குடும்ப அட்டை புதுப்பிப்பு"],
+  // life events (by id)
+  certificates: ["ధృవీకరణ పత్రాలు", "சான்றிதழ்கள்"],
+  family: ["కుటుంబం & జననం", "குடும்பம் & பிறப்பு"],
+  "home-utilities": ["ఇల్లు & సదుపాయాలు", "வீடு & வசதிகள்"],
+  "land-farming": ["భూమి & వ్యవసాయం", "நிலம் & விவசாயம்"],
+  "senior-welfare": ["వృద్ధులు & సంక్షేమం", "மூத்தோர் & நலன்"],
+  business: ["వ్యాపారం", "வணிகம்"],
+  transport: ["రవాణా", "போக்குவரத்து"],
+  // schemes (by id)
+  "s-seed": ["చిన్న రైతుల విత్తన సహాయం", "சிறு விவசாயிகள் விதை உதவி"],
+  "s-pump": ["సోలార్ పంపు సబ్సిడీ", "சூரிய சக்தி பம்ப் மானியம்"],
+  "s-crop": ["పంట నష్ట రక్షణ", "பயிர் இழப்புப் பாதுகாப்பு"],
+  "s-pension": ["వృద్ధాప్య పింఛను", "முதியோர் ஓய்வூதியம்"],
+  "s-housing": ["ఇంటి మరమ్మతు సహాయం", "வீடு பழுதுபார்ப்பு உதவி"],
+  "s-skill": ["నైపుణ్య శిక్షణ స్టైపెండ్", "திறன் பயிற்சி உதவித்தொகை"],
+  "s-girl": ["బాలికా విద్యా సహాయం", "பெண் மாணவர் கல்வி உதவி"],
+  "s-health": ["కుటుంబ ఆరోగ్య కవర్", "குடும்ப சுகாதாரக் காப்பீடு"],
+};
+for (const x of [...services.map((s) => ({ key: s.slug, obj: s })), ...lifeEvents.map((e) => ({ key: e.id, obj: e })), ...schemes.map((s) => ({ key: s.id, obj: s }))]) {
+  const tr = teTa[x.key];
+  if (tr) Object.assign(x.obj, { nameTe: tr[0], nameTa: tr[1] });
+}

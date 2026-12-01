@@ -14,7 +14,7 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = lang === "hi" ? "hi" : "en";
+    document.documentElement.lang = lang;
     document.documentElement.style.setProperty("--text-scale", String(textScale));
   }, [lang, textScale]);
 

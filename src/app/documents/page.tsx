@@ -5,7 +5,7 @@ import { FileText, Upload } from "lucide-react";
 import { Button, Card, Container, EmptyState, Field, PageHeader, inputCls } from "@/components/ui";
 import { useMe, useStore } from "@/lib/store";
 import { docKindLabel } from "@/lib/seed";
-import { useT } from "@/lib/i18n";
+import { pick, useT } from "@/lib/i18n";
 import type { DocKind } from "@/lib/types";
 
 export default function DocumentsPage() {
@@ -34,9 +34,9 @@ export default function DocumentsPage() {
                     <div>
                       <p className="font-medium">{d.title}</p>
                       <p className="text-[0.9rem] text-ink-soft">
-                        {docKindLabel[d.kind][lang]} · added {d.uploadedOn}
+                        {pick(docKindLabel[d.kind], lang)} · added {d.uploadedOn}
                       </p>
-                      {d.quality === "unclear" && <span className="mt-2 inline-block rounded-full bg-warn-bg px-2 py-0.5 text-[0.8rem] font-medium text-warn">May be unclear</span>}
+                      {d.quality === "unclear" && <span className="mt-2 inline-block rounded-full bg-warn-bg px-2 py-0.5 text-[0.875rem] font-medium text-warn">May be unclear</span>}
                     </div>
                   </Card>
                 </li>
@@ -58,7 +58,7 @@ export default function DocumentsPage() {
               <select id="u-kind" className={inputCls} value={kind} onChange={(e) => setKind(e.target.value as DocKind)}>
                 {Object.entries(docKindLabel).map(([k, v]) => (
                   <option key={k} value={k}>
-                    {v[lang]}
+                    {pick(v, lang)}
                   </option>
                 ))}
               </select>

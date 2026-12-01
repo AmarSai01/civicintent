@@ -13,6 +13,8 @@ import type { Lang, Role } from "@/lib/types";
 const languages: { id: Lang; label: string }[] = [
   { id: "en", label: "English" },
   { id: "hi", label: "हिन्दी (Hindi)" },
+  { id: "te", label: "తెలుగు (Telugu)" },
+  { id: "ta", label: "தமிழ் (Tamil)" },
 ];
 
 const nav: { href: string; key: DictKey; roles: Role[] }[] = [
@@ -109,6 +111,8 @@ function Controls() {
 export function SiteHeader() {
   const t = useT();
   const me = useMe();
+  // Tamil menu words are long: show the full menu only from 1440px; other languages from 1280px.
+  const longNav = useStore((s) => s.lang) === "ta";
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const links = nav.filter((n) => n.roles.includes(me.role));
@@ -131,7 +135,7 @@ export function SiteHeader() {
       </div>
       <Container wide className="flex min-h-[72px] items-center justify-between gap-6">
         <Wordmark />
-        <nav aria-label="Main" className="hidden xl:block">
+        <nav aria-label="Main" className={cx("hidden", longNav ? "hd:block" : "xl:block")}>
           <ul className="flex items-center gap-1 whitespace-nowrap">
             {links.map((n) => {
               const active = path === n.href || path.startsWith(n.href + "/");
@@ -154,7 +158,7 @@ export function SiteHeader() {
         </nav>
         <button
           type="button"
-          className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl bg-sand-2 xl:hidden cursor-pointer"
+          className={cx("inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl bg-sand-2 cursor-pointer", longNav ? "hd:hidden" : "xl:hidden")}
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -164,10 +168,10 @@ export function SiteHeader() {
         </button>
       </Container>
       {open && (
-        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[73px] lg:top-[129px] z-40 overflow-y-auto bg-sand xl:hidden">
+        <div id="mobile-menu" className={cx("fixed inset-x-0 bottom-0 top-[73px] lg:top-[129px] z-40 overflow-y-auto bg-sand", longNav ? "hd:hidden" : "xl:hidden")}>
           <Container className="flex flex-col gap-6 py-6">
             <nav aria-label="Main mobile">
-              <ul className="flex flex-col gap-1 xl:hidden">
+              <ul className={cx("flex flex-col gap-1", longNav ? "hd:hidden" : "xl:hidden")}>
                 {links.map((n) => (
                   <li key={n.href}>
                     <Link href={n.href} className="flex min-h-14 items-center rounded-xl px-4 text-[1.2rem] font-medium hover:bg-sand-2">

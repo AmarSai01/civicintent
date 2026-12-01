@@ -7,7 +7,7 @@ import { Wrench } from "lucide-react";
 import { Button, Card, Container, EmptyState, Notice, StatusBadge, cx } from "@/components/ui";
 import { serviceBySlug, useMe, useStore } from "@/lib/store";
 import { docKindLabel } from "@/lib/seed";
-import { fmtDate, inr, statusLabel, useLocal } from "@/lib/i18n";
+import { fieldLabel, fmtDate, inr, pick, statusLabel, useLocal } from "@/lib/i18n";
 import type { DocKind } from "@/lib/types";
 
 export default function ApplicationDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -51,7 +51,7 @@ export default function ApplicationDetail({ params }: { params: Promise<{ id: st
       </div>
 
       {app.status === "needs-fix" && (
-        <div className="mt-6">
+        <div className="mt-6 rounded-2xl" data-remark>
           <Notice tone="warn">
             <p className="font-semibold">The officer sent this back for a fix</p>
             <p className="mt-1">{app.remark}</p>
@@ -87,7 +87,7 @@ export default function ApplicationDetail({ params }: { params: Promise<{ id: st
             </div>
             {svc.fields.map((f) => (
               <div key={f.key}>
-                <dt className="text-[0.9rem] text-ink-soft">{lang === "hi" ? f.labelHi : f.label}</dt>
+                <dt className="text-[0.9rem] text-ink-soft">{fieldLabel(f, lang)}</dt>
                 <dd className="font-medium">{app.values[f.key] || "—"}</dd>
               </div>
             ))}
@@ -98,9 +98,9 @@ export default function ApplicationDetail({ params }: { params: Promise<{ id: st
               const d = docs.find((x) => x.id === docId);
               return (
                 <li key={k} className="flex flex-wrap items-center gap-2">
-                  <span className="text-ink-soft">{docKindLabel[k][lang]}:</span>
+                  <span className="text-ink-soft">{pick(docKindLabel[k], lang)}:</span>
                   <span className="font-medium">{d?.title ?? "Removed"}</span>
-                  {d?.quality === "unclear" && <span className="rounded-full bg-warn-bg px-2 py-0.5 text-[0.8rem] font-medium text-warn">Unclear</span>}
+                  {d?.quality === "unclear" && <span className="rounded-full bg-warn-bg px-2 py-0.5 text-[0.875rem] font-medium text-warn">Unclear</span>}
                 </li>
               );
             })}
@@ -113,7 +113,7 @@ export default function ApplicationDetail({ params }: { params: Promise<{ id: st
               <li key={i} className="relative flex gap-4 pb-5 last:pb-0">
                 <span className={cx("mt-1.5 h-3 w-3 shrink-0 rounded-full", i === 0 ? "bg-ink" : "bg-line")} aria-hidden />
                 <div>
-                  <p className="font-medium">{statusLabel[h.status][lang]}</p>
+                  <p className="font-medium">{pick(statusLabel[h.status], lang)}</p>
                   <p className="text-[0.9rem] text-ink-soft">
                     {fmtDate(h.at)} · {h.by}
                   </p>

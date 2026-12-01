@@ -4,21 +4,43 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Mic } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { useT } from "@/lib/i18n";
+import { speechLang, useT } from "@/lib/i18n";
+import type { Lang } from "@/lib/types";
 import { services } from "@/lib/seed";
 import { cx } from "./ui";
 
-export const examplePrompts = [
-  { en: "Apply for an income certificate and pay the fee", hi: "आय प्रमाण पत्र के लिए आवेदन करो और फीस भरो" },
-  { en: "Pay my electricity bill", hi: "मेरा बिजली का बिल भर दो" },
-  { en: "Why was my application sent back? Fix it", hi: "मेरा आवेदन क्यों लौटाया गया? ठीक कर दो" },
-  { en: "Which schemes can I get?", hi: "मुझे कौन सी योजनाएँ मिल सकती हैं?" },
+export const examplePrompts: Record<Lang, string>[] = [
+  {
+    en: "Apply for an income certificate and pay the fee",
+    hi: "आय प्रमाण पत्र के लिए आवेदन करो और फीस भरो",
+    te: "ఆదాయ ధృవీకరణ పత్రానికి దరఖాస్తు చేసి ఫీజు కట్టు",
+    ta: "வருமானச் சான்றிதழுக்கு விண்ணப்பித்து கட்டணம் செலுத்து",
+  },
+  { en: "Pay my electricity bill", hi: "मेरा बिजली का बिल भर दो", te: "నా కరెంటు బిల్లు కట్టు", ta: "என் மின் கட்டணத்தைச் செலுத்து" },
+  {
+    en: "Why was my application sent back? Fix it",
+    hi: "मेरा आवेदन क्यों लौटाया गया? ठीक कर दो",
+    te: "నా దరఖాస్తు ఎందుకు తిరిగి వచ్చింది? సరిచేయి",
+    ta: "என் விண்ணப்பம் ஏன் திருப்பி அனுப்பப்பட்டது? சரி செய்",
+  },
+  { en: "Which schemes can I get?", hi: "मुझे कौन सी योजनाएँ मिल सकती हैं?", te: "నాకు ఏ పథకాలు వస్తాయి?", ta: "எனக்கு எந்தத் திட்டங்கள் கிடைக்கும்?" },
 ];
 
-/**
- * Day-1 version: matches the text to a service and opens it.
- * Day 2–3 replaces onSubmit with the intent engine (parse → graph plan → preview → execute).
- */
+
+/** Telugu/Tamil word stems per service, so inflected forms (e.g. పత్రానికి, சான்றிதழுக்கு) still match. */
+const indicStems: Record<string, string[]> = {
+  "income-certificate": ["ఆదాయ", "வருமான"],
+  "residence-certificate": ["నివాస", "இருப்பிட"],
+  "birth-certificate": ["జనన", "பிறப்பு"],
+  "senior-citizen-card": ["వృద్ధుల", "மூத்த குடிமக்கள்"],
+  "water-connection": ["నీటి కనెక్షన్", "குடிநீர் இணைப்பு"],
+  "trade-licence": ["వ్యాపార", "வணிக"],
+  "land-record-copy": ["భూమి", "நிலப்"],
+  "learner-permit": ["డ్రైవింగ్", "ஓட்டுநர்"],
+  "ration-card-update": ["రేషన్", "குடும்ப அட்டை"],
+};
+
+/** The request box: matches the sentence to the right page (the intent engine replaces this). */
 export function IntentBar({ size = "lg" }: { size?: "lg" | "md" }) {
   const t = useT();
   const lang = useStore((s) => s.lang);
@@ -29,11 +51,16 @@ export function IntentBar({ size = "lg" }: { size?: "lg" | "md" }) {
 
   function run(q: string) {
     const s = q.toLowerCase();
-    if (/bill|बिल/.test(s)) return router.push("/bills");
-    if (/scheme|योजना|योजनाएँ/.test(s)) return router.push("/schemes");
-    if (/reject|sent back|fix|लौटा|ठीक/.test(s)) return router.push("/applications");
-    if (/complain|शिकायत/.test(s)) return router.push("/complaints");
-    const svc = services.find((x) => x.keywords.some((k) => s.includes(k.toLowerCase())) || s.includes(x.name.toLowerCase()));
+    if (/reject|sent back|fix|लौटा|ठीक|తిరిగి|సరిచే|திருப்பி|சரி செய்/.test(s)) return router.push("/applications");
+    if (/bill|बिल|బిల్లు|மின் கட்டண|குடிநீர் கட்டண|சொத்து வரி/.test(s)) return router.push("/bills");
+    if (/scheme|योजना|योजनाएँ|పథక|திட்ட/.test(s)) return router.push("/schemes");
+    if (/complain|शिकायत|ఫిర్యాదు|புகார்/.test(s)) return router.push("/complaints");
+    const svc = services.find(
+      (x) =>
+        x.keywords.some((k) => s.includes(k.toLowerCase())) ||
+        s.includes(x.name.toLowerCase()) ||
+        (indicStems[x.slug] ?? []).some((stem) => s.includes(stem)),
+    );
     if (svc) return router.push(`/services/${svc.slug}`);
     router.push(`/services?q=${encodeURIComponent(q)}`);
   }
@@ -47,7 +74,7 @@ export function IntentBar({ size = "lg" }: { size?: "lg" | "md" }) {
       return;
     }
     const rec = new Ctor();
-    rec.lang = lang === "hi" ? "hi-IN" : "en-IN";
+    rec.lang = speechLang[lang];
     rec.interimResults = false;
     rec.onresult = (e) => setText(e.results[0][0].transcript);
     rec.onend = () => setListening(false);

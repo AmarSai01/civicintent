@@ -23,7 +23,7 @@ function Catalogue() {
     return services.filter(
       (x) =>
         (!event || x.lifeEvent === event) &&
-        (!s || [x.name, x.nameHi, x.summary, x.department, ...x.keywords].some((k) => k.toLowerCase().includes(s))),
+        (!s || [x.name, x.nameHi, x.nameTe ?? "", x.nameTa ?? "", x.summary, x.department, ...x.keywords].some((k) => k.toLowerCase().includes(s))),
     );
   }, [q, event]);
 
@@ -72,7 +72,7 @@ function Catalogue() {
                 >
                   <span className="flex items-start justify-between gap-3">
                     <KolamIcon name={lifeEventKolam[s.lifeEvent]} size={44} />
-                    <span className="rounded-full bg-sand-2 px-3 py-1 text-[0.8rem] font-medium">{s.department}</span>
+                    <span className="rounded-full bg-sand-2 px-3 py-1 text-[0.875rem] font-medium">{s.department}</span>
                   </span>
                   <span className="mt-3 text-[1.25rem] font-semibold group-hover:underline">{local(s)}</span>
                   <span className="mt-2 flex-1 text-[0.95rem] text-ink-soft">{s.summary}</span>

@@ -1,87 +1,155 @@
 import { useStore } from "./store";
-import type { Lang } from "./types";
+import type { Lang, Localized } from "./types";
 
+/* Telugu and Tamil are draft translations — have a native speaker review before submission. */
 const dict = {
-  skip: { en: "Skip to main content", hi: "मुख्य सामग्री पर जाएँ" },
-  home: { en: "Home", hi: "होम" },
-  services: { en: "Services", hi: "सेवाएँ" },
-  applications: { en: "My applications", hi: "मेरे आवेदन" },
-  bills: { en: "Bills", hi: "बिल" },
-  schemes: { en: "Schemes", hi: "योजनाएँ" },
-  complaints: { en: "Complaints", hi: "शिकायतें" },
-  documents: { en: "Document locker", hi: "दस्तावेज़ लॉकर" },
-  officer: { en: "Review queue", hi: "समीक्षा सूची" },
-  activity: { en: "Activity", hi: "गतिविधि" },
-  engine: { en: "How it works", hi: "यह कैसे काम करता है" },
-  textSize: { en: "Text size", hi: "अक्षर आकार" },
-  language: { en: "Language", hi: "भाषा" },
-  signedInAs: { en: "Signed in as", hi: "लॉग इन" },
-  intentLabel: { en: "What do you need done?", hi: "आपको क्या काम करवाना है?" },
-  intentPlaceholder: { en: "e.g. Apply for an income certificate and pay the fee", hi: "जैसे: आय प्रमाण पत्र के लिए आवेदन करो और फीस भरो" },
-  doIt: { en: "Do it for me", hi: "मेरे लिए करो" },
-  speak: { en: "Speak", hi: "बोलें" },
-  apply: { en: "Apply now", hi: "अभी आवेदन करें" },
-  fee: { en: "Fee", hi: "शुल्क" },
-  free: { en: "Free", hi: "निःशुल्क" },
-  days: { en: "days", hi: "दिन" },
-  documentsNeeded: { en: "Documents needed", hi: "ज़रूरी दस्तावेज़" },
-  pay: { en: "Pay", hi: "भुगतान करें" },
-  paid: { en: "Paid", hi: "भुगतान हो गया" },
-  due: { en: "Due", hi: "अंतिम तिथि" },
-  status: { en: "Status", hi: "स्थिति" },
-  back: { en: "Back", hi: "वापस" },
-  next: { en: "Continue", hi: "आगे बढ़ें" },
-  submit: { en: "Submit application", hi: "आवेदन जमा करें" },
-  heroBadge: { en: "4 offices · 1 walk · 0 queues", hi: "4 दफ़्तर · 1 रास्ता · 0 कतार" },
-  heroTitle: { en: "Every office. One walk.", hi: "हर दफ़्तर। एक रास्ता।" },
-  kolamHint: { en: "Each service has its own kolam. Point at one and its line redraws.", hi: "हर सेवा का अपना कोलम है। उस पर जाएँ, रेखा फिर से बनती है।" },
+  skip: { en: "Skip to main content", hi: "मुख्य सामग्री पर जाएँ", te: "ముఖ్య విషయానికి వెళ్ళండి", ta: "முதன்மை உள்ளடக்கத்திற்குச் செல்லவும்" },
+  home: { en: "Home", hi: "होम", te: "హోమ్", ta: "முகப்பு" },
+  services: { en: "Services", hi: "सेवाएँ", te: "సేవలు", ta: "சேவைகள்" },
+  applications: { en: "My applications", hi: "मेरे आवेदन", te: "నా దరఖాస్తులు", ta: "என் விண்ணப்பங்கள்" },
+  bills: { en: "Bills", hi: "बिल", te: "బిల్లులు", ta: "கட்டணங்கள்" },
+  schemes: { en: "Schemes", hi: "योजनाएँ", te: "పథకాలు", ta: "திட்டங்கள்" },
+  complaints: { en: "Complaints", hi: "शिकायतें", te: "ఫిర్యాదులు", ta: "புகார்கள்" },
+  documents: { en: "Document locker", hi: "दस्तावेज़ लॉकर", te: "పత్రాల లాకర్", ta: "ஆவணப் பெட்டகம்" },
+  officer: { en: "Review queue", hi: "समीक्षा सूची", te: "పరిశీలన జాబితా", ta: "பரிசீலனைப் பட்டியல்" },
+  activity: { en: "Activity", hi: "गतिविधि", te: "కార్యకలాపాలు", ta: "செயல்பாடுகள்" },
+  engine: { en: "How it works", hi: "यह कैसे काम करता है", te: "ఇది ఎలా పనిచేస్తుంది", ta: "இது எப்படிச் செயல்படுகிறது" },
+  textSize: { en: "Text size", hi: "अक्षर आकार", te: "అక్షర పరిమాణం", ta: "எழுத்து அளவு" },
+  language: { en: "Language", hi: "भाषा", te: "భాష", ta: "மொழி" },
+  signedInAs: { en: "Signed in as", hi: "लॉग इन", te: "లాగిన్ అయినవారు", ta: "உள்நுழைந்தவர்" },
+  intentLabel: { en: "What do you need done?", hi: "आपको क्या काम करवाना है?", te: "మీకు ఏ పని కావాలి?", ta: "உங்களுக்கு என்ன வேலை ஆக வேண்டும்?" },
+  intentPlaceholder: {
+    en: "e.g. Apply for an income certificate and pay the fee",
+    hi: "जैसे: आय प्रमाण पत्र के लिए आवेदन करो और फीस भरो",
+    te: "ఉదా: ఆదాయ ధృవీకరణ పత్రానికి దరఖాస్తు చేసి ఫీజు కట్టు",
+    ta: "எ.கா: வருமானச் சான்றிதழுக்கு விண்ணப்பித்து கட்டணம் செலுத்து",
+  },
+  doIt: { en: "Do it for me", hi: "मेरे लिए करो", te: "నా కోసం చేయండి", ta: "எனக்காகச் செய்" },
+  speak: { en: "Speak", hi: "बोलें", te: "మాట్లాడండి", ta: "பேசுங்கள்" },
+  apply: { en: "Apply now", hi: "अभी आवेदन करें", te: "ఇప్పుడే దరఖాస్తు చేయండి", ta: "இப்போதே விண்ணப்பிக்கவும்" },
+  fee: { en: "Fee", hi: "शुल्क", te: "ఫీజు", ta: "கட்டணம்" },
+  free: { en: "Free", hi: "निःशुल्क", te: "ఉచితం", ta: "இலவசம்" },
+  days: { en: "days", hi: "दिन", te: "రోజులు", ta: "நாட்கள்" },
+  documentsNeeded: { en: "Documents needed", hi: "ज़रूरी दस्तावेज़", te: "అవసరమైన పత్రాలు", ta: "தேவையான ஆவணங்கள்" },
+  pay: { en: "Pay", hi: "भुगतान करें", te: "చెల్లించండి", ta: "செலுத்து" },
+  paid: { en: "Paid", hi: "भुगतान हो गया", te: "చెల్లించబడింది", ta: "செலுத்தப்பட்டது" },
+  due: { en: "Due", hi: "अंतिम तिथि", te: "గడువు", ta: "கடைசி நாள்" },
+  status: { en: "Status", hi: "स्थिति", te: "స్థితి", ta: "நிலை" },
+  back: { en: "Back", hi: "वापस", te: "వెనుకకు", ta: "பின் செல்" },
+  next: { en: "Continue", hi: "आगे बढ़ें", te: "కొనసాగించండి", ta: "தொடரவும்" },
+  submit: { en: "Submit application", hi: "आवेदन जमा करें", te: "దరఖాస్తు సమర్పించండి", ta: "விண்ணப்பத்தைச் சமர்ப்பிக்கவும்" },
+  heroBadge: { en: "4 offices · 1 walk · 0 queues", hi: "4 दफ़्तर · 1 रास्ता · 0 कतार", te: "4 కార్యాలయాలు · 1 దారి · 0 క్యూలు", ta: "4 அலுவலகங்கள் · 1 வழி · 0 வரிசைகள்" },
+  heroTitle: { en: "Every office. One walk.", hi: "हर दफ़्तर। एक रास्ता।", te: "ప్రతి కార్యాలయం. ఒకే దారి.", ta: "ஒவ்வொரு அலுவலகமும். ஒரே வழி." },
+  kolamHint: {
+    en: "Each service has its own kolam. Point at one and its line redraws.",
+    hi: "हर सेवा का अपना कोलम है। उस पर जाएँ, रेखा फिर से बनती है।",
+    te: "ప్రతి సేవకు దాని సొంత ముగ్గు ఉంది. దానిపై చూపితే గీత మళ్ళీ గీయబడుతుంది.",
+    ta: "ஒவ்வொரு சேவைக்கும் அதன் சொந்தக் கோலம் உண்டு. அதன் மேல் சுட்டினால் கோடு மீண்டும் வரையப்படும்.",
+  },
   heroLead: {
     en: "Revenue office, water board, transport, municipality. Say what you need, and CivicIntent walks the shortest path between all of them for you: it fills the form, attaches your documents and pays the fee, with your approval.",
     hi: "राजस्व, जल बोर्ड, परिवहन, नगरपालिका। बस बताइए आपको क्या चाहिए। CivicIntent सही सेवा खोलता है, आपकी प्रोफ़ाइल से फ़ॉर्म भरता है, सहेजे गए दस्तावेज़ लगाता है और फीस भरता है, असली पेजों पर, एक-एक कदम, आपकी मंज़ूरी से।",
+    te: "రెవెన్యూ కార్యాలయం, నీటి బోర్డు, రవాణా, మున్సిపాలిటీ. మీకు ఏమి కావాలో చెప్పండి. CivicIntent సరైన సేవను తెరుస్తుంది, ఫారం నింపుతుంది, మీ పత్రాలను జతచేస్తుంది, మీ అనుమతితో ఫీజు చెల్లిస్తుంది.",
+    ta: "வருவாய் அலுவலகம், குடிநீர் வாரியம், போக்குவரத்து, நகராட்சி. உங்களுக்கு என்ன வேண்டும் என்று சொல்லுங்கள். CivicIntent சரியான சேவையைத் திறந்து, படிவத்தை நிரப்பி, உங்கள் ஆவணங்களை இணைத்து, உங்கள் ஒப்புதலுடன் கட்டணத்தைச் செலுத்தும்.",
   },
-  billElectricity: { en: "Electricity bill", hi: "बिजली का बिल" },
-  billWater: { en: "Water bill", hi: "पानी का बिल" },
-  billTax: { en: "Property tax", hi: "संपत्ति कर" },
-  namaste: { en: "Namaste", hi: "नमस्ते" },
-  waiting: { en: "Waiting for you", hi: "आपके लिए बाकी काम" },
-  allCaughtUp: { en: "Nothing pending. You are all caught up.", hi: "कुछ भी बाकी नहीं है।" },
-  needsFix: { en: "needs a fix", hi: "में सुधार ज़रूरी" },
-  browseTitle: { en: "Or browse services by life event", hi: "या ज़िंदगी के मौके के हिसाब से सेवाएँ देखें" },
-  allServices: { en: "All services", hi: "सभी सेवाएँ" },
-  schemeCta: { en: "Check which welfare schemes you can get", hi: "देखें आपको कौन सी कल्याण योजनाएँ मिल सकती हैं" },
-  checkEligibility: { en: "Check eligibility", hi: "पात्रता जाँचें" },
-  howTitle: { en: "How CivicIntent does a task for you", hi: "CivicIntent आपका काम कैसे करता है" },
-  how1t: { en: "You ask", hi: "आप कहते हैं" },
-  how1b: { en: "Type or speak your goal in English or Hindi. No need to know which department or menu.", hi: "अपना काम हिंदी या English में लिखें या बोलें। विभाग या मेन्यू जानने की ज़रूरत नहीं।" },
-  how2t: { en: "It plans the shortest route", hi: "यह सबसे छोटा रास्ता बनाता है" },
-  how2b: { en: "CivicIntent finds the fewest valid steps through the portal and checks you are allowed to do each one.", hi: "CivicIntent पोर्टल में सबसे कम सही कदम ढूँढता है और जाँचता है कि हर कदम की आपको अनुमति है।" },
-  how3t: { en: "You approve", hi: "आप मंज़ूरी देते हैं" },
-  how3b: { en: "You see every step before anything happens. Payments always wait for your yes.", hi: "कुछ भी होने से पहले आप हर कदम देखते हैं। भुगतान हमेशा आपकी हाँ का इंतज़ार करता है।" },
-  how4t: { en: "It does it, and keeps a record", hi: "यह काम करता है और रिकॉर्ड रखता है" },
-  how4b: { en: "Pages open and forms fill in front of you. Every step is checked and saved to your activity log.", hi: "पेज खुलते हैं और फ़ॉर्म आपके सामने भरते हैं। हर कदम जाँचा जाता है और गतिविधि में सहेजा जाता है।" },
+  billElectricity: { en: "Electricity bill", hi: "बिजली का बिल", te: "కరెంటు బిల్లు", ta: "மின் கட்டணம்" },
+  billWater: { en: "Water bill", hi: "पानी का बिल", te: "నీటి బిల్లు", ta: "குடிநீர் கட்டணம்" },
+  billTax: { en: "Property tax", hi: "संपत्ति कर", te: "ఆస్తి పన్ను", ta: "சொத்து வரி" },
+  namaste: { en: "Namaste", hi: "नमस्ते", te: "నమస్తే", ta: "வணக்கம்" },
+  waiting: { en: "Waiting for you", hi: "आपके लिए बाकी काम", te: "మీ కోసం పెండింగ్‌లో ఉన్నవి", ta: "உங்களுக்காகக் காத்திருப்பவை" },
+  allCaughtUp: { en: "Nothing pending. You are all caught up.", hi: "कुछ भी बाकी नहीं है।", te: "ఏదీ పెండింగ్‌లో లేదు.", ta: "நிலுவையில் எதுவும் இல்லை." },
+  needsFix: { en: "needs a fix", hi: "में सुधार ज़रूरी", te: "· సవరణ అవసరం", ta: "· திருத்தம் தேவை" },
+  browseTitle: { en: "Or browse services by life event", hi: "या ज़िंदगी के मौके के हिसाब से सेवाएँ देखें", te: "లేదా జీవిత సందర్భం ప్రకారం సేవలు చూడండి", ta: "அல்லது வாழ்க்கை நிகழ்வின்படி சேவைகளைப் பாருங்கள்" },
+  allServices: { en: "All services", hi: "सभी सेवाएँ", te: "అన్ని సేవలు", ta: "அனைத்துச் சேவைகளும்" },
+  schemeCta: { en: "Check which welfare schemes you can get", hi: "देखें आपको कौन सी कल्याण योजनाएँ मिल सकती हैं", te: "మీకు ఏ సంక్షేమ పథకాలు వస్తాయో చూడండి", ta: "உங்களுக்கு எந்த நலத்திட்டங்கள் கிடைக்கும் என்று பாருங்கள்" },
+  checkEligibility: { en: "Check eligibility", hi: "पात्रता जाँचें", te: "అర్హత తనిఖీ చేయండి", ta: "தகுதியைச் சரிபார்க்கவும்" },
+  howTitle: { en: "How CivicIntent does a task for you", hi: "CivicIntent आपका काम कैसे करता है", te: "CivicIntent మీ పనిని ఎలా చేస్తుంది", ta: "CivicIntent உங்கள் வேலையை எப்படிச் செய்கிறது" },
+  how1t: { en: "You ask", hi: "आप कहते हैं", te: "మీరు అడుగుతారు", ta: "நீங்கள் கேட்கிறீர்கள்" },
+  how1b: {
+    en: "Type or speak your goal in English, Hindi, Telugu or Tamil. No need to know which department or menu.",
+    hi: "अपना काम हिंदी, English, तेलुगु या तमिल में लिखें या बोलें। विभाग या मेन्यू जानने की ज़रूरत नहीं।",
+    te: "మీ పనిని తెలుగు, హిందీ, తమిళం లేదా ఇంగ్లీషులో టైప్ చేయండి లేదా చెప్పండి. ఏ శాఖ, ఏ మెనూ అని తెలియాల్సిన అవసరం లేదు.",
+    ta: "உங்கள் வேலையைத் தமிழ், தெலுங்கு, இந்தி அல்லது ஆங்கிலத்தில் தட்டச்சு செய்யுங்கள் அல்லது சொல்லுங்கள். எந்தத் துறை, எந்த மெனு என்று தெரிய வேண்டியதில்லை.",
+  },
+  how2t: { en: "It plans the shortest route", hi: "यह सबसे छोटा रास्ता बनाता है", te: "అది అతి చిన్న దారిని ప్లాన్ చేస్తుంది", ta: "அது மிகக் குறுகிய வழியைத் திட்டமிடுகிறது" },
+  how2b: {
+    en: "CivicIntent finds the fewest valid steps through the portal and checks you are allowed to do each one.",
+    hi: "CivicIntent पोर्टल में सबसे कम सही कदम ढूँढता है और जाँचता है कि हर कदम की आपको अनुमति है।",
+    te: "CivicIntent పోర్టల్‌లో అతి తక్కువ సరైన అడుగులను కనుగొని, ప్రతి అడుగుకు మీకు అనుమతి ఉందో లేదో తనిఖీ చేస్తుంది.",
+    ta: "CivicIntent தளத்தில் மிகக் குறைந்த சரியான படிகளைக் கண்டறிந்து, ஒவ்வொரு படிக்கும் உங்களுக்கு அனுமதி உள்ளதா என்று சரிபார்க்கிறது.",
+  },
+  how3t: { en: "You approve", hi: "आप मंज़ूरी देते हैं", te: "మీరు అనుమతిస్తారు", ta: "நீங்கள் ஒப்புதல் தருகிறீர்கள்" },
+  how3b: {
+    en: "You see every step before anything happens. Payments always wait for your yes.",
+    hi: "कुछ भी होने से पहले आप हर कदम देखते हैं। भुगतान हमेशा आपकी हाँ का इंतज़ार करता है।",
+    te: "ఏదైనా జరిగే ముందు ప్రతి అడుగును మీరు చూస్తారు. చెల్లింపులు ఎప్పుడూ మీ అనుమతి కోసం ఆగుతాయి.",
+    ta: "எதுவும் நடப்பதற்கு முன் ஒவ்வொரு படியையும் நீங்கள் பார்க்கிறீர்கள். பணம் செலுத்துதல் எப்போதும் உங்கள் ஒப்புதலுக்காகக் காத்திருக்கும்.",
+  },
+  how4t: { en: "It does it, and keeps a record", hi: "यह काम करता है और रिकॉर्ड रखता है", te: "అది పని చేసి, రికార్డు ఉంచుతుంది", ta: "அது வேலையைச் செய்து, பதிவு வைக்கிறது" },
+  how4b: {
+    en: "Pages open and forms fill in front of you. Every step is checked and saved to your activity log.",
+    hi: "पेज खुलते हैं और फ़ॉर्म आपके सामने भरते हैं। हर कदम जाँचा जाता है और गतिविधि में सहेजा जाता है।",
+    te: "పేజీలు తెరుచుకుంటాయి, ఫారాలు మీ కళ్ళ ముందే నిండుతాయి. ప్రతి అడుగు తనిఖీ చేసి మీ కార్యకలాపాల్లో భద్రపరచబడుతుంది.",
+    ta: "பக்கங்கள் திறக்கின்றன, படிவங்கள் உங்கள் கண் முன்னே நிரம்புகின்றன. ஒவ்வொரு படியும் சரிபார்க்கப்பட்டு உங்கள் செயல்பாட்டுப் பதிவில் சேமிக்கப்படுகிறது.",
+  },
+  englishOnlyNote: {
+    en: "",
+    hi: "योजना के नियम अभी अंग्रेज़ी में दिखाए गए हैं।",
+    te: "పథక నియమాలు ప్రస్తుతం ఇంగ్లీషులో చూపబడ్డాయి.",
+    ta: "திட்ட விதிகள் தற்போது ஆங்கிலத்தில் காட்டப்பட்டுள்ளன.",
+  },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type DictKey = keyof typeof dict;
+
+/** Pick the current language from a Localized value, falling back to English. */
+export function pick(x: Localized, lang: Lang): string {
+  return x[lang] ?? x.en;
+}
 
 export function useT() {
   const lang = useStore((s) => s.lang);
   return (k: DictKey) => dict[k][lang];
 }
 
-/** pick English or Hindi variant of a record field */
+/** People names are translated here (by id) so saved demo data does not need migrating. */
+const personNames: Record<string, Partial<Record<Lang, string>>> = {
+  "u-meera": { te: "మీరా శర్మ", ta: "மீரா சர்மா" },
+  "u-ravi-s": { te: "రవి కుమార్", ta: "ரவி குமார்" },
+  "u-ravi-l": { te: "రవి కుమార్", ta: "ரவி குமார்" },
+  "u-officer": { te: "అనితా నాయర్", ta: "அனிதா நாயர்" },
+  "u-admin": { te: "కిరణ్ జోషి", ta: "கிரண் ஜோஷி" },
+};
+
+type Named = { name: string; nameHi: string; nameTe?: string; nameTa?: string; id?: string };
+
+/** Name of a person, service, scheme or life event in the current language (English fallback). */
 export function useLocal() {
   const lang = useStore((s) => s.lang);
-  return <T extends { name: string; nameHi: string }>(x: T) => (lang === "hi" ? x.nameHi : x.name);
+  return <T extends Named>(x: T) => {
+    if (lang === "hi") return x.nameHi;
+    if (lang === "te") return x.nameTe ?? (x.id && personNames[x.id]?.te) ?? x.name;
+    if (lang === "ta") return x.nameTa ?? (x.id && personNames[x.id]?.ta) ?? x.name;
+    return x.name;
+  };
 }
 
-export const statusLabel: Record<string, { en: string; hi: string }> = {
-  draft: { en: "Draft", hi: "मसौदा" },
-  submitted: { en: "Submitted", hi: "जमा किया गया" },
-  "under-review": { en: "Under review", hi: "समीक्षा में" },
-  "needs-fix": { en: "Needs a fix", hi: "सुधार ज़रूरी" },
-  approved: { en: "Approved", hi: "स्वीकृत" },
-  rejected: { en: "Rejected", hi: "अस्वीकृत" },
+/** Form field label in the current language. Telugu/Tamil field labels arrive on Day 4; English until then. */
+export function fieldLabel(f: { label: string; labelHi: string }, lang: Lang) {
+  return lang === "hi" ? f.labelHi : f.label;
+}
+
+export const statusLabel: Record<string, Localized> = {
+  draft: { en: "Draft", hi: "मसौदा", te: "ముసాయిదా", ta: "வரைவு" },
+  submitted: { en: "Submitted", hi: "जमा किया गया", te: "సమర్పించబడింది", ta: "சமர்ப்பிக்கப்பட்டது" },
+  "under-review": { en: "Under review", hi: "समीक्षा में", te: "పరిశీలనలో ఉంది", ta: "பரிசீலனையில்" },
+  "needs-fix": { en: "Needs a fix", hi: "सुधार ज़रूरी", te: "సవరణ అవసరం", ta: "திருத்தம் தேவை" },
+  approved: { en: "Approved", hi: "स्वीकृत", te: "ఆమోదించబడింది", ta: "அங்கீகரிக்கப்பட்டது" },
+  rejected: { en: "Rejected", hi: "अस्वीकृत", te: "తిరస్కరించబడింది", ta: "நிராகரிக்கப்பட்டது" },
 };
+
+/** Speech-recognition locale for each site language. */
+export const speechLang: Record<Lang, string> = { en: "en-IN", hi: "hi-IN", te: "te-IN", ta: "ta-IN" };
 
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 

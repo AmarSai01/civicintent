@@ -10,7 +10,7 @@
   --line: #8cc7b9; /* hairlines */
   --ink: #0d3b3b; /* text + primary */
   --ink-2: #0f7a6a; /* accent text */
-  --ink-soft: #3d6262; /* secondary text, 5.7:1 on mint */
+  --ink-soft: #2a4d4d; /* secondary text, ~8:1 on mint, ~9.5:1 on white */
   --ink-strong: #082a2a; /* hover, card shadow */
   --sun: #ffd23f;
   --sun-2: #e0a800;
@@ -45,8 +45,8 @@
   --color-bad: var(--bad);
   --color-bad-bg: var(--bad-bg);
   --color-info-bg: var(--info-bg);
-  --font-sans: var(--font-instrument), var(--font-hind), system-ui, sans-serif;
-  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  --font-sans: var(--font-atkinson), var(--font-anek-deva), var(--font-anek-telugu), var(--font-anek-tamil), system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), var(--font-atkinson), ui-monospace, monospace;
   --radius-card: 24px;
   /* Named breakpoint for large desktops (1440px+), ordered after lg/xl so it wins */
   --breakpoint-hd: 90rem;
@@ -65,16 +65,38 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-:lang(hi) body,
-[lang="hi"] {
-  line-height: 1.7;
+:lang(hi) body {
+  line-height: 1.75;
+}
+/* Telugu and Tamil have tall stacked letters: give them extra line room */
+:lang(te) body,
+:lang(ta) body {
+  line-height: 1.85;
+}
+/* Indian-script headings: roomier line height, no negative tracking */
+:lang(hi) :is(h1, h2, h3),
+:lang(te) :is(h1, h2, h3),
+:lang(ta) :is(h1, h2, h3) {
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+/* Long Telugu/Tamil words must wrap instead of widening the page */
+h1,
+h2,
+h3,
+p,
+li,
+dd,
+legend,
+label {
+  overflow-wrap: break-word;
 }
 
 h1,
 h2,
 h3 {
-  font-weight: 500;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.08;
   text-wrap: balance;
 }
@@ -94,6 +116,7 @@ h3 {
 .num {
   font-family: var(--font-mono);
   font-feature-settings: "tnum";
+  font-weight: 600;
   letter-spacing: 0;
 }
 
@@ -138,6 +161,7 @@ h3 {
   }
 }
 
+/* While the task card is open on large screens, keep page content clear of it */
 /* Highlight used when the intent engine touches an element */
 [data-engine-active="true"] {
   outline: 3px solid var(--coral);

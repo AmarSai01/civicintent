@@ -7,7 +7,7 @@ import { CheckCircle2, Clock, FileText, IndianRupee, Landmark } from "lucide-rea
 import { ButtonLink, Card, Container, Notice } from "@/components/ui";
 import { serviceBySlug, useMe, useStore } from "@/lib/store";
 import { docKindLabel } from "@/lib/seed";
-import { inr, useLocal, useT } from "@/lib/i18n";
+import { fieldLabel, inr, pick, useLocal, useT } from "@/lib/i18n";
 
 export default function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
@@ -54,7 +54,7 @@ export default function ServicePage({ params }: { params: Promise<{ slug: string
             {svc.fields.map((f) => (
               <li key={f.key} className="flex items-center gap-2">
                 <FileText size={18} className="shrink-0 text-ink-soft" aria-hidden />
-                {lang === "hi" ? f.labelHi : f.label}
+                {fieldLabel(f, lang)}
                 {f.profileKey && <span className="text-[0.85rem] text-ok">· from your profile</span>}
               </li>
             ))}
@@ -69,7 +69,7 @@ export default function ServicePage({ params }: { params: Promise<{ slug: string
                 <li key={k} className="flex items-start gap-3">
                   <CheckCircle2 size={20} className={have ? "mt-0.5 shrink-0 text-ok" : "mt-0.5 shrink-0 text-line"} aria-hidden />
                   <span>
-                    <span className="font-medium">{docKindLabel[k][lang]}</span>
+                    <span className="font-medium">{pick(docKindLabel[k], lang)}</span>
                     <span className="block text-[0.9rem] text-ink-soft">{have ? `In your locker: ${have.title}` : "Not in your locker yet"}</span>
                   </span>
                 </li>

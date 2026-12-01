@@ -4,13 +4,13 @@ import { useState } from "react";
 import { Check, Droplets, Landmark, Zap } from "lucide-react";
 import { Button, Card, Container, EmptyState, Notice, PageHeader } from "@/components/ui";
 import { useMe, useStore } from "@/lib/store";
-import { fmtDate, inr, useT } from "@/lib/i18n";
-import type { Bill } from "@/lib/types";
+import { fmtDate, inr, pick, useT } from "@/lib/i18n";
+import type { Bill, Localized } from "@/lib/types";
 
-const meta: Record<Bill["kind"], { label: string; labelHi: string; Icon: typeof Zap }> = {
-  electricity: { label: "Electricity", labelHi: "बिजली", Icon: Zap },
-  water: { label: "Water", labelHi: "पानी", Icon: Droplets },
-  "property-tax": { label: "Property tax", labelHi: "संपत्ति कर", Icon: Landmark },
+const meta: Record<Bill["kind"], { label: Localized; Icon: typeof Zap }> = {
+  electricity: { label: { en: "Electricity", hi: "बिजली", te: "కరెంటు", ta: "மின்சாரம்" }, Icon: Zap },
+  water: { label: { en: "Water", hi: "पानी", te: "నీరు", ta: "குடிநீர்" }, Icon: Droplets },
+  "property-tax": { label: { en: "Property tax", hi: "संपत्ति कर", te: "ఆస్తి పన్ను", ta: "சொத்து வரி" }, Icon: Landmark },
 };
 
 export default function BillsPage() {
@@ -41,7 +41,7 @@ export default function BillsPage() {
                         <m.Icon size={22} aria-hidden />
                       </span>
                       <div>
-                        <h2 className="text-[1.2rem]">{lang === "hi" ? m.labelHi : m.label}</h2>
+                        <h2 className="text-[1.2rem]">{pick(m.label, lang)}</h2>
                         <p className="text-[0.88rem] text-ink-soft">{b.provider}</p>
                       </div>
                     </div>
