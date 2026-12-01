@@ -111,6 +111,8 @@ export const useStore = create<Store>()(
         log: (e) => {
           const u = me();
           const run = get().activeRun;
+          // during an engine run the engine writes the audit trail itself; skip the store's own duplicate entries
+          if (run && !e.source) return;
           const entry: AuditEntry = {
             id: `a-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
             at: nowIso(),
