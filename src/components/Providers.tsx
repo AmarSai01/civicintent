@@ -14,9 +14,11 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // before the saved settings load, the store holds defaults: leave what the early script set
+    if (!ready) return;
     document.documentElement.lang = lang;
     document.documentElement.style.setProperty("--text-scale", String(textScale));
-  }, [lang, textScale]);
+  }, [ready, lang, textScale]);
 
   return (
     <MotionConfig reducedMotion="user">

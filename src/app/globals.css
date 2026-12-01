@@ -91,6 +91,11 @@ legend,
 label {
   overflow-wrap: break-word;
 }
+@media (max-width: 480px) {
+  h1, h2, h3, p, li, dd, dt, legend, label, a, button, td, th {
+    overflow-wrap: anywhere;
+  }
+}
 
 h1,
 h2,

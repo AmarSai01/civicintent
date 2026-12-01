@@ -7,7 +7,7 @@ import { useTx } from "@/lib/i18n";
 export default function NotFound() {
   const tx = useTx();
   return (
-    <Container className="grid items-center gap-8 py-16 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:py-24">
+    <Container className="grid grid-cols-1 items-center gap-8 py-16 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:py-24">
       <div>
         <p className="num font-bold text-ink-2">404 · {tx("wrong turn", "गलत मोड़", "తప్పు మలుపు", "தவறான திருப்பம்")}</p>
         <h1 className="mt-2 text-[2.4rem] leading-[1.05] sm:text-[3.2rem]">

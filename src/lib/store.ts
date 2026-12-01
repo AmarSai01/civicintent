@@ -22,7 +22,9 @@ export type Result<T = undefined> = { ok: true; value: T } | { ok: false; reason
 const ok = <T,>(value: T): Result<T> => ({ ok: true, value });
 const fail = (reason: string): Result<never> => ({ ok: false, reason });
 
-export type TextScale = 1 | 1.125 | 1.25;
+export type TextScale = 0.9 | 1 | 1.125 | 1.25;
+/** The four text sizes, smallest to largest. A− and A+ step through them; A goes back to 1. */
+export const TEXT_SCALES: TextScale[] = [0.9, 1, 1.125, 1.25];
 
 interface ActiveRun {
   runId: string;

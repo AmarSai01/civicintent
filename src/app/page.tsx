@@ -120,7 +120,7 @@ export default function Home() {
       <Ticker items={tickerServices[lang]} />
 
       <section>
-        <Container wide className="grid items-center gap-6 py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:py-9 hd:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]">
+        <Container wide className="grid grid-cols-1 items-center gap-6 py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:py-9 hd:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)]">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-1.5 text-[0.95rem] font-semibold">
               <KolamIcon name="bills" size={18} />

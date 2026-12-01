@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Languages, Menu, Sparkles, X } from "lucide-react";
-import { useMe, useStore, type TextScale } from "@/lib/store";
+import { TEXT_SCALES, useMe, useStore } from "@/lib/store";
 import { useT, type DictKey } from "@/lib/i18n";
 import { cx, Container } from "./ui";
 import { IntentBar } from "./IntentBar";
@@ -73,7 +73,7 @@ function AskButton({ className }: { className?: string }) {
         )}
       >
         <Sparkles size={18} aria-hidden />
-        {t("ask")}
+        <span className="max-[400px]:sr-only">{t("ask")}</span>
       </button>
       <dialog
         ref={ref}
@@ -118,7 +118,7 @@ export function Wordmark() {
       <span className="chunk-sm grid h-10 w-10 place-items-center rounded-xl bg-ink" style={{ boxShadow: "0 4px 0 var(--ink-strong)" }}>
         <BuildingIcon size={22} color="var(--sun)" />
       </span>
-      <span className="text-[1.35rem] font-semibold tracking-[-0.03em]">
+      <span className="text-[1.35rem] font-semibold tracking-[-0.03em] max-[400px]:text-[1.1rem]">
         Civic<span className="text-ink-2">Intent</span>
       </span>
     </Link>
@@ -154,12 +154,39 @@ function Controls() {
           ))}
         </select>
       </label>
-      <div role="group" aria-label={t("textSize")} className="flex rounded-xl bg-sand-2 p-1">
-        {([1, 1.125, 1.25] as TextScale[]).map((s, i) => (
-          <button key={s} type="button" aria-pressed={scale === s} aria-label={`${t("textSize")} ${i + 1}`} onClick={() => setScale(s)} className={cx(seg, scale === s ? "bg-ink text-sun" : "text-ink hover:bg-paper")}>
-            <span style={{ fontSize: `${0.85 + i * 0.15}rem` }}>A</span>
-          </button>
-        ))}
+      <div className="flex items-center gap-2 text-[0.9rem]">
+        <span id="text-size-label" className="whitespace-nowrap text-ink-soft">
+          {t("textSize")}
+        </span>
+        <div role="group" aria-labelledby="text-size-label" className="flex gap-0.5 rounded-xl bg-sand-2 p-1">
+          {(
+            [
+              ["smaller", "textSmaller", "−"],
+              ["normal", "textNormal", ""],
+              ["larger", "textLarger", "+"],
+            ] as const
+          ).map(([kind, key, sign]) => {
+            const i = TEXT_SCALES.indexOf(scale);
+            const next = kind === "normal" ? 1 : TEXT_SCALES[Math.max(0, Math.min(TEXT_SCALES.length - 1, i + (kind === "larger" ? 1 : -1)))];
+            // the button for the current size stays highlighted: below normal = A−, normal = A, above = A+
+            const on = kind === "normal" ? scale === 1 : kind === "smaller" ? scale < 1 : scale > 1;
+            const atEnd = kind !== "normal" && next === scale;
+            return (
+              <button
+                key={kind}
+                type="button"
+                aria-pressed={on}
+                aria-label={t(key)}
+                title={t(key)}
+                disabled={atEnd}
+                onClick={() => setScale(next)}
+                className={cx(seg, "inline-flex items-baseline justify-center font-bold disabled:cursor-default disabled:opacity-45", on ? "bg-ink text-sun" : "text-ink enabled:hover:bg-paper")}
+              >
+                A{sign && <span className="text-[0.8em]">{sign}</span>}
+              </button>
+            );
+          })}
+        </div>
       </div>
       <label className="flex items-center gap-2 text-[0.9rem]">
         <span className="whitespace-nowrap text-ink-soft">{t("signedInAs")}</span>

@@ -29,9 +29,16 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "CivicIntent — Every office. One walk.", description },
 };
 
+/* Runs before the page is drawn: applies the saved text size and language so nothing jumps after loading.
+   Reads the same saved settings the store uses; any problem just leaves the defaults. */
+const EARLY_SETTINGS = `try{var s=JSON.parse(localStorage.getItem("civicintent-demo-v1")||"{}").state||{};var t=[0.9,1,1.125,1.25].indexOf(s.textScale)>=0?s.textScale:1;document.documentElement.style.setProperty("--text-scale",String(t));if(["en","hi","te","ta"].indexOf(s.lang)>=0)document.documentElement.lang=s.lang;}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${atkinson.variable} ${atkinsonMono.variable} ${anekDeva.variable} ${anekTelugu.variable} ${anekTamil.variable} h-full`}>
+    <html lang="en" className={`${atkinson.variable} ${atkinsonMono.variable} ${anekDeva.variable} ${anekTelugu.variable} ${anekTamil.variable} h-full`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: EARLY_SETTINGS }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <Providers>
           <a

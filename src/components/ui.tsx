@@ -48,8 +48,8 @@ export function Card({ children, className, ...rest }: ComponentProps<"div">) {
 export function PageHeader({ title, lead, children }: { title: ReactNode; lead?: ReactNode; children?: ReactNode }) {
   return (
     <div className="border-b-[3px] border-ink bg-sand-2/60">
-      <Container className="flex flex-col gap-4 py-10 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-2xl">
+      <Container className="flex flex-col gap-4 py-10 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0 max-w-2xl">
           <h1 className="text-[2.3rem] sm:text-[3rem]">{title}</h1>
           {lead && <p className="mt-3 text-ink-soft">{lead}</p>}
         </div>

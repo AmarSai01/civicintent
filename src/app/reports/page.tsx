@@ -99,7 +99,8 @@ export default function ReportsPage() {
               </>
             )}
             <h3 className="mt-6 text-[1.15rem]">{tx("Everything this month", "इस महीने का सब कुछ", "ఈ నెలలో అన్నీ", "இந்த மாதம் அனைத்தும்")}</h3>
-            <table className="mt-2 w-full text-left text-[0.98rem]">
+            <div className="mt-2 overflow-x-auto">
+            <table className="w-full min-w-[460px] text-left text-[0.98rem]">
               <thead>
                 <tr className="border-b-2 border-line">
                   <th className="py-2 pr-3">{tx("Date", "तारीख", "తేదీ", "தேதி")}</th>
@@ -127,6 +128,7 @@ export default function ReportsPage() {
                 ))}
               </tbody>
             </table>
+            </div>
           </article>
         )}
       </Container>
