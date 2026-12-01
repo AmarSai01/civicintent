@@ -26,6 +26,8 @@ interface RunState {
   ask: Text | null;
   clarify: Clarify | null;
   resultId: string | null;
+  /** A plain-words answer from the last step that gave one (why a payment failed, the best scheme…). */
+  resultText: string | null;
   readAloud: boolean;
   setReadAloud(v: boolean): void;
 }
@@ -44,6 +46,7 @@ export const useRun = create<RunState>((set) => ({
   ask: null,
   clarify: null,
   resultId: null,
+  resultText: null,
   readAloud: false,
   setReadAloud: (readAloud) => set({ readAloud }),
 }));
@@ -58,6 +61,7 @@ let stopFlag = false;
 let askResolve: ((yes: boolean) => void) | null = null;
 let resumeAt = 0;
 let lastGoal: { goal: string; slots: Record<string, string> } | null = null;
+let runId: string | null = null;
 
 const reduce = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, reduce() ? Math.min(ms, 120) : ms));
@@ -89,7 +93,7 @@ const role = () => {
 };
 
 function reset(extra: Partial<RunState> = {}) {
-  useRun.setState({ plan: null, states: [], checks: [], current: -1, word: null, retrying: false, message: null, ask: null, clarify: null, resultId: null, ...extra });
+  useRun.setState({ plan: null, states: [], checks: [], current: -1, word: null, retrying: false, message: null, ask: null, clarify: null, resultId: null, resultText: null, ...extra });
 }
 
 /** Entry point: a sentence from the request box. */
@@ -122,6 +126,14 @@ export async function startIntent(text: string) {
   makePlan(parsed.goal, parsed.slots);
 }
 
+/** First two audit lines of every run: what was understood and what was planned. The How it works page rebuilds runs from these. */
+function logStart(p: Plan) {
+  const parsed = useRun.getState().parsed;
+  const log = useStore.getState().log;
+  if (parsed) log({ action: "understood", detail: `${parsed.goal} via ${parsed.source} (${Math.round(parsed.confidence * 100)}%) ${JSON.stringify(parsed.slots)}`, outcome: "ok", source: "intent" });
+  log({ action: "planned", detail: `${p.steps.length} steps: ${p.steps.map((x) => say(x.label, "en")).join(" · ")} (a person needs ${p.manualClicks} clicks)`, outcome: "ok", source: "intent" });
+}
+
 function makePlan(goal: string, slots: Record<string, string>) {
   lastGoal = { goal, slots };
   const m = civicManifest();
@@ -134,6 +146,7 @@ function makePlan(goal: string, slots: Record<string, string>) {
   const blocked = deniedSteps(res, role());
   if (blocked.length) {
     useStore.getState().setActiveRun({ runId: `r-${Date.now()}`, intent: useRun.getState().text });
+    logStart(res);
     useStore.getState().log({ action: blocked[0].action, detail: `blocked before running: needs ${blocked[0].roles.join("/")} role`, outcome: "denied", source: "intent" });
     useStore.getState().setActiveRun(null);
     return useRun.setState({ phase: "denied", plan: res, states: res.steps.map((s) => (blocked.includes(s) ? "failed" : "todo")) });
@@ -179,7 +192,10 @@ async function execute(from: number) {
   if (!p) return;
   const m = civicManifest();
   const store = useStore.getState();
-  store.setActiveRun({ runId: `r-${Date.now()}`, intent: useRun.getState().text });
+  // a resumed run keeps its id so the whole run stays together in the log
+  if (from === 0 || !runId) runId = `r-${Date.now()}`;
+  store.setActiveRun({ runId, intent: useRun.getState().text });
+  if (from === 0) logStart(p);
   useRun.setState({ phase: "running", message: null, ask: null });
 
   const outcome = await runPlan(
@@ -204,7 +220,8 @@ async function execute(from: number) {
           states[e.index] = "ok";
           checks[e.index] = e.verified;
           const id = e.detail && /^(KR|PAY|GR)-/.test(e.detail) ? e.detail : s.resultId;
-          useRun.setState({ states, checks, resultId: id, retrying: false });
+          const text = e.detail && !/^(KR|PAY|GR)-/.test(e.detail) ? e.detail : s.resultText;
+          useRun.setState({ states, checks, resultId: id, resultText: text, retrying: false });
         } else if (e.type === "step-retry") {
           useRun.setState({ retrying: true, word: { en: "Retrying.", hi: "फिर से।", te: "మళ్ళీ ప్రయత్నిస్తోంది.", ta: "மீண்டும் முயல்கிறது." }, message: { en: `${e.reason} Trying once more…` } });
         } else if (e.type === "step-failed") {
@@ -219,10 +236,13 @@ async function execute(from: number) {
     },
     from,
   );
-  store.setActiveRun(null);
   if (outcome === "done") {
     const saved = Math.max(0, p.manualClicks - p.steps.length);
-    useStore.getState().log({ action: "runComplete", detail: `${p.steps.length} steps · ${saved} clicks saved`, outcome: "ok", source: "intent" });
+    const r = useRun.getState();
+    useStore.getState().log({ action: "runComplete", detail: `${p.steps.length} steps · ${saved} clicks saved${r.resultId ? ` · ${r.resultId}` : ""}${r.resultText ? ` · ${r.resultText}` : ""}`, outcome: "ok", source: "intent" });
+  }
+  store.setActiveRun(null);
+  if (outcome === "done") {
     useRun.setState({ phase: "done", word: { en: "Done.", hi: "हो गया।", te: "పూర్తయింది.", ta: "முடிந்தது." } });
   } else if (outcome === "stopped") useRun.setState({ phase: "paused" });
   else if (outcome === "declined") useRun.setState({ phase: "declined" });

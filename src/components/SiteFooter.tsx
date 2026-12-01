@@ -17,8 +17,8 @@ export function SiteFooter() {
             <input type="checkbox" className="h-5 w-5 accent-[var(--ink)]" checked={failNext} onChange={(e) => setFailNext(e.target.checked)} />
             Demo: next payment fails once
           </label>
-          <Link href="/engine" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
-            How the engine works
+          <Link href="/how-it-works" className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+            How it works
           </Link>
           <button
             type="button"

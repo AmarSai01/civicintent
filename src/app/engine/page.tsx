@@ -1,14 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { Container, Notice, PageHeader } from "@/components/ui";
-
+/** Old address of the How it works page. */
 export default function EnginePage() {
-  return (
-    <>
-      <PageHeader title="How the engine works" lead="The live action graph, the planner and the safety checks behind every task." />
-      <Container className="py-10">
-        <Notice>The interactive engine view arrives with the intent engine (Day 2).</Notice>
-      </Container>
-    </>
-  );
+  redirect("/how-it-works");
 }

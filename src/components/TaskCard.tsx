@@ -34,6 +34,7 @@ const L = {
   done: { en: "Done", hi: "हो गया", te: "పూర్తయింది", ta: "முடிந்தது" },
   saved: { en: "clicks saved. You said one sentence instead of {m} clicks.", hi: "क्लिक बचे। {m} क्लिक की जगह एक वाक्य।", te: "క్లిక్‌లు ఆదా. {m} క్లిక్‌లకు బదులు ఒక్క వాక్యం.", ta: "கிளிக்குகள் சேமிப்பு. {m} கிளிக்குகளுக்குப் பதில் ஒரு வாக்கியம்." },
   another: { en: "Do something else", hi: "कोई और काम", te: "ఇంకో పని", ta: "வேறு வேலை" },
+  replay: { en: "Replay how it was done →", hi: "देखें यह कैसे हुआ →", te: "ఇది ఎలా జరిగిందో మళ్ళీ చూడండి →", ta: "இது எப்படி நடந்தது என்று மீண்டும் பாருங்கள் →" },
   how: { en: "See every step in the activity log →", hi: "गतिविधि में हर कदम देखें →", te: "కార్యకలాపాల్లో ప్రతి అడుగు చూడండి →", ta: "செயல்பாட்டில் ஒவ்வொரு படியையும் பாருங்கள் →" },
   denied: { en: "Not allowed", hi: "अनुमति नहीं", te: "అనుమతి లేదు", ta: "அனுமதி இல்லை" },
   deniedMsg: { en: "Your role can't do this step. Nothing was changed, and this attempt was recorded.", hi: "आपकी भूमिका यह कदम नहीं कर सकती। कुछ नहीं बदला, और यह कोशिश दर्ज हुई।", te: "మీ పాత్రకు ఈ అడుగు అనుమతి లేదు. ఏదీ మారలేదు, ఈ ప్రయత్నం నమోదైంది.", ta: "உங்கள் பங்கிற்கு இந்தப் படிக்கு அனுமதி இல்லை. எதுவும் மாறவில்லை, இந்த முயற்சி பதிவானது." },
@@ -79,7 +80,7 @@ function TaskCard() {
     if (r.phase === "plan" && r.plan) speak(`${fill(t(L.willDo), "n", r.plan.steps.length)} ${r.plan.steps.map((s, i) => `${i + 1}. ${t(s.label)}.`).join(" ")}`, lang);
     else if (r.phase === "asking" && r.ask) speak(t(r.ask), lang);
     else if (r.phase === "running" && r.plan && r.current >= 0) speak(t(r.plan.steps[r.current].label), lang);
-    else if (r.phase === "done") speak(`${t(L.done)}. ${r.resultId ?? ""}`, lang);
+    else if (r.phase === "done") speak(`${t(L.done)}. ${r.resultId ?? ""} ${r.resultText ?? ""}`, lang);
     else if (r.phase === "clarify" && r.clarify) speak(t(r.clarify.question), lang);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [r.phase, r.current, r.readAloud]);
@@ -210,6 +211,11 @@ function TaskCard() {
             {r.phase === "done" && (
               <>
                 {r.resultId && <p className="num mt-4 text-[1.5rem]">{r.resultId}</p>}
+                {r.resultText && (
+                  <p data-result-text className="mt-4 rounded-2xl border-2 border-ink bg-sun/35 px-4 py-3 text-[1.05rem] font-bold">
+                    {r.resultText}
+                  </p>
+                )}
                 <div className="mt-4 flex items-baseline gap-3 rounded-2xl bg-ink px-4 py-3 text-paper">
                   <b className="text-[2.4rem] leading-none text-sun">{saved}</b>
                   <span className="text-[0.98rem]">{fill(t(L.saved), "m", r.plan?.manualClicks ?? 0)}</span>
@@ -248,10 +254,12 @@ function TaskCard() {
                 </>
               )}
               {(r.phase === "denied" || r.phase === "error") && <button type="button" className={cx(btn, "bg-paper")} onClick={closeCard}>{t(L.close)}</button>}
+              {r.phase === "denied" && <Link href="/how-it-works" onClick={closeCard} className="mt-1 font-bold underline underline-offset-4">{t(L.replay)}</Link>}
               {r.phase === "done" && (
                 <>
                   <button type="button" className={cx(btn, "bg-ink text-sun")} onClick={closeCard}>{t(L.another)}</button>
-                  <Link href="/activity" onClick={closeCard} className="mt-1 font-bold underline underline-offset-4">{t(L.how)}</Link>
+                  <Link href="/how-it-works" onClick={closeCard} className="mt-1 font-bold underline underline-offset-4">{t(L.replay)}</Link>
+                  <Link href="/activity" onClick={closeCard} className="font-bold underline underline-offset-4">{t(L.how)}</Link>
                 </>
               )}
             </div>
