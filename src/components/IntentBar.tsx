@@ -1,12 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Mic } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { speechLang, useT } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
-import { services } from "@/lib/seed";
+import { startIntent } from "@/engine/civic/run";
 import { cx } from "./ui";
 
 export const examplePrompts: Record<Lang, string>[] = [
@@ -27,42 +26,17 @@ export const examplePrompts: Record<Lang, string>[] = [
 ];
 
 
-/** Telugu/Tamil word stems per service, so inflected forms (e.g. పత్రానికి, சான்றிதழுக்கு) still match. */
-const indicStems: Record<string, string[]> = {
-  "income-certificate": ["ఆదాయ", "வருமான"],
-  "residence-certificate": ["నివాస", "இருப்பிட"],
-  "birth-certificate": ["జనన", "பிறப்பு"],
-  "senior-citizen-card": ["వృద్ధుల", "மூத்த குடிமக்கள்"],
-  "water-connection": ["నీటి కనెక్షన్", "குடிநீர் இணைப்பு"],
-  "trade-licence": ["వ్యాపార", "வணிக"],
-  "land-record-copy": ["భూమి", "நிலப்"],
-  "learner-permit": ["డ్రైవింగ్", "ஓட்டுநர்"],
-  "ration-card-update": ["రేషన్", "குடும்ப அட்டை"],
-};
 
-/** The request box: matches the sentence to the right page (the intent engine replaces this). */
+/** The request box: hands the sentence to the intent engine (understand → plan → approve → run). */
 export function IntentBar({ size = "lg" }: { size?: "lg" | "md" }) {
   const t = useT();
   const lang = useStore((s) => s.lang);
-  const router = useRouter();
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   function run(q: string) {
-    const s = q.toLowerCase();
-    if (/reject|sent back|fix|लौटा|ठीक|తిరిగి|సరిచే|திருப்பி|சரி செய்/.test(s)) return router.push("/applications");
-    if (/bill|बिल|బిల్లు|மின் கட்டண|குடிநீர் கட்டண|சொத்து வரி/.test(s)) return router.push("/bills");
-    if (/scheme|योजना|योजनाएँ|పథక|திட்ட/.test(s)) return router.push("/schemes");
-    if (/complain|शिकायत|ఫిర్యాదు|புகார்/.test(s)) return router.push("/complaints");
-    const svc = services.find(
-      (x) =>
-        x.keywords.some((k) => s.includes(k.toLowerCase())) ||
-        s.includes(x.name.toLowerCase()) ||
-        (indicStems[x.slug] ?? []).some((stem) => s.includes(stem)),
-    );
-    if (svc) return router.push(`/services/${svc.slug}`);
-    router.push(`/services?q=${encodeURIComponent(q)}`);
+    void startIntent(q);
   }
 
   function listen() {

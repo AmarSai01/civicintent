@@ -5,6 +5,7 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { EngineHost } from "@/components/TaskCard";
 
 /* Atkinson Hyperlegible (Braille Institute): every letter is distinct, built for low-vision readers.
    Anek Devanagari / Telugu / Tamil render the Indian scripts; the Mono cut is used only for application numbers and amounts. */
@@ -38,6 +39,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Suspense fallback={<p className="mx-auto max-w-[1200px] px-8 py-16 text-ink-soft">Loading…</p>}>{children}</Suspense>
           </main>
           <SiteFooter />
+          <Suspense>
+            <EngineHost />
+          </Suspense>
         </Providers>
       </body>
     </html>

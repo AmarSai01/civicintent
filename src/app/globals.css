@@ -162,8 +162,16 @@ h3 {
 }
 
 /* While the task card is open on large screens, keep page content clear of it */
+/* Only large screens have room to sit the card beside the page; smaller ones float it bottom-right */
+@media (min-width: 90rem) {
+  body[data-engine-open="true"] main {
+    padding-right: 440px;
+  }
+}
+
 /* Highlight used when the intent engine touches an element */
 [data-engine-active="true"] {
+  scroll-margin-top: 170px;
   outline: 3px solid var(--coral);
   outline-offset: 4px;
   border-radius: 12px;
