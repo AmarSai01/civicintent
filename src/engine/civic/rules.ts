@@ -3,10 +3,10 @@
  * Understands English, Hindi, Telugu and Tamil for every goal CivicIntent supports.
  * Pure function: safe on the server and in the browser.
  */
-import { services } from "@/lib/seed";
+import { schemes, services } from "@/lib/seed";
 
 export interface ParsedIntent {
-  goal: "apply_service" | "pay_bill" | "fix_application" | "check_schemes" | "file_complaint" | "decide_application" | "open_page" | "unknown";
+  goal: "apply_service" | "pay_bill" | "fix_application" | "check_schemes" | "file_complaint" | "decide_application" | "compare_schemes" | "explain_payment" | "monthly_report" | "open_page" | "unknown";
   slots: Record<string, string>;
   confidence: number;
   source: "rules" | "gemini";
@@ -33,6 +33,9 @@ const RX = {
   bill: /\bbill|बिल|బిల్లు|மின் கட்டண|குடிநீர் கட்டண|சொத்து வரி|property tax|संपत्ति कर|ఆస్తి పన్ను/,
   complaint: /complain|report (a|the)?|शिकायत|ఫిర్యాదు|புகார்|pothole|garbage|street ?light/,
   schemes: /scheme|eligible|benefit|योजना|योजनाएँ|పథక|திட்ட/,
+  compare: /compare|\bvs\.?\s|versus|which is better|तुलना|పోల్చ|పోలిక|ஒப்பிடு|ஒப்பீ/,
+  payFailed: /(payment|paid|pay|transaction).*(fail|declin|didn.?t go|did not go|stuck)|(fail|declin)\w*.*(payment|transaction)|(भुगतान|पेमेंट).*(असफल|विफल|फेल)|(असफल|विफल|फेल).*(भुगतान|पेमेंट)|చెల్లింపు.*విఫల|విఫల.*చెల్లింపు|(பணம் செலுத்த|பரிவர்த்தனை).*தோல்வி|தோல்வி.*(பணம்|பரிவர்த்தனை)/,
+  report: /monthly (report|summary|statement)|(report|summary|statement).*(month|payments|spent|spending)|(month|payments).*(report|summary|statement)|मासिक रिपोर्ट|महीने की रिपोर्ट|रिपोर्ट.*(महीने|भुगतान)|నెలవారీ నివేదిక|నివేదిక|மாதாந்திர அறிக்கை|அறிக்கை/,
   pageApps: /my applications|track|status of|मेरे आवेदन|నా దరఖాస్తులు|என் விண்ணப்ப/,
   pageDocs: /document locker|my documents|दस्तावेज़ लॉकर|పత్రాల లాకర్|ஆவணப் பெட்டக/,
   pageActivity: /activity|history|गतिविधि|కార్యకలాప|செயல்பாடு/,
@@ -51,6 +54,28 @@ function complaintCategory(s: string): string {
   if (/garbage|drain|sewage|कचरा|नाली|చెత్త|కాలువ|குப்பை|வடிகால்/.test(s)) return "sanitation";
   if (/power cut|electric|बिजली|కరెంటు|மின்/.test(s)) return "electricity";
   return "water";
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/** "november" → "2026-11" (the most recent one that has already started); "last month" → nothing (default). */
+function monthOf(s: string): string | undefined {
+  const i = MONTHS.findIndex((m) => new RegExp(`\\b${m}[a-z]*\\b`).test(s) && !(m === "may" && /\bmay i\b/.test(s)));
+  if (i < 0) return undefined;
+  const now = new Date();
+  const year = i > now.getMonth() ? now.getFullYear() - 1 : now.getFullYear();
+  return `${year}-${String(i + 1).padStart(2, "0")}`;
+}
+
+/** Schemes named in the sentence, in the order they were mentioned. */
+function schemesIn(s: string): string[] {
+  const found: { id: string; at: number }[] = [];
+  for (const x of schemes) {
+    const words = [x.name, x.nameHi, x.nameTe, x.nameTa, ...x.keywords].filter(Boolean).map((w) => w!.toLowerCase());
+    const at = Math.min(...words.map((w) => s.indexOf(w)).filter((n) => n >= 0));
+    if (Number.isFinite(at)) found.push({ id: x.id, at });
+  }
+  return found.sort((a, b) => a.at - b.at).map((f) => f.id);
 }
 
 /** Names people may mention when deciding applications. */
@@ -74,6 +99,15 @@ export function parseRules(raw: string): ParsedIntent {
   if (has(s, RX.decide)) {
     // "approve my own application" — still a decision; permissions will block it for citizens
     return out("decide_application", { decision: "approved", applicant: "self" }, 0.75);
+  }
+  if (has(s, RX.payFailed)) return out("explain_payment", billKind(s) ? { bill: billKind(s)! } : {}, 0.9);
+  if (has(s, RX.report)) {
+    const m = monthOf(s);
+    return out("monthly_report", m ? { month: m } : {}, 0.85);
+  }
+  if (has(s, RX.compare)) {
+    const ids = schemesIn(s);
+    return out("compare_schemes", ids.length ? { schemes: ids.join(",") } : {}, ids.length >= 2 ? 0.9 : 0.7);
   }
   if (has(s, RX.fix) && !has(s, RX.bill)) return out("fix_application", {}, 0.85);
   if (has(s, RX.bill)) return out("pay_bill", billKind(s) ? { bill: billKind(s)! } : {}, 0.9);

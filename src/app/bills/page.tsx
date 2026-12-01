@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Droplets, Landmark, Zap } from "lucide-react";
-import { Button, Card, Container, EmptyState, Notice, PageHeader } from "@/components/ui";
+import { Button, ButtonLink, Card, Container, EmptyState, Notice, PageHeader } from "@/components/ui";
 import { useMe, useStore } from "@/lib/store";
 import { fmtDate, inr, pick, useT } from "@/lib/i18n";
 import type { Bill, Localized } from "@/lib/types";
@@ -25,7 +25,16 @@ export default function BillsPage() {
 
   return (
     <>
-      <PageHeader title={t("bills")} lead="Electricity, water and property tax in one place. Pay in one tap; the receipt is saved for you." />
+      <PageHeader title={t("bills")} lead="Electricity, water and property tax in one place. Pay in one tap; the receipt is saved for you.">
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/payments" variant="secondary">
+            {t("paymentsTitle")}
+          </ButtonLink>
+          <ButtonLink href="/reports" variant="secondary">
+            {t("reportTitle")}
+          </ButtonLink>
+        </div>
+      </PageHeader>
       <Container className="py-10">
         {mine.length === 0 ? (
           <EmptyState title="No bills linked to your account" />

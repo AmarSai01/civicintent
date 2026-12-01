@@ -191,3 +191,21 @@ h3 {
     animation: none !important;
   }
 }
+
+/* Printing a report (Download PDF): only the report itself */
+@media print {
+  header,
+  footer,
+  .ticker,
+  aside[role="dialog"],
+  a[href="#main"] {
+    display: none !important;
+  }
+  body,
+  html {
+    background: #fff !important;
+  }
+  main > div:first-child {
+    display: none;
+  }
+}

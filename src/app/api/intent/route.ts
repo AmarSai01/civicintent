@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
-import { services } from "@/lib/seed";
+import { schemes, services } from "@/lib/seed";
 import { parseRules, type ParsedIntent } from "@/engine/civic/rules";
 
 /**
@@ -10,7 +10,7 @@ import { parseRules, type ParsedIntent } from "@/engine/civic/rules";
  * Falls back to the rule-based parser when there is no key, a timeout, a rate limit, or an unusable answer.
  */
 
-const GOALS = ["apply_service", "pay_bill", "fix_application", "check_schemes", "file_complaint", "decide_application", "open_page", "unknown"] as const;
+const GOALS = ["apply_service", "pay_bill", "fix_application", "check_schemes", "file_complaint", "decide_application", "compare_schemes", "explain_payment", "monthly_report", "open_page", "unknown"] as const;
 
 const Answer = z.object({
   goal: z.enum(GOALS),
@@ -22,7 +22,9 @@ const Answer = z.object({
   decision: z.enum(["approved", "rejected", "needs-fix"]).optional(),
   applicant: z.string().optional(),
   appId: z.string().optional(),
-  page: z.enum(["applications", "documents", "activity", "bills", "schemes", "complaints", "services"]).optional(),
+  schemes: z.array(z.string()).optional(),
+  month: z.string().regex(/^\d{4}-\d{2}$/).optional(),
+  page: z.enum(["applications", "documents", "activity", "bills", "schemes", "complaints", "services", "payments", "reports"]).optional(),
   confidence: z.number().min(0).max(1),
 });
 
@@ -38,7 +40,9 @@ const schema = {
     decision: { type: "string", enum: ["approved", "rejected", "needs-fix"] },
     applicant: { type: "string" },
     appId: { type: "string" },
-    page: { type: "string", enum: ["applications", "documents", "activity", "bills", "schemes", "complaints", "services"] },
+    schemes: { type: "array", items: { type: "string", enum: schemes.map((x) => x.id) } },
+    month: { type: "string", description: "YYYY-MM" },
+    page: { type: "string", enum: ["applications", "documents", "activity", "bills", "schemes", "complaints", "services", "payments", "reports"] },
     confidence: { type: "number" },
   },
   required: ["goal", "confidence"],
@@ -52,6 +56,9 @@ The request may be in English, Hindi, Telugu or Tamil (or mixed). Pick exactly o
 - check_schemes: which welfare schemes they can get.
 - file_complaint: report a local problem. Set "category", and "location"/"description" if given.
 - decide_application: an officer approving, rejecting or sending back someone's application. Set "decision" and "applicant" (the person's name as written, in English letters) or "appId" (like KR-2026-004390). If a citizen asks to approve their own application, use applicant "self".
+- compare_schemes: compare two or three welfare schemes side by side. Set "schemes" to their ids in the order mentioned: ${schemes.map((x) => `${x.id} (${x.name})`).join("; ")}.
+- explain_payment: find out why a payment failed or did not go through. Set "bill" if the kind is clear.
+- monthly_report: prepare a report or summary of a month's payments and applications. Set "month" as YYYY-MM only if a month is named (today is ${new Date().toISOString().slice(0, 7)}); leave it out for "last month".
 - open_page: just show a page.
 - unknown: anything else.
 Never invent values. Set "confidence" between 0 and 1.`;
@@ -73,7 +80,9 @@ async function askGemini(text: string): Promise<ParsedIntent | null> {
   const parsed = Answer.safeParse(JSON.parse(res.text));
   if (!parsed.success) return null;
   const { goal, confidence, ...rest } = parsed.data;
-  const slots = Object.fromEntries(Object.entries(rest).filter(([, v]) => typeof v === "string" && v.trim())) as Record<string, string>;
+  const { schemes: picked, ...plain } = rest;
+  const slots = Object.fromEntries(Object.entries(plain).filter(([, v]) => typeof v === "string" && v.trim())) as Record<string, string>;
+  if (picked?.length) slots.schemes = picked.filter((id) => schemes.some((x) => x.id === id)).join(",");
   if (goal === "apply_service" && !services.some((s) => s.slug === slots.service)) return null;
   return { goal, slots, confidence, source: "gemini" };
 }

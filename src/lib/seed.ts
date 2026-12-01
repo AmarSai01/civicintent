@@ -1,4 +1,4 @@
-import type { Application, Bill, Complaint, Localized, Person, Scheme, Service, ServiceField, StoredDocument } from "./types";
+import type { Application, Bill, Complaint, Localized, Payment, Person, Scheme, Service, ServiceField, StoredDocument } from "./types";
 
 /* Everything here is fictional: people, places, departments, schemes and numbers. */
 
@@ -324,6 +324,16 @@ export const schemes: Scheme[] = [
 
 export const complaints: Complaint[] = [
   { id: "GR-2026-01882", ownerId: "u-meera", category: "streetlight", location: "Neem Lane, Ward 4", description: "Street light near the temple has been off for two weeks.", status: "in-progress", createdAt: "2026-11-22T19:10:00" },
+];
+
+export const GATEWAY_REASON = "The bank did not reply within 30 seconds, so the payment was cancelled. No money was taken from your account.";
+
+export const payments: Payment[] = [
+  { id: "PAY-90412", ownerId: "u-meera", at: "2026-11-28T19:42:00", kind: "bill", purpose: "Electricity bill (Nov 2026)", refId: "b-m-elec", amount: 1240, status: "failed", reason: GATEWAY_REASON },
+  { id: "PAY-88120", ownerId: "u-meera", at: "2026-11-18T10:10:00", kind: "fee", purpose: "Residence certificate fee", refId: "KR-2026-004112", amount: 30, status: "paid" },
+  { id: "PAY-87011", ownerId: "u-meera", at: "2026-11-12T09:05:00", kind: "bill", purpose: "Water bill (Aug–Sep 2026)", refId: "b-m-water-prev", amount: 290, status: "paid" },
+  { id: "PAY-85502", ownerId: "u-meera", at: "2026-10-09T18:30:00", kind: "bill", purpose: "Electricity bill (Sep 2026)", refId: "b-m-elec-prev", amount: 1110, status: "paid" },
+  { id: "PAY-90233", ownerId: "u-ravi-s", at: "2026-11-27T16:18:00", kind: "fee", purpose: "Land record copy fee", refId: "KR-2026-004390", amount: 50, status: "paid" },
 ];
 
 export const lifeEvents: { id: Service["lifeEvent"]; name: string; nameHi: string; nameTe?: string; nameTa?: string }[] = [

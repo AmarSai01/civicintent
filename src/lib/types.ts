@@ -159,3 +159,18 @@ export interface AuditEntry {
   outcome: "ok" | "denied" | "failed" | "retried" | "asked";
   runId?: string;
 }
+
+/** Every payment attempt, including failed ones, so people can see what happened and why. */
+export interface Payment {
+  id: string; // PAY-xxxxx
+  ownerId: string;
+  at: string;
+  kind: "bill" | "fee";
+  purpose: string;
+  /** bill id or application/service the payment was for */
+  refId: string;
+  amount: number;
+  status: "paid" | "failed";
+  /** plain-language reason when it failed */
+  reason?: string;
+}

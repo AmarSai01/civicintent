@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
-import { Button, Card, Container, Field, PageHeader, cx, inputCls } from "@/components/ui";
+import { Button, ButtonLink, Card, Container, Field, PageHeader, cx, inputCls } from "@/components/ui";
 import { ageOf, useMe, useStore } from "@/lib/store";
 import { schemes } from "@/lib/seed";
 import { checkScheme, type EligibilityInput } from "@/lib/eligibility";
@@ -29,7 +29,11 @@ export default function SchemesPage() {
 
   return (
     <>
-      <PageHeader title={t("schemes")} lead="Answer five questions and see every scheme you can get, with the reason for each." />
+      <PageHeader title={t("schemes")} lead="Answer five questions and see every scheme you can get, with the reason for each.">
+        <ButtonLink href="/schemes/compare" variant="secondary">
+          {t("compareTitle")}
+        </ButtonLink>
+      </PageHeader>
       <Container className="grid gap-8 py-10 lg:grid-cols-[360px_1fr]">
         <Card className="h-fit lg:sticky lg:top-24" data-form="eligibility">
           <h2 className="text-[1.3rem]">About you</h2>

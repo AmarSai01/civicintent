@@ -8,6 +8,9 @@ import { ageOf } from "@/lib/store";
 import { checkScheme } from "@/lib/eligibility";
 import type { ActionContext, ActionDef, Edge, Goal, Manifest, Text } from "../core";
 import type { DocKind, StoredDocument } from "@/lib/types";
+import { useUi } from "@/lib/ui";
+import { bestOf, schemeFacts } from "@/lib/compare";
+import { buildReport, monthName } from "@/lib/report";
 
 const S = () => useStore.getState();
 const me = () => S().people.find((p) => p.id === S().userId)!;
@@ -28,6 +31,9 @@ const pageTitles: Record<string, Text> = {
   documents: tr("document locker", "दस्तावेज़ लॉकर", "పత్రాల లాకర్", "ஆவணப் பெட்டகம்"),
   officer: tr("review queue", "समीक्षा सूची", "పరిశీలన జాబితా", "பரிசீலனைப் பட்டியல்"),
   activity: tr("activity", "गतिविधि", "కార్యకలాపాలు", "செயல்பாடுகள்"),
+  payments: tr("payment history", "भुगतान इतिहास", "చెల్లింపుల చరిత్ర", "பணம் செலுத்திய வரலாறு"),
+  reports: tr("monthly report", "मासिक रिपोर्ट", "నెలవారీ నివేదిక", "மாதாந்திர அறிக்கை"),
+  compare: tr("scheme comparison", "योजना तुलना", "పథకాల పోలిక", "திட்ட ஒப்பீடு"),
 };
 
 function buildEdges(): Edge[] {
@@ -35,6 +41,13 @@ function buildEdges(): Edge[] {
   const e: Edge[] = [];
   // header menu: any top page → any top page, 1 click
   for (const a of TOP) for (const b of TOP) if (a !== b) e.push({ from: a, to: b, clicks: 1 });
+  // pages reached from a button inside another page (not in the header menu)
+  const inner: [string, string][] = [["bills", "payments"], ["bills", "reports"], ["payments", "reports"], ["reports", "payments"], ["schemes", "compare"], ["compare", "schemes"], ["payments", "bills"]];
+  for (const [from, to] of inner) e.push({ from, to, clicks: 1 });
+  for (const n of ["payments", "reports", "compare"]) {
+    nodes.add(n);
+    for (const t of TOP) e.push({ from: n, to: t, clicks: 1 });
+  }
   for (const s of services) {
     nodes.add(`service:${s.slug}`).add(`apply:${s.slug}`);
     e.push({ from: "services", to: `service:${s.slug}`, clicks: 3 }); // pick life event, scroll, open card
@@ -56,6 +69,7 @@ function buildEdges(): Edge[] {
 
 export function routeOf(node: string): string {
   if (node === "home") return "/";
+  if (node === "compare") return "/schemes/compare";
   const [kind, id] = node.split(":");
   if (kind === "service") return `/services/${id}`;
   if (kind === "apply") return `/apply/${id}`;
@@ -66,6 +80,8 @@ export function routeOf(node: string): string {
 export function nodeOf(pathname: string): string {
   if (pathname === "/") return "home";
   const [, a, b] = pathname.split("/");
+  if (a === "schemes" && b === "compare") return "compare";
+  if (a === "payments" || a === "reports") return a;
   if (a === "services" && b) return `service:${b}`;
   if (a === "apply" && b) return `apply:${b}`;
   if (a === "applications" && b) return `application:${decodeURIComponent(b)}`;
@@ -502,7 +518,7 @@ const goals: Record<string, Goal> = {
   },
   open_page: {
     id: "open_page",
-    recipe: (s) => (TOP.includes(s.page) ? [{ action: "showPage", args: { page: s.page } }] : { error: { en: "I don't know that page." } }),
+    recipe: (s) => ([...TOP, "payments", "reports", "compare"].includes(s.page) ?[{ action: "showPage", args: { page: s.page } }] : { error: { en: "I don't know that page." } }),
   },
 };
 
@@ -516,6 +532,175 @@ actions.showPage = {
   run: async () => ({ ok: true }),
   verify: () => true,
   verifyText: tr("page open", "पेज खुला", "పేజీ తెరిచింది", "பக்கம் திறந்தது"),
+};
+
+/* ---------- compare schemes, payment history, monthly report ---------- */
+const schemeById = (id: string) => schemes.find((x) => x.id === id)!;
+const eligibleFor = (id: string) => {
+  const p = me();
+  return checkScheme(schemeById(id), { age: ageOf(p.dob), occupation: p.occupation, annualIncome: p.annualIncome, landAcres: p.landAcres, gender: p.gender }).eligible;
+};
+const lastMonth = () => {
+  const d = new Date();
+  const m = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+  return `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, "0")}`;
+};
+
+actions.pickSchemes = {
+  id: "pickSchemes",
+  roles: ["citizen"],
+  page: () => "compare",
+  label: (a) => {
+    const n = a.ids.split(",").length;
+    return tr(`Pick the ${n} schemes to compare`, `तुलना के लिए ${n} योजनाएँ चुनें`, `పోల్చడానికి ${n} పథకాలను ఎంచుకోండి`, `ஒப்பிட ${n} திட்டங்களைத் தேர்ந்தெடுக்கவும்`);
+  },
+  word: tr("Picking.", "चुन रहे हैं।", "ఎంచుకుంటోంది.", "தேர்ந்தெடுக்கிறது."),
+  manualClicks: (a) => a.ids.split(",").length * 4,
+  run: async (ctx, a) => {
+    useUi.getState().setCompare([]);
+    await ctx.wait(300);
+    for (const id of a.ids.split(",")) {
+      if (ctx.isStopped()) return { ok: false, reason: "stopped" };
+      useUi.getState().toggleCompare(id);
+      await ctx.touch(`[data-compare-pick="${id}"]`, 420);
+    }
+    return { ok: true };
+  },
+  verify: (a) => useUi.getState().compareIds.join(",") === a.ids,
+  verifyText: tr("all chosen schemes are side by side", "चुनी गई योजनाएँ साथ-साथ हैं", "ఎంచుకున్న పథకాలు పక్కపక్కనే ఉన్నాయి", "தேர்ந்தெடுத்தவை அருகருகே உள்ளன"),
+};
+
+actions.explainBest = {
+  id: "explainBest",
+  roles: ["citizen"],
+  page: () => "compare",
+  label: () => tr("Check which ones you can get, and find the best for you", "देखें कौन सी मिलेंगी और आपके लिए सबसे अच्छी कौन सी", "మీకు ఏవి వస్తాయో, ఏది ఉత్తమమో చూడండి", "எவை கிடைக்கும், எது சிறந்தது என்று பாருங்கள்"),
+  word: tr("Comparing.", "तुलना कर रहे हैं।", "పోలుస్తోంది.", "ஒப்பிடுகிறது."),
+  manualClicks: (a) => a.ids.split(",").length * 3,
+  run: async (ctx, a) => {
+    const ids = a.ids.split(",");
+    for (let i = 0; i < ids.length; i++) await ctx.touch(`[data-compare-cell="Can you get it?-${i}"]`, 450);
+    const best = bestOf(ids, eligibleFor);
+    if (best) await ctx.touch("[data-best]", 1100);
+    return { ok: true, detail: best ? `Best for you: ${schemeById(best).name} (worth up to ${inr(schemeFacts[best].yearly)} a year)` : "None of these fit your profile right now" };
+  },
+  verify: () => true,
+  verifyText: tr("eligibility checked for each", "हर एक की पात्रता जाँची गई", "ప్రతి దాని అర్హత తనిఖీ చేయబడింది", "ஒவ்வொன்றின் தகுதியும் சரிபார்க்கப்பட்டது"),
+};
+
+actions.filterFailed = {
+  id: "filterFailed",
+  roles: ["citizen"],
+  page: () => "payments",
+  label: () => tr("Show only failed payments", "केवल असफल भुगतान दिखाएँ", "విఫలమైన చెల్లింపులు మాత్రమే చూపించండి", "தோல்வியடைந்தவை மட்டும் காட்டவும்"),
+  word: tr("Searching.", "खोज रहे हैं।", "వెతుకుతోంది.", "தேடுகிறது."),
+  manualClicks: () => 2,
+  run: async (ctx) => {
+    useUi.getState().setOpenPayment(null);
+    useUi.getState().setPaymentFilter("failed");
+    await ctx.touch('[data-filter="failed"]', 600);
+    return { ok: true };
+  },
+  verify: () => useUi.getState().paymentFilter === "failed",
+  verifyText: tr("only failed payments shown", "केवल असफल भुगतान दिख रहे हैं", "విఫలమైనవి మాత్రమే కనిపిస్తున్నాయి", "தோல்வியடைந்தவை மட்டும் தெரிகின்றன"),
+};
+
+actions.explainFailure = {
+  id: "explainFailure",
+  roles: ["citizen"],
+  page: () => "payments",
+  label: (a) => tr(`Find out why ${a.paymentId} failed`, `${a.paymentId} क्यों असफल हुआ, पता करें`, `${a.paymentId} ఎందుకు విఫలమైందో కనుగొనండి`, `${a.paymentId} ஏன் தோல்வியடைந்தது என்று கண்டறியவும்`),
+  word: tr("Explaining.", "समझा रहे हैं।", "వివరిస్తోంది.", "விளக்குகிறது."),
+  manualClicks: () => 3,
+  run: async (ctx, a) => {
+    await ctx.touch(`[data-payment="${a.paymentId}"]`, 600);
+    useUi.getState().setOpenPayment(a.paymentId);
+    await ctx.touch(`[data-why="${a.paymentId}"]`, 1300);
+    const p = S().payments.find((x) => x.id === a.paymentId);
+    return { ok: true, detail: p?.reason ?? "" };
+  },
+  verify: (a) => useUi.getState().openPaymentId === a.paymentId,
+  verifyText: tr("reason shown in plain words", "कारण आसान शब्दों में दिखाया", "కారణం సులభంగా చూపబడింది", "காரணம் எளிதாகக் காட்டப்பட்டது"),
+};
+
+actions.chooseMonth = {
+  id: "chooseMonth",
+  roles: ["citizen"],
+  page: () => "reports",
+  label: (a) => tr(`Choose ${monthName(a.month)}`, `${monthName(a.month)} चुनें`, `${monthName(a.month)} ఎంచుకోండి`, `${monthName(a.month)} தேர்ந்தெடுக்கவும்`),
+  word: tr("Choosing.", "चुन रहे हैं।", "ఎంచుకుంటోంది.", "தேர்ந்தெடுக்கிறது."),
+  manualClicks: () => 2,
+  run: async (ctx, a) => {
+    useUi.getState().setReportMonth(a.month);
+    await ctx.touch("#report-month", 600);
+    return { ok: true };
+  },
+  verify: (a) => useUi.getState().reportMonth === a.month,
+  verifyText: tr("month selected", "महीना चुना गया", "నెల ఎంచుకోబడింది", "மாதம் தேர்ந்தெடுக்கப்பட்டது"),
+};
+
+actions.buildReport = {
+  id: "buildReport",
+  roles: ["citizen"],
+  page: () => "reports",
+  label: () => tr("Add up payments and applications into one report", "भुगतान और आवेदन जोड़कर एक रिपोर्ट बनाएँ", "చెల్లింపులు, దరఖాస్తులు కలిపి ఒక నివేదిక చేయండి", "பணம், விண்ணப்பங்களைச் சேர்த்து ஒரு அறிக்கை தயாரிக்கவும்"),
+  word: tr("Preparing.", "तैयार कर रहे हैं।", "సిద్ధం చేస్తోంది.", "தயாரிக்கிறது."),
+  manualClicks: (a) => {
+    const r = buildReport(S().userId, a.month, S().payments, S().applications);
+    return (r.payments.length + r.apps.length) * 3 + 4;
+  },
+  run: async (ctx, a) => {
+    for (const t of ["Paid", "Payments", "Failed", "Applications"]) await ctx.touch(`[data-tile="${t}"]`, 300);
+    await ctx.touch("[data-report]", 900);
+    await ctx.touch('[data-download="pdf"]', 600);
+    const r = buildReport(S().userId, a.month, S().payments, S().applications);
+    const n = (k: number, word: string) => `${k} ${word}${k === 1 ? "" : "s"}`;
+    return { ok: true, detail: `${monthName(a.month)}: ${inr(r.paidTotal)} paid in ${n(r.paidCount, "payment")}, ${r.failedCount} failed, ${n(r.apps.length, "application")}. Download it as PDF or CSV.` };
+  },
+  verify: () => true,
+  verifyText: tr("report ready to download", "रिपोर्ट डाउनलोड के लिए तैयार", "నివేదిక డౌన్‌లోడ్‌కు సిద్ధం", "அறிக்கை பதிவிறக்கத் தயார்"),
+};
+
+goals.compare_schemes = {
+  id: "compare_schemes",
+  recipe: (s) => {
+    let ids = (s.schemes ?? "").split(",").map((x) => x.trim()).filter((id) => schemes.some((x) => x.id === id));
+    ids = [...new Set(ids)];
+    if (ids.length < 2) {
+      // fill up with the schemes this person can get, biggest first
+      const fit = schemes.map((x) => x.id).filter(eligibleFor).sort((a, b) => (schemeFacts[b]?.yearly ?? 0) - (schemeFacts[a]?.yearly ?? 0));
+      ids = [...new Set([...ids, ...fit])];
+    }
+    if (ids.length < 2) return { error: tr("Tell me which schemes to compare.", "कौन सी योजनाओं की तुलना करूँ, बताइए।", "ఏ పథకాలను పోల్చాలో చెప్పండి.", "எந்தத் திட்டங்களை ஒப்பிட வேண்டும் என்று சொல்லுங்கள்.") };
+    const a = { ids: ids.slice(0, 3).join(",") };
+    return [{ action: "pickSchemes", args: a }, { action: "explainBest", args: a }];
+  },
+};
+
+goals.explain_payment = {
+  id: "explain_payment",
+  recipe: (s) => {
+    const failed = S()
+      .payments.filter((p) => p.ownerId === S().userId && p.status === "failed")
+      .filter((p) => !s.bill || S().bills.find((b) => b.id === p.refId)?.kind === s.bill)
+      .sort((a, b) => b.at.localeCompare(a.at));
+    if (!failed.length) return { error: tr("None of your payments failed. Everything went through.", "आपका कोई भुगतान असफल नहीं हुआ।", "మీ చెల్లింపులు ఏవీ విఫలం కాలేదు.", "உங்கள் பணம் செலுத்துதல் எதுவும் தோல்வியடையவில்லை.") };
+    return [
+      { action: "filterFailed", args: {} as A },
+      { action: "explainFailure", args: { paymentId: failed[0].id } },
+    ];
+  },
+};
+
+goals.monthly_report = {
+  id: "monthly_report",
+  recipe: (s) => {
+    const month = /^\d{4}-\d{2}$/.test(s.month ?? "") ? s.month : lastMonth();
+    return [
+      { action: "chooseMonth", args: { month } },
+      { action: "buildReport", args: { month } },
+    ];
+  },
 };
 
 /** Built fresh for every request, so dynamic pages (applications) are in the graph. */

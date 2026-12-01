@@ -13,6 +13,7 @@ import type {
   Draft,
   DraftStep,
   Lang,
+  Payment,
   Person,
   StoredDocument,
 } from "./types";
@@ -37,6 +38,7 @@ interface Data {
   applications: Application[];
   bills: Bill[];
   complaints: Complaint[];
+  payments: Payment[];
   audit: AuditEntry[];
   draft: Draft | null;
   counter: number;
@@ -80,6 +82,7 @@ const initial = (): Data => ({
   applications: structuredClone(seed.applications),
   bills: structuredClone(seed.bills),
   complaints: structuredClone(seed.complaints),
+  payments: structuredClone(seed.payments),
   audit: [],
   draft: null,
   counter: 4500,
@@ -93,6 +96,8 @@ export const useStore = create<Store>()(
   persist(
     (set, get) => {
       const me = () => get().people.find((p) => p.id === get().userId)!;
+      const recordPayment = (p: Omit<Payment, "ownerId" | "at">) => set({ payments: [{ ...p, ownerId: get().userId, at: nowIso() }, ...get().payments] });
+      const billName = (k: Bill["kind"]) => (k === "property-tax" ? "Property tax" : k === "water" ? "Water bill" : "Electricity bill");
       const nextId = (prefix: string) => {
         const n = get().counter + 1;
         set({ counter: n });
@@ -198,10 +203,13 @@ export const useStore = create<Store>()(
           if (d.paymentRef) return ok(d.paymentRef);
           if (get().gatewayFailNext) {
             set({ gatewayFailNext: false });
+            const failedRef = `PAY-${Math.floor(10000 + Math.random() * 89999)}`;
+            recordPayment({ id: failedRef, kind: "fee", purpose: `${svc.name} fee`, refId: d.fixingId ?? svc.slug, amount: svc.fee, status: "failed", reason: seed.GATEWAY_REASON });
             get().log({ action: "payFee", detail: `₹${svc.fee} — gateway timeout`, outcome: "failed" });
             return fail("Payment gateway did not respond. No money was taken.");
           }
           const ref = svc.fee === 0 ? "NO-FEE" : `PAY-${Math.floor(10000 + Math.random() * 89999)}`;
+          if (svc.fee > 0) recordPayment({ id: ref, kind: "fee", purpose: `${svc.name} fee`, refId: d.fixingId ?? svc.slug, amount: svc.fee, status: "paid" });
           set({ draft: { ...d, paymentRef: ref } });
           get().log({ action: "payFee", detail: `₹${svc.fee} for ${svc.name} (${ref})`, outcome: "ok" });
           return ok(ref);
@@ -272,10 +280,12 @@ export const useStore = create<Store>()(
           if (b.paidOn) return ok(b.paymentRef!);
           if (get().gatewayFailNext) {
             set({ gatewayFailNext: false });
+            recordPayment({ id: `PAY-${Math.floor(10000 + Math.random() * 89999)}`, kind: "bill", purpose: `${billName(b.kind)} (${b.period})`, refId: b.id, amount: b.amount, status: "failed", reason: seed.GATEWAY_REASON });
             get().log({ action: "payBill", detail: `${b.kind} ₹${b.amount} — gateway timeout`, outcome: "failed" });
             return fail("Payment gateway did not respond. No money was taken.");
           }
           const ref = `PAY-${Math.floor(10000 + Math.random() * 89999)}`;
+          recordPayment({ id: ref, kind: "bill", purpose: `${billName(b.kind)} (${b.period})`, refId: b.id, amount: b.amount, status: "paid" });
           set({ bills: get().bills.map((x) => (x.id === billId ? { ...x, paidOn: nowIso(), paymentRef: ref } : x)) });
           get().log({ action: "payBill", detail: `${b.kind} ₹${b.amount} (${ref})`, outcome: "ok" });
           return ok(ref);
