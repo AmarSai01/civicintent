@@ -122,7 +122,8 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 export function Notice({ tone = "info", children }: { tone?: "info" | "ok" | "warn" | "bad"; children: ReactNode }) {
   const t = { info: "bg-info-bg text-ink", ok: "bg-ok-bg text-ok", warn: "bg-warn-bg text-warn", bad: "bg-bad-bg text-bad" }[tone];
   return (
-    <div role={tone === "bad" ? "alert" : "status"} className={cx("rounded-xl px-4 py-3", t)}>
+    // notice-in: slides down softly when it appears, so the eye catches it (globals.css)
+    <div role={tone === "bad" ? "alert" : "status"} className={cx("notice-in rounded-xl px-4 py-3", t)}>
       {children}
     </div>
   );

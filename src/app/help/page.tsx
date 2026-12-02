@@ -1,5 +1,6 @@
 "use client";
 
+import { useId, useState } from "react";
 import { InfoPage } from "@/components/InfoPage";
 
 const QUESTIONS: [string, string][] = [
@@ -25,21 +26,40 @@ const QUESTIONS: [string, string][] = [
   ["Can I still use the portal the normal way?", "Yes. Every page, form and payment works by hand. The request box is only a shortcut."],
 ];
 
+/** One question. The answer unfolds smoothly (grid rows 0fr → 1fr), which works in every browser. */
+function Question({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className="chunk rounded-[var(--radius-card)] bg-paper">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-5 py-3 text-left text-[1.1rem] font-bold"
+      >
+        {q}
+        <span aria-hidden="true" className={`grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand-2 transition-transform duration-250 ${open ? "rotate-45" : ""}`}>
+          +
+        </span>
+      </button>
+      <div id={id} role="region" className={`unfold ${open ? "unfold-open" : ""}`} inert={!open}>
+        <div className="overflow-hidden">
+          <p className="px-5 pb-5 text-[1.05rem] leading-relaxed">{a}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function HelpPage() {
   return (
     <InfoPage title="Help and questions" lead="Short answers to what people ask most. Still stuck? Type your question in the request box on the home page.">
       <ul className="flex flex-col gap-3">
         {QUESTIONS.map(([q, a]) => (
           <li key={q}>
-            <details className="group chunk rounded-[var(--radius-card)] bg-paper">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 text-[1.1rem] font-bold">
-                {q}
-                <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand-2 transition-transform group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <p className="px-5 pb-5 text-[1.05rem] leading-relaxed">{a}</p>
-            </details>
+            <Question q={q} a={a} />
           </li>
         ))}
       </ul>

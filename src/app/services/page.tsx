@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Clock, IndianRupee } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { Container, EmptyState, PageHeader, cx, inputCls } from "@/components/ui";
 import { lifeEvents, services } from "@/lib/seed";
 import { inr, useLocal, useT } from "@/lib/i18n";
@@ -64,8 +65,17 @@ function Catalogue() {
           </div>
         ) : (
           <ul className="mt-4 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {/* when the filter changes, cards that stay glide to their new places; others fade in or out */}
+            <AnimatePresence initial={false} mode="popLayout">
             {list.map((s) => (
-              <li key={s.slug}>
+              <motion.li
+                key={s.slug}
+                layout
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+              >
                 <Link
                   href={`/services/${s.slug}`}
                   className="group flex h-full flex-col rounded-[var(--radius-card)] chunk bg-paper p-5 transition-transform duration-150 hover:-translate-y-1"
@@ -87,8 +97,9 @@ function Catalogue() {
                     </span>
                   </span>
                 </Link>
-              </li>
+              </motion.li>
             ))}
+            </AnimatePresence>
           </ul>
         )}
       </Container>

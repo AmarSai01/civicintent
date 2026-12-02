@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Button, Card, Container, EmptyState, Field, Notice, PageHeader, StatusBadge, inputCls } from "@/components/ui";
 import { serviceBySlug, useMe, useStore } from "@/lib/store";
 import { fmtDate, useLocal, useT } from "@/lib/i18n";
@@ -40,11 +41,18 @@ export default function OfficerPage() {
           <EmptyState title="The queue is empty">New applications will appear here as citizens submit them.</EmptyState>
         ) : (
           <ul className="flex flex-col gap-4">
+            {/* a decided application slides out, and the cards below glide up into its place */}
+            <AnimatePresence initial={false} mode="popLayout">
             {queue.map((a) => {
               const svc = serviceBySlug(a.serviceSlug)!;
               const who = people.find((p) => p.id === a.applicantId)!;
               return (
-                <li key={a.id}>
+                <motion.li
+                  key={a.id}
+                  layout
+                  exit={{ opacity: 0, x: 24, scale: 0.98 }}
+                  transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+                >
                   <Card data-review={a.id}>
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div>
@@ -91,23 +99,33 @@ export default function OfficerPage() {
                       </div>
                     )}
                   </Card>
-                </li>
+                </motion.li>
               );
             })}
+            </AnimatePresence>
           </ul>
         )}
         {done.length > 0 && (
           <>
             <h2 className="mt-12 text-[1.4rem]">Decided by you</h2>
             <ul className="mt-4 flex flex-col gap-2">
+              <AnimatePresence initial={false}>
               {done.map((a) => (
-                <li key={a.id} className="flex items-center justify-between gap-3 rounded-xl bg-paper px-4 py-3">
+                <motion.li
+                  key={a.id}
+                  layout
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+                  className="flex items-center justify-between gap-3 rounded-xl bg-paper px-4 py-3"
+                >
                   <span>
                     {local(serviceBySlug(a.serviceSlug)!)} · <span className="num text-ink-soft">{a.id}</span>
                   </span>
                   <StatusBadge status={a.status} />
-                </li>
+                </motion.li>
               ))}
+              </AnimatePresence>
             </ul>
           </>
         )}

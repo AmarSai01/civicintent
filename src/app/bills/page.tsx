@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, Droplets, Landmark, Zap } from "lucide-react";
-import { Button, ButtonLink, Card, Container, EmptyState, Notice, PageHeader } from "@/components/ui";
+import { Button, ButtonLink, Card, Container, EmptyState, Notice, PageHeader, cx } from "@/components/ui";
 import { useMe, useStore } from "@/lib/store";
 import { fmtDate, inr, pick, useT } from "@/lib/i18n";
 import type { Bill, Localized } from "@/lib/types";
@@ -12,6 +12,24 @@ const meta: Record<Bill["kind"], { label: Localized; Icon: typeof Zap }> = {
   water: { label: { en: "Water", hi: "पानी", te: "నీరు", ta: "குடிநீர்" }, Icon: Droplets },
   "property-tax": { label: { en: "Property tax", hi: "संपत्ति कर", te: "ఆస్తి పన్ను", ta: "சொத்து வரி" }, Icon: Landmark },
 };
+
+/** Paid in the last few seconds (by the button or by CivicIntent): the card glows green and the tick pops once. */
+function justPaid(paidOn?: string) {
+  return !!paidOn && Date.now() - Date.parse(`${paidOn}Z`) < 4000;
+}
+
+/** The "Paid" line. Decides once, when it first appears, whether the bill was paid just now. */
+function PaidLine({ paidOn, paymentRef, label }: { paidOn: string; paymentRef?: string; label: string }) {
+  const [fresh] = useState(() => justPaid(paidOn));
+  return (
+    <p className="inline-flex items-center gap-2 font-medium text-ok">
+      <span className={cx("inline-grid h-6 w-6 place-items-center rounded-full bg-ok text-paper", fresh && "tick-pop")}>
+        <Check size={16} aria-hidden />
+      </span>
+      {label} · <span className="num">{paymentRef}</span>
+    </p>
+  );
+}
 
 export default function BillsPage() {
   const t = useT();
@@ -44,7 +62,7 @@ export default function BillsPage() {
               const m = meta[b.kind];
               return (
                 <li key={b.id}>
-                  <Card className="flex h-full flex-col" data-bill={b.kind}>
+                  <Card key={b.paidOn ? "paid" : "due"} className={cx("flex h-full flex-col", justPaid(b.paidOn) && "paid-glow")} data-bill={b.kind}>
                     <div className="flex items-center gap-3">
                       <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-sand-2">
                         <m.Icon size={22} aria-hidden />
@@ -60,9 +78,7 @@ export default function BillsPage() {
                     </p>
                     <div className="mt-auto pt-5">
                       {b.paidOn ? (
-                        <p className="inline-flex items-center gap-2 font-medium text-ok">
-                          <Check size={20} aria-hidden /> {t("paid")} · <span className="num">{b.paymentRef}</span>
-                        </p>
+                        <PaidLine paidOn={b.paidOn} paymentRef={b.paymentRef} label={t("paid")} />
                       ) : (
                         <>
                           <p className="mb-3 text-[0.95rem]">
