@@ -10,6 +10,7 @@ An intent-based public-services portal built for **SNH'26 · Web Development · 
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-0d3b3b?logo=typescript&logoColor=white)
 ![Languages](https://img.shields.io/badge/languages-English%20·%20हिन्दी%20·%20తెలుగు%20·%20தமிழ்-ffd23f)
 ![Accessibility](https://img.shields.io/badge/font-Atkinson%20Hyperlegible-7fd6c2)
+![Tests](https://img.shields.io/badge/tests-65%20passing-0b6b45)
 
 <img src="docs/screenshots/home.png" alt="CivicIntent home page: an isometric town of public offices, a request box asking 'What do you need done?', and example requests" width="900">
 
@@ -42,11 +43,11 @@ It is **not a chatbot overlay**: the engine changes the actual application state
 
 | Your plan | Working on the real page |
 |---|---|
-| <img src="docs/screenshots/plan.png" alt="Task card listing a 6-step plan with an 'I'll ask you first' note on the payment step" width="440"> | <img src="docs/screenshots/working.png" alt="The application form with a document being attached, highlighted, while the task card shows ATTACHING." width="440"> |
+| <img src="docs/screenshots/plan.png" alt="Task card listing a 6-step plan with an 'I'll ask you first' note on the payment step" width="440"> | <img src="docs/screenshots/working.png" alt="The real application form, highlighted, while the task card shows CHECKING. with the first three steps ticked" width="440"> |
 | **It asks before paying** | **Done, with clicks saved** |
 | <img src="docs/screenshots/ask.png" alt="Payment page open while the task card asks 'Shall I pay ₹30 now?'" width="440"> | <img src="docs/screenshots/done.png" alt="Task card showing Done, application number KR-2026-004501 and 27 clicks saved" width="440"> |
 | **Asks when a request is ambiguous** | **Works in four languages** |
-| <img src="docs/screenshots/clarify.png" alt="Officer asks to approve Ravi Kumar's application; the card asks which of two Ravi Kumars" width="440"> | <img src="docs/screenshots/telugu.png" alt="Home page in Telugu" width="440"> |
+| <img src="docs/screenshots/clarify.png" alt="Officer Anita asks to approve Ravi Kumar's application on the review queue; the card asks which of two Ravi Kumars" width="440"> | <img src="docs/screenshots/telugu.png" alt="Home page in Telugu" width="440"> |
 
 ## How the engine works
 
@@ -65,7 +66,9 @@ flowchart LR
 
 - **The AI never picks actions.** Gemini only extracts *what* you want (goal and details) as validated JSON. A deterministic planner decides *how*, so a plan is always valid and explainable.
 - **Shortest valid workflow, literally.** Pages and actions form a graph. Each edge carries the clicks a person would need. Dijkstra's algorithm finds the route; a second search over menu-only edges measures the manual cost, which gives the **clicks saved** number.
-- **Pluggable.** `src/engine/core.ts` knows nothing about CivicIntent. Any site plugs in with a manifest of pages, actions and goals.
+- **Pluggable.** `src/engine/core.ts` knows nothing about CivicIntent. Any site plugs in with a manifest of pages, actions and goals. The engine tests prove it by running the same engine on a tiny made-up library site.
+- **Role-aware.** The AI only reads the sentence; it does not know who is signed in. The run controller settles that with the role: an officer's *"send back KR-…, photo unclear"* becomes a decision with the reason saved for the citizen, and a request a role may not make (an officer paying a bill) is shown as **Not allowed** and logged.
+- **Replayable.** The **How it works** page rebuilds every run from the activity log and replays it stage by stage: understand → plan → permission → run → verify → record, with the route drawn on the page graph.
 
 ## SNH-WD-05 checklist
 
@@ -80,6 +83,14 @@ flowchart LR
 | Recover or ask for clarification | clarifying questions, Stop, Not now, Continue from here |
 | Auditable action trail / action history | Activity page; every engine step is logged with who, role, intent and result |
 
+The three example goals in the brief all work as written:
+
+| Brief example | Request | Result |
+|---|---|---|
+| *"I need to compare these three products."* | `Compare old age pension, home repair aid and family health cover` | Side-by-side comparison, with the best one for this person explained |
+| *"Find why this payment failed."* | `Why did my electricity payment fail?` | Opens payment history, finds the failed payment, explains the reason in plain words |
+| *"Prepare this report using last month's data."* | `Prepare my report of last month's payments and applications` | Builds the monthly report, ready to download as PDF or CSV |
+
 ## Try these requests
 
 | Request | What happens |
@@ -91,16 +102,36 @@ flowchart LR
 | `The street light near Neem Lane is broken, please report it` | Fills the real complaint form and files it |
 | `Approve Ravi Kumar's application` (as officer) | Asks which of the two Ravi Kumars, then approves |
 | `Approve my own residence certificate` (as citizen) | **Blocked** by permissions, nothing changes, attempt logged |
+| `Compare old age pension, home repair aid and family health cover` | Compares the three schemes and names the best fit |
+| `Why did my electricity payment fail?` | Finds the failed payment and explains why; no money was taken |
+| `Prepare my report of last month's payments and applications` | Builds last month's report as PDF or CSV |
+| `Send back KR-2026-004390, the survey number is unclear` (as officer) | Sends it back with that reason, which the citizen sees |
+| `Pay my electricity bill` (as officer) | **Not allowed**: only citizens pay bills; the attempt is logged |
+| `Approve KR-2026-004402` (as admin) | **Not allowed**: admins see everything, but only officers decide |
 | `నా కరెంటు బిల్లు కట్టు` · `மின் கட்டணத்தைச் செலுத்து` · `मेरा बिजली का बिल भर दो` | Same flows in Telugu, Tamil and Hindi |
 
 Tip: tick **"Demo: next payment fails once"** in the footer to watch the engine recover from a payment-gateway timeout.
+
+## Three roles, three views
+
+Switch person with **Signed in as** in the top bar. Each role gets its own menu, home page, example requests and permissions.
+
+| Role | Sample person | Home page shows | Can do | Cannot do |
+|---|---|---|---|---|
+| **Citizen** | Meera Sharma, Ravi Kumar (×2) | Applications that need a fix, bills due, services by life event | Apply, pay bills, fix and resubmit, check and compare schemes, file complaints, monthly reports | Approve or reject anything |
+| **Officer** | Anita Nair | Review queue (oldest first), complaints in her town | Approve, send back with a reason, reject; update complaints with a note the citizen sees | Apply for services or pay bills |
+| **Admin** | Kiran Joshi | Actions logged, clicks saved, failed payments, blocked actions, latest activity | See every action, payment and complaint on the portal | Decide on applications or complaints |
+
+Citizens see only their own activity and engine runs; the admin sees everyone's.
 
 ## Built for everyone
 
 - **Atkinson Hyperlegible**, designed by the Braille Institute for low-vision readers; no text under 14px; high-contrast colours.
 - **Four languages** with matching Indian-script fonts (Anek Devanagari, Anek Telugu, Anek Tamil) and voice input in each.
 - **Read aloud** for every plan, question and result.
+- **Text size buttons (A− A A+)** that hold up to 200% browser zoom without breaking the layout.
 - Large touch targets, full keyboard use, visible focus rings, and all motion stops when the device asks for reduced motion.
+- Plain-language **Help**, **About** and **Accessibility** pages.
 
 ## Run it locally
 
@@ -124,7 +155,19 @@ GROQ_API_KEY=your-groq-key
 GROQ_MODEL=openai/gpt-oss-20b
 ```
 
-**Demo accounts:** use **Signed in as** in the top bar to switch between Meera (citizen), two citizens named Ravi Kumar, Anita (officer) and Kiran (admin). **Reset demo data** in the footer restores the starting state. All people, services and numbers are fictional.
+**Run the tests:**
+
+```bash
+npm test
+```
+
+65 tests (Vitest), in under a second:
+
+- **Engine core** (`src/engine/core.test.ts`): shortest paths, planning, click counting, permission blocking before anything runs, ask-before-paying, retry once, verification failures, Stop. Runs on a made-up library site to show the engine is site-independent.
+- **CivicIntent flows** (`src/engine/civic/flows.test.ts`): the real manifest and store, end to end: apply and pay, payment failure then retry, saying no, bills, fix and resubmit, the brief's three examples, citizen and admin blocked from deciding, "Which Ravi Kumar?", officer approve and send back, audit trail.
+- **Rule reader** (`src/engine/civic/rules.test.ts`): every demo request in English, Hindi, Telugu and Tamil, officer decisions, pages, and nonsense input.
+
+**Demo accounts:** use **Signed in as** in the top bar to switch between Meera (citizen), two citizens named Ravi Kumar, Anita (officer) and Kiran (admin). **Reset demo data** in the footer restores the starting state. Everything you do is saved only in your own browser. All people, services and numbers are fictional.
 
 ## Project structure
 
@@ -132,28 +175,45 @@ GROQ_MODEL=openai/gpt-oss-20b
 src/
 ├── engine/
 │   ├── core.ts              # site-independent: page graph, Dijkstra, planner, runner
+│   ├── core.test.ts         # engine tests on a made-up library site
 │   └── civic/
 │       ├── manifest.ts      # CivicIntent pages, actions and goals
 │       ├── rules.ts         # rule-based intent parser (EN · HI · TE · TA)
-│       └── run.ts           # connects the engine to the real UI and the task card
+│       ├── run.ts           # connects the engine to the real UI; role-aware checks
+│       ├── flows.test.ts    # end-to-end flows on the real manifest and store
+│       └── rules.test.ts    # rule parser in four languages
 ├── app/
-│   ├── api/intent/route.ts  # Gemini intent understanding with rules fallback
-│   └── …                    # portal pages: services, apply, applications, bills, schemes, complaints, officer, activity
-├── components/              # TaskCard, IntentBar, IsoTown, KolamIcon, Ticker, FlipBoard, …
-└── lib/                     # store (app state), seed data, i18n, eligibility
+│   ├── api/intent/route.ts  # AI understanding: Gemini Lite → Gemini → Groq → rules
+│   ├── how-it-works/        # replay any run stage by stage, with the page graph
+│   └── …                    # services, apply, applications, bills, payments, reports, schemes (+ compare),
+│                            # complaints, documents, officer, activity, help, about, accessibility
+├── components/              # TaskCard, IntentBar, StaffHome, IsoTown, KolamIcon, Ticker, FlipBoard, …
+└── lib/                     # store (app state), seed data, i18n, eligibility, compare, report
 ```
 
 ## Tech stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion · Zustand · Zod · Google Gemini API (`@google/genai`) · Web Speech API (voice input and read-aloud) · Google Fonts: Atkinson Hyperlegible, Anek Devanagari / Telugu / Tamil · Lucide icons
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion · Zustand · Zod · Google Gemini API (`@google/genai`) · Groq API (backup AI) · Web Speech API (voice input and read-aloud) · Vitest · Google Fonts: Atkinson Hyperlegible, Anek Devanagari / Telugu / Tamil · Lucide icons
 
 ## Roadmap
 
-- [ ] Compare up to 3 schemes side by side ("compare these three products")
-- [ ] Payment history with failed payments explained ("find why this payment failed")
-- [ ] Monthly report as PDF and CSV ("prepare this report using last month's data")
-- [ ] "How it works" page with the live page graph for judges
-- [ ] Telugu and Tamil for form labels and scheme rules
+Done:
+
+- [x] Compare up to 3 schemes side by side ("compare these three products")
+- [x] Payment history with failed payments explained ("find why this payment failed")
+- [x] Monthly report as PDF and CSV ("prepare this report using last month's data")
+- [x] "How it works" page that replays real runs on the page graph
+- [x] Telugu and Tamil for form labels
+- [x] Separate home pages, menus and example requests for citizen, officer and admin
+- [x] Officers update complaints with a note the citizen sees
+- [x] Automated tests for the engine, the flows and the rule parser
+
+Next:
+
+- [ ] Save data to a shared database instead of each browser, so citizens and officers on different devices see the same records
+- [ ] Real sign-in for each role
+- [ ] Plug the engine into a second, different website end to end
+- [ ] Native-speaker review of the Telugu and Tamil text; translate the staff pages
 
 ---
 

@@ -30,10 +30,11 @@ const dict = {
   signedInAs: { en: "Signed in as", hi: "लॉग इन", te: "లాగిన్ అయినవారు", ta: "உள்நுழைந்தவர்" },
   intentLabel: { en: "What do you need done?", hi: "आपको क्या काम करवाना है?", te: "మీకు ఏ పని కావాలి?", ta: "உங்களுக்கு என்ன வேலை ஆக வேண்டும்?" },
   intentPlaceholder: {
-    en: "e.g. Apply for an income certificate and pay the fee",
-    hi: "जैसे: आय प्रमाण पत्र के लिए आवेदन करो और फीस भरो",
-    te: "ఉదా: ఆదాయ ధృవీకరణ పత్రానికి దరఖాస్తు చేసి ఫీజు కట్టు",
-    ta: "எ.கா: வருமானச் சான்றிதழுக்கு விண்ணப்பித்து கட்டணம் செலுத்து",
+    // short, so it fits beside the Speak and Do it buttons; the longer requests are the example chips below
+    en: "e.g. Pay my water bill",
+    hi: "जैसे: पानी का बिल भरो",
+    te: "ఉదా: నీటి బిల్లు కట్టు",
+    ta: "எ.கா: தண்ணீர் கட்டணம் கட்டு",
   },
   doIt: { en: "Do it for me", hi: "मेरे लिए करो", te: "నా కోసం చేయండి", ta: "எனக்காகச் செய்" },
   speak: { en: "Speak", hi: "बोलें", te: "మాట్లాడండి", ta: "பேசுங்கள்" },
