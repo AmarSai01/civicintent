@@ -6,6 +6,8 @@
 
 An intent-based public-services portal built for **SNH'26 · Web Development · SNH-WD-05 "WebIntentOS: Intent-Based Web Navigation"**.
 
+### [▶ Try it live: civicintent.amarsai.org](https://civicintent.amarsai.org)
+
 ![Next.js](https://img.shields.io/badge/Next.js-16-0d3b3b?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-0d3b3b?logo=typescript&logoColor=white)
 ![Languages](https://img.shields.io/badge/languages-English%20·%20हिन्दी%20·%20తెలుగు%20·%20தமிழ்-ffd23f)
@@ -134,6 +136,8 @@ Citizens see only their own activity and engine runs; the admin sees everyone's.
 - Plain-language **Help**, **About** and **Accessibility** pages.
 
 ## Run it locally
+
+The quickest way to try it is the live site: **https://civicintent.amarsai.org**. To run your own copy:
 
 ```bash
 git clone https://github.com/AmarSai01/civicintent.git
