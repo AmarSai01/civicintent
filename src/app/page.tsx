@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowUpRight, Receipt } from "lucide-react";
 import { IntentBar } from "@/components/IntentBar";
 import { IsoTown } from "@/components/IsoTown";
+import { StaffHome } from "@/components/StaffHome";
 import { KolamIcon, lifeEventKolam } from "@/components/KolamIcon";
 import { Ticker } from "@/components/Ticker";
 import { Card, Container, StatusBadge, cx } from "@/components/ui";
@@ -29,33 +30,8 @@ function ForYou() {
   const t = useT();
   const me = useMe();
   const local = useLocal();
-  const lang = useStore((s) => s.lang);
   const apps = useStore((s) => s.applications);
   const bills = useStore((s) => s.bills);
-
-  if (me.role === "officer") {
-    const queue = apps.filter((a) => a.status === "submitted" || a.status === "under-review");
-    return (
-      <Card className="h-full">
-        <h2 className="text-[1.5rem]">Your review queue</h2>
-        <p className="mt-2 text-ink-soft">{queue.length} applications are waiting for a decision.</p>
-        <Link href="/officer" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-ink px-5 font-semibold text-sun">
-          Open review queue <ArrowUpRight size={18} aria-hidden />
-        </Link>
-      </Card>
-    );
-  }
-  if (me.role === "admin") {
-    return (
-      <Card className="h-full">
-        <h2 className="text-[1.5rem]">Platform activity</h2>
-        <p className="mt-2 text-ink-soft">See every action, who took it, and how many clicks CivicIntent saved.</p>
-        <Link href="/activity" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-ink px-5 font-semibold text-sun">
-          Open activity <ArrowUpRight size={18} aria-hidden />
-        </Link>
-      </Card>
-    );
-  }
 
   const mine = apps.filter((a) => a.applicantId === me.id);
   const needsFix = mine.filter((a) => a.status === "needs-fix");
@@ -115,6 +91,7 @@ export default function Home() {
   const local = useLocal();
   const t = useT();
   const lang = useStore((s) => s.lang);
+  const role = useMe().role;
   return (
     <>
       <Ticker items={tickerServices[lang]} />
@@ -146,6 +123,9 @@ export default function Home() {
 
       <Ticker items={tickerSteps[lang]} tone="sun" reverse />
 
+      {role !== "citizen" ? (
+        <StaffHome role={role} />
+      ) : (
       <section aria-labelledby="events" className="py-16">
         <Container className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div>
@@ -196,6 +176,7 @@ export default function Home() {
           </div>
         </Container>
       </section>
+      )}
 
       <section aria-labelledby="how" className="-mb-20 border-t-[3px] border-ink bg-sand-2 py-16">
         <Container>

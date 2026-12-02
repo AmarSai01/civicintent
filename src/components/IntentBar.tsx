@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ArrowRight, Mic } from "lucide-react";
-import { useStore } from "@/lib/store";
+import { useMe, useStore } from "@/lib/store";
 import { speechLang, useT } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 import { startIntent } from "@/engine/civic/run";
@@ -26,11 +26,25 @@ export const examplePrompts: Record<Lang, string>[] = [
 ];
 
 
+/** Staff get examples for their own job, so every chip runs something they are allowed to do. */
+const staffPrompts: Record<"officer" | "admin", Record<Lang, string>[]> = {
+  officer: [
+    { en: "Approve Ravi Kumar's application", hi: "रवि कुमार का आवेदन स्वीकृत करो", te: "రవి కుమార్ దరఖాస్తును ఆమోదించు", ta: "ரவி குமாரின் விண்ணப்பத்தை அங்கீகரி" },
+    { en: "Open the review queue", hi: "समीक्षा सूची खोलो", te: "పరిశీలన జాబితా తెరువు", ta: "பரிசீலனைப் பட்டியலைத் திற" },
+    { en: "Show my activity", hi: "मेरी गतिविधि दिखाओ", te: "నా కార్యకలాపాలు చూపించు", ta: "என் செயல்பாடுகளைக் காட்டு" },
+  ],
+  admin: [
+    { en: "Show the activity log", hi: "गतिविधि लॉग दिखाओ", te: "కార్యకలాపాల లాగ్ చూపించు", ta: "செயல்பாட்டுப் பதிவைக் காட்டு" },
+    { en: "Open the review queue", hi: "समीक्षा सूची खोलो", te: "పరిశీలన జాబితా తెరువు", ta: "பரிசீலனைப் பட்டியலைத் திற" },
+  ],
+};
 
 /** The request box: hands the sentence to the intent engine (understand → plan → approve → run). */
 export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSubmitted }: { size?: "lg" | "md"; id?: string; autoFocus?: boolean; onSubmitted?: () => void }) {
   const t = useT();
   const lang = useStore((s) => s.lang);
+  const role = useMe().role;
+  const prompts = role === "citizen" ? examplePrompts : staffPrompts[role];
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -102,7 +116,7 @@ export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSub
         </div>
       </div>
       <ul className="mt-3 flex flex-wrap gap-2" aria-label="Examples">
-        {examplePrompts.map((p) => (
+        {prompts.map((p) => (
           <li key={p.en}>
             <button
               type="button"
