@@ -14,6 +14,7 @@ const categories: { id: ComplaintCategory; label: string }[] = [
   { id: "streetlight", label: "Street lights" },
 ];
 
+const statusLabel = { open: "Open", "in-progress": "In progress", resolved: "Resolved" };
 const statusTone = { open: "bg-info-bg text-ink", "in-progress": "bg-warn-bg text-warn", resolved: "bg-ok-bg text-ok" };
 
 export default function ComplaintsPage() {
@@ -21,6 +22,9 @@ export default function ComplaintsPage() {
   const me = useMe();
   const all = useStore((s) => s.complaints);
   const fileComplaint = useStore((s) => s.fileComplaint);
+  const updateComplaint = useStore((s) => s.updateComplaint);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState<Record<string, { ok: boolean; text: string }>>({});
   const people = useStore((s) => s.people);
   const staff = me.role !== "citizen";
   // officers and admins follow every complaint; citizens see their own
@@ -32,7 +36,14 @@ export default function ComplaintsPage() {
 
   return (
     <>
-      <PageHeader title={t("complaints")} lead="Report a local problem. It goes straight to the right department, and you can follow it here." />
+      <PageHeader
+        title={t("complaints")}
+        lead={
+          staff
+            ? "Problems reported by citizens. Update each one as the work moves forward; the citizen sees every update."
+            : "Report a local problem. It goes straight to the right department, and you can follow it here."
+        }
+      />
       <Container className={cx("grid gap-8 py-10", !staff && "lg:grid-cols-[1fr_1.1fr]")}>
         {!staff && (
         <Card className="h-fit">
@@ -72,6 +83,11 @@ export default function ComplaintsPage() {
         )}
         <div>
           <h2 className="text-[1.3rem]">{staff ? `All complaints (${mine.length})` : "Your complaints"}</h2>
+          {me.role === "admin" && (
+            <div className="mt-3">
+              <Notice>You are viewing complaints as an admin. Only officers can update them, so the update buttons are hidden.</Notice>
+            </div>
+          )}
           {mine.length === 0 ? (
             <div className="mt-4">
               <EmptyState title="No complaints yet" />
@@ -89,9 +105,50 @@ export default function ComplaintsPage() {
                           <span className="num">{c.id}</span> · {c.location} · {fmtDate(c.createdAt)}
                         </p>
                       </div>
-                      <span className={`rounded-full px-3 py-1 text-[0.85rem] font-medium whitespace-nowrap ${statusTone[c.status]}`}>{c.status.replace("-", " ")}</span>
+                      <span className={`rounded-full px-3 py-1 text-[0.85rem] font-semibold whitespace-nowrap ${statusTone[c.status]}`}>{statusLabel[c.status]}</span>
                     </div>
                     <p className="mt-3">{c.description}</p>
+                    {c.updatedAt && (
+                      <p className="mt-3 rounded-xl bg-info-bg px-4 py-3 text-[0.95rem]">
+                        <b>
+                          {statusLabel[c.status]} · {c.updatedBy}, {fmtDate(`${c.updatedAt}Z`)}
+                        </b>
+                        {c.note && <span className="block">{c.note}</span>}
+                      </p>
+                    )}
+                    {me.role === "officer" && c.status !== "resolved" && (
+                      <div className="mt-4 border-t-2 border-sand-2 pt-4" data-complaint={c.id}>
+                        <Field id={`n-${c.id}`} label="Note for the citizen (optional)">
+                          <input
+                            id={`n-${c.id}`}
+                            className={inputCls}
+                            placeholder="e.g. Electrician sent on 3 Dec"
+                            value={notes[c.id] ?? ""}
+                            onChange={(e) => setNotes({ ...notes, [c.id]: e.target.value })}
+                          />
+                        </Field>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {(c.status === "open" ? (["in-progress", "resolved"] as const) : (["resolved"] as const)).map((next) => (
+                            <Button
+                              key={next}
+                              variant={next === "resolved" ? "primary" : "secondary"}
+                              onClick={() => {
+                                const r = updateComplaint(c.id, next, notes[c.id]);
+                                setSaved({ ...saved, [c.id]: r.ok ? { ok: true, text: `Marked ${statusLabel[next].toLowerCase()}. The citizen can see it now.` } : { ok: false, text: r.reason } });
+                                if (r.ok) setNotes({ ...notes, [c.id]: "" });
+                              }}
+                            >
+                              Mark {statusLabel[next].toLowerCase()}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {me.role === "officer" && saved[c.id] && (
+                      <div className="mt-3">
+                        <Notice tone={saved[c.id].ok ? "ok" : "bad"}>{saved[c.id].text}</Notice>
+                      </div>
+                    )}
                   </Card>
                 </li>
               ))}

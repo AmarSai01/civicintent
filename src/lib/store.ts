@@ -69,6 +69,7 @@ interface Actions {
   uploadDoc(kind: DocKind, title: string): Result<StoredDocument>;
   payBill(billId: string): Result<string>;
   fileComplaint(input: { category: ComplaintCategory; location: string; description: string }): Result<string>;
+  updateComplaint(id: string, status: "in-progress" | "resolved", note?: string): Result;
   decide(appId: string, decision: "approved" | "rejected" | "needs-fix", remark?: string): Result;
   resetDemo(): void;
 }
@@ -300,6 +301,20 @@ export const useStore = create<Store>()(
           set({ complaints: [c, ...get().complaints] });
           get().log({ action: "fileComplaint", detail: `${category} at ${location} → ${id}`, outcome: "ok" });
           return ok(id);
+        },
+
+        updateComplaint: (id, status, note) => {
+          const u = me();
+          if (u.role !== "officer") {
+            get().log({ action: "updateComplaint", detail: `${id} → ${status} — not an officer`, outcome: "denied" });
+            return fail("Only an officer can update complaints");
+          }
+          const c = get().complaints.find((x) => x.id === id);
+          if (!c) return fail("Complaint not found");
+          const text = note?.trim() || undefined;
+          set({ complaints: get().complaints.map((x) => (x.id === id ? { ...x, status, note: text ?? x.note, updatedAt: nowIso(), updatedBy: u.name } : x)) });
+          get().log({ action: "updateComplaint", detail: `${id} → ${status.replace("-", " ")}${text ? ` · ${text}` : ""}`, outcome: "ok" });
+          return ok(undefined);
         },
 
         decide: (appId, decision, remark) => {

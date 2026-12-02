@@ -145,6 +145,10 @@ export interface Complaint {
   description: string;
   status: "open" | "in-progress" | "resolved";
   createdAt: string;
+  /** the officer's latest update, shown to the citizen */
+  note?: string;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 export interface AuditEntry {
