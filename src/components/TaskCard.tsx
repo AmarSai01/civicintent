@@ -42,6 +42,7 @@ const L = {
   failed: { en: "I couldn't finish", hi: "पूरा नहीं कर सका", te: "పూర్తి చేయలేకపోయాను", ta: "முடிக்க முடியவில்லை" },
   tryAgain: { en: "Try this step again", hi: "यह कदम फिर से", te: "ఈ అడుగు మళ్ళీ", ta: "இந்தப் படியை மீண்டும்" },
   quick: { en: "Quick question", hi: "छोटा सा सवाल", te: "చిన్న ప్రశ్న", ta: "ஒரு சிறிய கேள்வி" },
+  nothing: { en: "Nothing to do", hi: "करने को कुछ नहीं", te: "చేయాల్సింది ఏమీ లేదు", ta: "செய்ய எதுவும் இல்லை" },
   notSure: { en: "I'm not sure", hi: "मैं समझ नहीं पाया", te: "నాకు అర్థం కాలేదు", ta: "எனக்குப் புரியவில்லை" },
   readAloud: { en: "Read aloud", hi: "पढ़कर सुनाएँ", te: "చదివి వినిపించు", ta: "படித்துக் காட்டு" },
   via: { en: "Understood with {s}", hi: "{s} से समझा", te: "{s} ద్వారా అర్థమైంది", ta: "{s} மூலம் புரிந்தது" },
@@ -100,6 +101,8 @@ function TaskCard() {
     : r.phase === "denied" ? L.denied
     : r.phase === "failed" ? L.failed
     : r.phase === "clarify" ? L.quick
+    // understood the request, but there is nothing to act on (bill already paid, nothing to fix…)
+    : r.parsed && r.parsed.goal !== "unknown" ? L.nothing
     : L.notSure;
 
   const steps = r.plan?.steps ?? [];
@@ -122,13 +125,14 @@ function TaskCard() {
           style={{ boxShadow: "0 8px 0 var(--ink)" }}
         >
           <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b-[3px] border-ink bg-sun px-4 py-3">
-            <h2 className="text-[1.15rem]" aria-live="polite">{t(title)}</h2>
-            <div className="flex gap-2">
+            <h2 className="min-w-0 text-[1.1rem] leading-tight" aria-live="polite">{t(title)}</h2>
+            {/* the buttons keep their size; a long title wraps instead of squeezing them */}
+            <div className="flex shrink-0 gap-2">
               <button
                 type="button"
                 aria-pressed={r.readAloud}
                 onClick={() => r.setReadAloud(!r.readAloud)}
-                className={cx("inline-flex min-h-10 items-center gap-1.5 rounded-xl border-2 border-ink px-2.5 text-[0.9rem] font-bold cursor-pointer", r.readAloud ? "bg-ink text-sun" : "bg-paper")}
+                className={cx("inline-flex min-h-10 items-center gap-1.5 rounded-xl border-2 border-ink px-2.5 text-[0.9rem] font-bold whitespace-nowrap cursor-pointer", r.readAloud ? "bg-ink text-sun" : "bg-paper")}
               >
                 <Volume2 size={17} aria-hidden /> {t(L.readAloud)}
               </button>

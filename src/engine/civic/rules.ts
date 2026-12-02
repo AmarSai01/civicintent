@@ -93,7 +93,8 @@ export function parseRules(raw: string): ParsedIntent {
   if (!s) return out("unknown", {}, 0);
 
   // decisions first ("approve Ravi Kumar's application"), but not "why was my application sent back"
-  if (has(s, RX.decide) && !/\bmy\b|मेरा|मेरे|నా |என் /.test(s)) {
+  // "send back KR-…" is an officer's decision too (a citizen says "sent back", about their own application)
+  if ((has(s, RX.decide) || /\bsend (it )?back\b/.test(s)) && !/\bmy\b|मेरा|मेरे|నా |என் /.test(s)) {
     const decision = /reject|अस्वीकार|తిరస్కరించు|நிராகரி/.test(s) ? "rejected" : /send (it )?back|return/.test(s) ? "needs-fix" : "approved";
     const id = s.match(/kr-\d{4}-\d{6}/i)?.[0]?.toUpperCase();
     const who = nameHints.find((n) => n.re.test(s))?.name;

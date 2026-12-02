@@ -421,7 +421,8 @@ const actions: Record<string, ActionDef<A>> = {
     run: async (ctx, a) => {
       const r = S().decide(a.appId, a.decision as "approved" | "rejected" | "needs-fix", a.remark);
       await ctx.wait(400);
-      return r.ok ? { ok: true, detail: `${a.appId} ${a.decision}` } : { ok: false, reason: r.reason };
+      const said = a.decision === "needs-fix" ? "sent back to the citizen" : a.decision;
+      return r.ok ? { ok: true, detail: `${a.appId} ${said}` } : { ok: false, reason: r.reason };
     },
     verify: (a) => S().applications.find((x) => x.id === a.appId)?.status === a.decision,
     verifyText: tr("status changed", "स्थिति बदल गई", "స్థితి మారింది", "நிலை மாறியது"),
@@ -493,7 +494,9 @@ const goals: Record<string, Goal> = {
       if (s.applicant === "self") {
         // someone asking to approve their own application: plan it so the permission check can block it visibly
         const own = S().applications.filter((a) => a.applicantId === S().userId);
-        const target = own.find((a) => a.status !== "approved") ?? own[0];
+        const named = s.service ? own.filter((a) => a.serviceSlug === s.service) : own;
+        const pool = named.length ? named : own;
+        const target = pool.find((a) => a.status !== "approved") ?? pool[0];
         if (!target) return { error: tr("You have no applications.", "आपका कोई आवेदन नहीं है।", "మీకు దరఖాస్తులు లేవు.", "உங்களுக்கு விண்ணப்பங்கள் இல்லை.") };
         return [{ action: "decideApplication", args: { appId: target.id, decision: s.decision || "approved", remark: "" } }];
       }
