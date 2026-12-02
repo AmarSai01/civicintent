@@ -6,6 +6,7 @@ import { Providers } from "@/components/Providers";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { EngineHost } from "@/components/TaskCard";
+import { PageMotion } from "@/components/PageMotion";
 
 /* Atkinson Hyperlegible (Braille Institute): every letter is distinct, built for low-vision readers.
    Anek Devanagari / Telugu / Tamil render the Indian scripts; the Mono cut is used only for application numbers and amounts. */
@@ -30,8 +31,10 @@ export const metadata: Metadata = {
 };
 
 /* Runs before the page is drawn: applies the saved text size and language so nothing jumps after loading.
-   Reads the same saved settings the store uses; any problem just leaves the defaults. */
-const EARLY_SETTINGS = `try{var s=JSON.parse(localStorage.getItem("civicintent-demo-v1")||"{}").state||{};var t=[0.9,1,1.125,1.25].indexOf(s.textScale)>=0?s.textScale:1;document.documentElement.style.setProperty("--text-scale",String(t));if(["en","hi","te","ta"].indexOf(s.lang)>=0)document.documentElement.lang=s.lang;}catch(e){}`;
+   Reads the same saved settings the store uses; any problem just leaves the defaults.
+   It also hides the page ("booting") until the saved person and language are loaded, so a refresh never shows
+   the default citizen page first. Providers removes the class and fades the page in; the timer is a safety net. */
+const EARLY_SETTINGS = `document.documentElement.classList.add("booting");setTimeout(function(){document.documentElement.classList.remove("booting")},2500);try{var s=JSON.parse(localStorage.getItem("civicintent-demo-v1")||"{}").state||{};var t=[0.9,1,1.125,1.25].indexOf(s.textScale)>=0?s.textScale:1;document.documentElement.style.setProperty("--text-scale",String(t));if(["en","hi","te","ta"].indexOf(s.lang)>=0)document.documentElement.lang=s.lang;}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -53,6 +56,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main" className="flex-1">
             <Suspense fallback={<p className="mx-auto max-w-[1200px] px-8 py-16 text-ink-soft">Loading…</p>}>{children}</Suspense>
           </main>
+          <Suspense>
+            <PageMotion />
+          </Suspense>
           <SiteFooter />
           <Suspense>
             <EngineHost />

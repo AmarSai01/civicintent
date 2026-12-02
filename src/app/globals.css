@@ -183,6 +183,20 @@ h3 {
   transition: outline-color 200ms;
 }
 
+/* First load: keep the page hidden for the split second before the saved person and language load
+   (the server always sends the default citizen page), then fade it in. */
+html.booting :is(body > div > header, #main, body > div > footer) {
+  opacity: 0;
+}
+html.booted :is(body > div > header, #main, body > div > footer) {
+  animation: boot-in 150ms ease-out;
+}
+@keyframes boot-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

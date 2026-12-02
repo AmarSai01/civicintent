@@ -16,6 +16,12 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
     // before the saved settings load, the store holds defaults: leave what the early script set
     if (!ready) return;
+    // saved person and language are in place: show the page with a short fade (see "booting" in globals.css)
+    const root = document.documentElement;
+    if (root.classList.contains("booting")) {
+      root.classList.remove("booting");
+      root.classList.add("booted");
+    }
     document.documentElement.lang = lang;
     document.documentElement.style.setProperty("--text-scale", String(textScale));
   }, [ready, lang, textScale]);

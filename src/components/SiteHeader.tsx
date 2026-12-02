@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "motion/react";
 import { Languages, Menu, Sparkles, X } from "lucide-react";
 import { TEXT_SCALES, useMe, useStore } from "@/lib/store";
 import { useT, type DictKey } from "@/lib/i18n";
@@ -231,6 +232,13 @@ export function SiteHeader() {
       </span>
     ) : null;
 
+  // the menu panel is drawn into <body>, which only exists in the browser
+  const inBrowser = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+
   const [lastPath, setLastPath] = useState(path);
   if (path !== lastPath) {
     setLastPath(path);
@@ -263,10 +271,19 @@ export function SiteHeader() {
                     href={n.href}
                     aria-current={active ? "page" : undefined}
                     className={cx(
-                      "inline-flex min-h-11 items-center rounded-full px-4 text-[0.95rem] font-medium",
-                      active ? "bg-ink text-sun" : chipHover,
+                      "relative isolate inline-flex min-h-11 items-center rounded-full px-4 text-[0.95rem] font-medium",
+                      active ? "text-sun" : chipHover,
                     )}
                   >
+                    {/* one dark highlight shared by all links: it slides to the page you open */}
+                    {active && (
+                      <motion.span
+                        layoutId="nav-highlight"
+                        aria-hidden
+                        className="absolute inset-0 -z-10 rounded-full bg-ink"
+                        transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
+                      />
+                    )}
                     {t(n.key)}
                     {count(n.href)}
                   </Link>
@@ -290,8 +307,20 @@ export function SiteHeader() {
         </div>
       </Container>
       {/* drawn at the page top level: the header's blur would otherwise squeeze this fixed panel to 0px tall */}
-      {open && createPortal(
-        <div id="mobile-menu" style={{ top: menuTop }} className={cx("fixed inset-x-0 bottom-0 z-40 overflow-y-auto bg-sand", longNav ? "hd:hidden" : "xl:hidden")}>
+      {inBrowser && createPortal(
+        <AnimatePresence>
+        {open && (
+        <motion.div
+          key="mobile-menu"
+          id="mobile-menu"
+          style={{ top: menuTop }}
+          className={cx("fixed inset-x-0 bottom-0 z-40 overflow-y-auto bg-sand", longNav ? "hd:hidden" : "xl:hidden")}
+          // slides down a little and fades in; slides back up when closing
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
+        >
           <Container className="flex flex-col gap-6 py-6">
             <nav aria-label="Main mobile">
               <ul className={cx("flex flex-col gap-1", longNav ? "hd:hidden" : "xl:hidden")}>
@@ -307,7 +336,9 @@ export function SiteHeader() {
             </nav>
             <Controls />
           </Container>
-        </div>,
+        </motion.div>
+        )}
+        </AnimatePresence>,
         document.body,
       )}
     </header>
