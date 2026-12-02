@@ -73,16 +73,34 @@ export function IsoTown({ progress = null, className }: { progress?: number | nu
     if (!path || !walker) return;
     const L = path.getTotalLength();
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Speeds are per second, not per frame, so the walker moves the same on 60 Hz and 144 Hz screens.
+    const WALK_SECONDS = 10; // one idle walk from You to Done
+    const REST_SECONDS = 1.5; // pause at Done before starting again
     let t = 0.6,
+      rest = 0,
+      last = 0,
       raf = 0;
     const place = (v: number) => {
       const p = path.getPointAtLength(L * Math.min(1, Math.max(0, v)));
       walker.setAttribute("transform", `translate(${p.x},${p.y})`);
     };
-    const tick = () => {
+    const tick = (now: number) => {
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
       const goal = target.current;
-      if (goal !== null) t += (goal - t) * (reduce ? 1 : 0.06);
-      else if (!reduce) t = (t + 0.0022) % 1;
+      if (goal !== null) t += (goal - t) * (reduce ? 1 : 1 - Math.pow(0.025, dt));
+      else if (!reduce) {
+        if (rest > 0) {
+          rest -= dt;
+          if (rest <= 0) t = 0;
+        } else {
+          t += dt / WALK_SECONDS;
+          if (t >= 1) {
+            t = 1;
+            rest = REST_SECONDS;
+          }
+        }
+      }
       place(t);
       raf = requestAnimationFrame(tick);
     };
@@ -99,7 +117,7 @@ export function IsoTown({ progress = null, className }: { progress?: number | nu
     }
 
   return (
-    <svg viewBox="0 0 640 470" className={className} role="img" aria-label="Map of a small town with four public offices. A walker follows one dotted path from You to Done, visiting each office.">
+    <svg viewBox="0 0 640 490" className={className} role="img" aria-label="Map of a small town with four public offices. A walker follows one dotted path from You to Done, visiting each office.">
       <polygon points="40,345 320,205 600,345 320,485" fill="var(--sand-2)" stroke="var(--line)" strokeWidth={1.5} />
       <g fill="var(--ink)" opacity={0.3}>
         {dots.map(([x, y]) => (
