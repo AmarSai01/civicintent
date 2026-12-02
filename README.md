@@ -8,11 +8,19 @@ An intent-based public-services portal built for **SNH'26 · Web Development · 
 
 ### [▶ Try it live: civicintent.amarsai.org](https://civicintent.amarsai.org)
 
-![Next.js](https://img.shields.io/badge/Next.js-16-0d3b3b?logo=nextdotjs&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-0d3b3b?logo=typescript&logoColor=white)
-![Languages](https://img.shields.io/badge/languages-English%20·%20हिन्दी%20·%20తెలుగు%20·%20தமிழ்-ffd23f)
-![Accessibility](https://img.shields.io/badge/font-Atkinson%20Hyperlegible-7fd6c2)
-![Tests](https://img.shields.io/badge/tests-65%20passing-0b6b45)
+[![Live site](docs/readme/badges/live-site.svg)](https://civicintent.amarsai.org)
+[![65 tests passing](docs/readme/badges/tests.svg)](#run-it-locally)
+
+![Next.js](docs/readme/badges/nextjs.svg)
+![React](docs/readme/badges/react.svg)
+![TypeScript](docs/readme/badges/typescript.svg)
+![Tailwind CSS](docs/readme/badges/tailwind-css.svg)
+![Zod](docs/readme/badges/zod.svg)
+![Google Gemini](docs/readme/badges/gemini.svg)
+![Groq](docs/readme/badges/groq.svg)
+![Vitest](docs/readme/badges/vitest.svg)
+![Vercel](docs/readme/badges/vercel.svg)
+![English, Hindi, Telugu, Tamil](docs/readme/badges/languages.svg)
 
 <img src="docs/screenshots/home.png" alt="CivicIntent home page: an isometric town of public offices, a request box asking 'What do you need done?', and example requests" width="900">
 
