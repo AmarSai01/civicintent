@@ -5,9 +5,9 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { Button, Container, PageHeader, cx } from "@/components/ui";
-import { useStore } from "@/lib/store";
+import { useMe, useStore } from "@/lib/store";
 import { startIntent } from "@/engine/civic/run";
-import type { AuditEntry } from "@/lib/types";
+import type { AuditEntry, Role } from "@/lib/types";
 
 /* ---------------- page graph (same pages the engine plans over) ---------------- */
 const NODES: Record<string, [number, number, string]> = {
@@ -49,13 +49,19 @@ const STAGES = [
   ["Audit", "Every step is written to the activity log."],
 ] as const;
 
-const TRY = [
-  "Why did my electricity payment fail?",
-  "Compare old age pension, home repair aid and family health cover",
-  "Prepare my report of last month's payments and applications",
-  "Apply for an income certificate and pay the fee",
-  "Approve my own residence certificate",
-];
+/* Each role gets requests from its own job. The last one in each list is something that role may not do,
+   so the permission check can be seen blocking it. */
+const TRY: Record<Role, string[]> = {
+  citizen: [
+    "Why did my electricity payment fail?",
+    "Compare old age pension, home repair aid and family health cover",
+    "Prepare my report of last month's payments and applications",
+    "Apply for an income certificate and pay the fee",
+    "Approve my own residence certificate",
+  ],
+  officer: ["Approve Ravi Kumar's application", "Open the review queue", "Show my activity", "Pay my electricity bill"],
+  admin: ["Show the activity log", "Open the review queue", "Approve KR-2026-004402"],
+};
 
 const CHECKS: { need: string; how: string; href: string; where: string }[] = [
   { need: "Understand intent", how: "English, Hindi, Telugu and Tamil, typed or spoken. Gemini with a rule-based backup.", href: "/", where: "Home request box" },
@@ -129,7 +135,9 @@ const outcomeTone: Record<AuditEntry["outcome"], string> = { ok: "bg-ok-bg text-
 /* ---------------- page ---------------- */
 function HowItWorks() {
   const audit = useStore((s) => s.audit);
-  const runs = useMemo(() => toRuns(audit), [audit]);
+  const me = useMe();
+  // same rule as the Activity page: the admin sees every run, everyone else only their own
+  const runs = useMemo(() => toRuns(me.role === "admin" ? audit : audit.filter((a) => a.actorId === me.id)), [audit, me.id, me.role]);
   const params = useSearchParams();
   const [picked, setPicked] = useState<string | null>(params.get("run"));
   const run = runs.find((r) => r.id === picked) ?? runs[0];
@@ -162,7 +170,7 @@ function HowItWorks() {
           </h2>
           <p className="text-ink-soft">The engine runs it on the real pages. Come back here afterwards to replay it.</p>
           <ul className="mt-4 flex flex-wrap gap-2">
-            {TRY.map((q) => (
+            {TRY[me.role].map((q) => (
               <li key={q}>
                 <button type="button" onClick={() => void startIntent(q)} className="min-h-11 cursor-pointer rounded-full border-2 border-ink/35 bg-paper px-4 text-left font-bold hover:border-ink">
                   {q}
@@ -183,9 +191,11 @@ function HowItWorks() {
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 id="runs" className="text-[1.4rem]">
-                    Runs from your activity log
+                    {me.role === "admin" ? "Runs from the activity log" : "Runs from your activity log"}
                   </h2>
-                  <p className="text-ink-soft">{runs.length} so far, newest first.</p>
+                  <p className="text-ink-soft">
+                    {runs.length} so far{me.role === "admin" ? ", by everyone" : ""}, newest first.
+                  </p>
                 </div>
                 <Button variant="secondary" onClick={() => setTick(reduce ? 6 : 0)}>
                   ▶ Replay
@@ -205,7 +215,7 @@ function HowItWorks() {
                     >
                       <span className="line-clamp-2 font-bold">“{r.intent}”</span>
                       <span className="flex items-center gap-2 text-[0.88rem]">
-                        <span className="num">{r.at.replace("T", " ").slice(5, 16)}</span>
+                        <span className="num">{new Date(`${r.at}Z`).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })}</span>
                         <span className={cx("rounded-full px-2 py-0.5 font-bold", statusTone[r.status])}>{r.status}</span>
                       </span>
                     </button>
@@ -305,7 +315,7 @@ function HowItWorks() {
                   <tbody>
                     {run.entries.slice(0, shownRows).map((e) => (
                       <motion.tr key={e.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="border-b border-line/40 last:border-0">
-                        <td className="num px-4 py-2.5 whitespace-nowrap text-ink-soft">{e.at.slice(11, 19)}</td>
+                        <td className="num px-4 py-2.5 whitespace-nowrap text-ink-soft">{new Date(`${e.at}Z`).toLocaleTimeString("en-IN", { hour12: false })}</td>
                         <td className="num px-4 py-2.5">{e.action}</td>
                         <td className="px-4 py-2.5 break-words">{e.detail}</td>
                         <td className="px-4 py-2.5">

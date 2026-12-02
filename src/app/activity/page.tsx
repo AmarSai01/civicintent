@@ -4,6 +4,7 @@ import { Container, EmptyState, PageHeader, cx } from "@/components/ui";
 import { useMe, useStore } from "@/lib/store";
 import { useT } from "@/lib/i18n";
 
+// audit times are stored in UTC (see nowIso in the store); the table shows them in the viewer's own clock
 const tone = { ok: "bg-ok-bg text-ok", denied: "bg-bad-bg text-bad", failed: "bg-bad-bg text-bad", retried: "bg-warn-bg text-warn", asked: "bg-info-bg text-ink" };
 
 export default function ActivityPage() {
@@ -38,7 +39,7 @@ export default function ActivityPage() {
               <tbody>
                 {visible.map((e) => (
                   <tr key={e.id} className="border-b border-line/40 last:border-0">
-                    <td className="num px-4 py-3 whitespace-nowrap text-ink-soft">{e.at.replace("T", " ").slice(5, 16)}</td>
+                    <td className="num px-4 py-3 whitespace-nowrap text-ink-soft">{new Date(`${e.at}Z`).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false })}</td>
                     <td className="px-4 py-3">
                       {people.find((p) => p.id === e.actorId)?.name} <span className="text-ink-soft">({e.role})</span>
                     </td>
