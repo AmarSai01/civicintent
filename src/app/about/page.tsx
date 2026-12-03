@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { InfoPage, InfoSection } from "@/components/InfoPage";
+import { REPO_URL } from "@/components/SiteFooter";
 
 const linkCls = "font-bold underline underline-offset-4";
 
@@ -56,6 +57,13 @@ export default function AboutPage() {
         <p>
           CivicIntent was built for the SpectoV National Hackathon 2026 (Web Development track, problem SNH-WD-05: intent-based web navigation). All people, services, departments, bills and numbers are fictional. Changes
           are saved to a shared demonstration database, so every device sees the same records, and <b>Reset demo data</b> in the footer returns everything to the start for everyone.
+        </p>
+        <p>
+          The source code is open on{" "}
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={linkCls}>
+            GitHub<span className="sr-only"> (opens in a new tab)</span>
+          </a>{" "}
+          under the MIT licence.
         </p>
       </InfoSection>
     </InfoPage>
