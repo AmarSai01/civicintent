@@ -9,7 +9,7 @@ An intent-based public-services portal built for **SNH'26 · Web Development · 
 ### [▶ Try it live: civicintent.amarsai.org](https://civicintent.amarsai.org)
 
 [![Live site](docs/readme/badges/live-site.svg)](https://civicintent.amarsai.org)
-[![65 tests passing](docs/readme/badges/tests.svg)](#run-it-locally)
+[![73 tests passing](docs/readme/badges/tests.svg)](#run-it-locally)
 
 ![Next.js](docs/readme/badges/nextjs.svg)
 ![React](docs/readme/badges/react.svg)
@@ -18,6 +18,7 @@ An intent-based public-services portal built for **SNH'26 · Web Development · 
 ![Zod](docs/readme/badges/zod.svg)
 ![Google Gemini](docs/readme/badges/gemini.svg)
 ![Groq](docs/readme/badges/groq.svg)
+![Supabase](docs/readme/badges/supabase.svg)
 ![Vitest](docs/readme/badges/vitest.svg)
 ![Vercel](docs/readme/badges/vercel.svg)
 ![English, Hindi, Telugu, Tamil](docs/readme/badges/languages.svg)
@@ -91,7 +92,7 @@ flowchart LR
 | State verification | every action has a `verify` postcondition, shown as ✓ in the task card |
 | Failure handling | retry on retryable failures; "Try this step again"; clear reasons |
 | Recover or ask for clarification | clarifying questions, Stop, Not now, Continue from here |
-| Auditable action trail / action history | Activity page; every engine step is logged with who, role, intent and result |
+| Auditable action trail / action history | Activity page; every engine step is logged with who, role, intent and result, and saved to the shared database, which stamps the signed-in account on every record |
 
 The three example goals in the brief all work as written:
 
@@ -124,7 +125,7 @@ Tip: tick **"Demo: next payment fails once"** in the footer to watch the engine 
 
 ## Three roles, three views
 
-Switch person with **Signed in as** in the top bar. Each role gets its own menu, home page, example requests and permissions.
+Switch person with **Signed in as** in the top bar. Each person is a real account: picking one signs in to it with one click. Each role gets its own menu, home page, example requests and permissions.
 
 | Role | Sample person | Home page shows | Can do | Cannot do |
 |---|---|---|---|---|
@@ -133,6 +134,16 @@ Switch person with **Signed in as** in the top bar. Each role gets its own menu,
 | **Admin** | Kiran Joshi | Actions logged, clicks saved, failed payments, blocked actions, latest activity | See every action, payment and complaint on the portal | Decide on applications or complaints |
 
 Citizens see only their own activity and engine runs; the admin sees everyone's.
+
+## Shared across devices
+
+A citizen on a phone and an officer on a laptop see the same records, live. File a complaint as Meera on one device and it appears in Anita's queue on the other within a second or two; her reply shows up on Meera's screen the same way.
+
+- **Saves instantly, syncs in the background.** Every action is saved in the browser first, so the app never waits on the network. A sync module (`src/lib/sync.ts`) copies each change to Supabase and folds in changes from other devices as they happen.
+- **Keeps working offline.** Changes made without a connection are queued and sent when it comes back. The dot next to **Signed in as** shows *Saved to cloud*, *Saving…* or *Offline · saved on this device*.
+- **Real sign-in, password kept on the server.** Each person has a Supabase account. `/api/demo-login` signs in on the server, so the shared test password never reaches the browser.
+- **Locked down by the database.** Row level security lets only signed-in members read or change records in their workspace; without signing in there is no access at all. The database stamps who changed every record and when.
+- **Reset demo data** resets the shared copy, and every open device reloads it.
 
 ## Built for everyone
 
@@ -167,19 +178,35 @@ GROQ_API_KEY=your-groq-key
 GROQ_MODEL=openai/gpt-oss-20b
 ```
 
+**Optional: shared database.** Without it, everything is saved only in your own browser. To share records across devices:
+
+1. Create a Supabase project and run [`supabase/migrations/20261203000000_shared_records.sql`](supabase/migrations/20261203000000_shared_records.sql) in its SQL editor.
+2. In **Authentication → Users**, add the five test accounts listed in [`supabase/link-test-accounts.sql`](supabase/link-test-accounts.sql), all with one password, then run that file.
+3. Add to `.env.local`:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+# the test accounts' password; used only on the server
+DEMO_ACCOUNT_PASSWORD=your-test-password
+```
+
+The first visit fills the workspace with the starting demo data.
+
 **Run the tests:**
 
 ```bash
 npm test
 ```
 
-65 tests (Vitest), in under a second:
+73 tests (Vitest), in under a second:
 
 - **Engine core** (`src/engine/core.test.ts`): shortest paths, planning, click counting, permission blocking before anything runs, ask-before-paying, retry once, verification failures, Stop. Runs on a made-up library site to show the engine is site-independent.
 - **CivicIntent flows** (`src/engine/civic/flows.test.ts`): the real manifest and store, end to end: apply and pay, payment failure then retry, saying no, bills, fix and resubmit, the brief's three examples, citizen and admin blocked from deciding, "Which Ravi Kumar?", officer approve and send back, audit trail.
 - **Rule reader** (`src/engine/civic/rules.test.ts`): every demo request in English, Hindi, Telugu and Tamil, officer decisions, pages, and nonsense input.
+- **Sync** (`src/lib/sync-core.test.ts`): finding changed records, merging records from other devices, newest-first loading, and the audit-log limit.
 
-**Demo accounts:** use **Signed in as** in the top bar to switch between Meera (citizen), two citizens named Ravi Kumar, Anita (officer) and Kiran (admin). **Reset demo data** in the footer restores the starting state. Everything you do is saved only in your own browser. All people, services and numbers are fictional.
+**Demo accounts:** use **Signed in as** in the top bar to switch between Meera (citizen), two citizens named Ravi Kumar, Anita (officer) and Kiran (admin). **Reset demo data** in the footer restores the starting state. On the live site everyone shares one demo workspace, so you may see what other visitors did. All people, services and numbers are fictional.
 
 ## Project structure
 
@@ -196,16 +223,24 @@ src/
 │       └── rules.test.ts    # rule parser in four languages
 ├── app/
 │   ├── api/intent/route.ts  # AI understanding: Gemini Lite → Gemini → Groq → rules
+│   ├── api/demo-login/      # signs in to a test account on the server
 │   ├── how-it-works/        # replay any run stage by stage, with the page graph
 │   └── …                    # services, apply, applications, bills, payments, reports, schemes (+ compare),
 │                            # complaints, documents, officer, activity, help, about, accessibility
 ├── components/              # TaskCard, IntentBar, StaffHome, IsoTown, KolamIcon, Ticker, FlipBoard, …
-└── lib/                     # store (app state), seed data, i18n, eligibility, compare, report
+└── lib/
+    ├── store.ts             # app state, saved in the browser
+    ├── sync.ts              # shared database: sign-in, background saving, live updates
+    ├── sync-core.ts         # the sync logic that needs no network (tested)
+    └── …                    # seed data, i18n, eligibility, compare, report
+supabase/
+├── migrations/              # tables, row level security, live updates
+└── link-test-accounts.sql   # links the five test accounts to their people
 ```
 
 ## Tech stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion · Zustand · Zod · Google Gemini API (`@google/genai`) · Groq API (backup AI) · Web Speech API (voice input and read-aloud) · Vitest · Google Fonts: Atkinson Hyperlegible, Anek Devanagari / Telugu / Tamil · Lucide icons
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Motion · Zustand · Zod · Google Gemini API (`@google/genai`) · Groq API (backup AI) · Supabase (Postgres with row level security, Auth, Realtime) · Web Speech API (voice input and read-aloud) · Vitest · Google Fonts: Atkinson Hyperlegible, Anek Devanagari / Telugu / Tamil · Lucide icons
 
 ## Roadmap
 
@@ -219,11 +254,11 @@ Done:
 - [x] Separate home pages, menus and example requests for citizen, officer and admin
 - [x] Officers update complaints with a note the citizen sees
 - [x] Automated tests for the engine, the flows and the rule parser
+- [x] Shared database (Supabase), so citizens and officers on different devices see the same records, live
+- [x] Real sign-in for each role
 
 Next:
 
-- [ ] Save data to a shared database instead of each browser, so citizens and officers on different devices see the same records
-- [ ] Real sign-in for each role
 - [ ] Plug the engine into a second, different website end to end
 - [ ] Native-speaker review of the Telugu and Tamil text; translate the staff pages
 

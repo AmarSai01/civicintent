@@ -20,7 +20,7 @@ const QUESTIONS: [string, string][] = [
   ],
   [
     "Is my data safe?",
-    "In this demonstration, everything is stored only in your own browser and nothing is sent to a government server. The request sentence is sent to an AI service only to understand it; your documents and profile are never sent.",
+    "In this demonstration, records are kept in a shared demo database that only the signed-in demo accounts can open, and nothing is sent to a government server. All people and documents are fictional. The request sentence is sent to an AI service only to understand it; your documents and profile are never sent to it.",
   ],
   ["Where can I see what was done for me?", "Open Activity for every step with its time and result, or How it works to replay any request stage by stage."],
   ["Can I still use the portal the normal way?", "Yes. Every page, form and payment works by hand. The request box is only a shortcut."],

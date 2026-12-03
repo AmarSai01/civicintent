@@ -47,15 +47,15 @@ export default function AboutPage() {
 
       <InfoSection title="Built with">
         <p>
-          Next.js, React, TypeScript and Tailwind CSS. Requests are understood by Google Gemini, with Groq as a backup, and a rule-based parser in all four languages when there is no internet or no AI key. The AI only
+          Next.js, React, TypeScript and Tailwind CSS. Requests are understood by Google Gemini, with Groq as a backup, and a rule-based parser in all four languages when there is no internet or no AI key. Records live in a Supabase database and reach other devices as they change. The AI only
           reads the sentence; choosing pages, checking permissions and doing the work is ordinary code, so it behaves the same way every time.
         </p>
       </InfoSection>
 
       <InfoSection title="About this demonstration">
         <p>
-          CivicIntent was built for the SpectoV National Hackathon 2026 (Web Development track, problem SNH-WD-05: intent-based web navigation). All people, services, departments, bills and numbers are fictional. Your
-          changes are saved only in this browser, and <b>Reset demo data</b> in the footer returns everything to the start.
+          CivicIntent was built for the SpectoV National Hackathon 2026 (Web Development track, problem SNH-WD-05: intent-based web navigation). All people, services, departments, bills and numbers are fictional. Changes
+          are saved to a shared demonstration database, so every device sees the same records, and <b>Reset demo data</b> in the footer returns everything to the start for everyone.
         </p>
       </InfoSection>
     </InfoPage>
