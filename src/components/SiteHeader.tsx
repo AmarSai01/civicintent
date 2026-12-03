@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Languages, Menu, Sparkles, X } from "lucide-react";
 import { TEXT_SCALES, useMe, useStore } from "@/lib/store";
+import { useSync } from "@/lib/sync";
 import { useT, type DictKey } from "@/lib/i18n";
 import { cx, Container } from "./ui";
 import { IntentBar } from "./IntentBar";
@@ -209,7 +210,31 @@ function Controls() {
           ))}
         </select>
       </label>
+      <SyncBadge />
     </div>
+  );
+}
+
+/** Where this person's changes are kept: the shared database, or only this device while offline.
+    Hidden when no shared database is set up. */
+function SyncBadge() {
+  const t = useT();
+  const status = useSync((s) => s.status);
+  if (status === "off") return null;
+  const look = {
+    live: ["bg-ok", "syncLive"],
+    saving: ["bg-sun-2", "syncSaving"],
+    connecting: ["bg-sun-2", "syncConnecting"],
+    offline: ["bg-warn", "syncOffline"],
+  } as const;
+  const [dot, key] = look[status];
+  return (
+    // not a live region on purpose: it changes on every save, and reading each change aloud would be noise
+    <span title={t(key)} className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-[0.9rem] text-ink-soft">
+      <span aria-hidden className={cx("h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-ink/60", dot, status !== "live" && status !== "offline" && "motion-safe:animate-pulse")} />
+      {/* the top bar is tight on laptop widths: the dot alone there, the words everywhere else */}
+      <span className="lg:max-xl:sr-only">{t(key)}</span>
+    </span>
   );
 }
 

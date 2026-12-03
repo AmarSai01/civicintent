@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { MotionConfig } from "motion/react";
 import { useStore } from "@/lib/store";
+import { startSync } from "@/lib/sync";
 
 export function Providers({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -10,7 +11,11 @@ export function Providers({ children }: { children: ReactNode }) {
   const textScale = useStore((s) => s.textScale);
 
   useEffect(() => {
-    Promise.resolve(useStore.persist.rehydrate()).finally(() => setReady(true));
+    Promise.resolve(useStore.persist.rehydrate()).finally(() => {
+      setReady(true);
+      // after this browser's saved state is in place: connect to the shared database, if one is set up
+      startSync();
+    });
   }, []);
 
   useEffect(() => {

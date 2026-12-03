@@ -95,6 +95,14 @@ const initial = (): Data => ({
 
 const nowIso = () => new Date().toISOString().slice(0, 19);
 
+/** The shared-database sync listens here so "Reset demo" also resets the shared copy. */
+let resetHook: (() => void) | null = null;
+export const onDemoReset = (fn: (() => void) | null) => {
+  resetHook = fn;
+};
+/** A fresh copy of the starting data (what "Reset demo" goes back to). */
+export const initialData = () => initial();
+
 export const useStore = create<Store>()(
   persist(
     (set, get) => {
@@ -337,7 +345,10 @@ export const useStore = create<Store>()(
           return ok(undefined);
         },
 
-        resetDemo: () => set({ ...initial(), lang: get().lang, textScale: get().textScale }),
+        resetDemo: () => {
+          set({ ...initial(), lang: get().lang, textScale: get().textScale });
+          resetHook?.();
+        },
       };
     },
     {

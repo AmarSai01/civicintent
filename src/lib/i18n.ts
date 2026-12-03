@@ -28,6 +28,10 @@ const dict = {
   textLarger: { en: "Larger text", hi: "बड़े अक्षर", te: "పెద్ద అక్షరాలు", ta: "பெரிய எழுத்து" },
   language: { en: "Language", hi: "भाषा", te: "భాష", ta: "மொழி" },
   signedInAs: { en: "Signed in as", hi: "लॉग इन", te: "లాగిన్ అయినవారు", ta: "உள்நுழைந்தவர்" },
+  syncLive: { en: "Saved to cloud", hi: "क्लाउड में सहेजा गया", te: "క్లౌడ్‌లో సేవ్ అయింది", ta: "கிளவுடில் சேமிக்கப்பட்டது" },
+  syncSaving: { en: "Saving…", hi: "सहेजा जा रहा है…", te: "సేవ్ అవుతోంది…", ta: "சேமிக்கப்படுகிறது…" },
+  syncConnecting: { en: "Connecting…", hi: "जुड़ रहा है…", te: "కనెక్ట్ అవుతోంది…", ta: "இணைக்கப்படுகிறது…" },
+  syncOffline: { en: "Offline · saved on this device", hi: "ऑफ़लाइन · इस डिवाइस पर सहेजा गया", te: "ఆఫ్‌లైన్ · ఈ పరికరంలో సేవ్ అయింది", ta: "இணைப்பு இல்லை · இந்தச் சாதனத்தில் சேமிக்கப்பட்டது" },
   intentLabel: { en: "What do you need done?", hi: "आपको क्या काम करवाना है?", te: "మీకు ఏ పని కావాలి?", ta: "உங்களுக்கு என்ன வேலை ஆக வேண்டும்?" },
   intentPlaceholder: {
     // short, so it fits beside the Speak and Do it buttons; the longer requests are the example chips below
