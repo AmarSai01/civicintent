@@ -10,6 +10,7 @@ An intent-based public-services portal built for **SNH'26 · Web Development · 
 
 [![Live site](docs/readme/badges/live-site.svg)](https://civicintent.amarsai.org)
 [![73 tests passing](docs/readme/badges/tests.svg)](#run-it-locally)
+[![MIT licence](docs/readme/badges/license.svg)](LICENSE)
 
 ![Next.js](docs/readme/badges/nextjs.svg)
 ![React](docs/readme/badges/react.svg)
@@ -261,6 +262,10 @@ Next:
 
 - [ ] Plug the engine into a second, different website end to end
 - [ ] Native-speaker review of the Telugu and Tamil text; translate the staff pages
+
+## Licence
+
+Released under the [MIT licence](LICENSE). You may use, change and share the code, as long as the copyright notice stays with it.
 
 ---
 
