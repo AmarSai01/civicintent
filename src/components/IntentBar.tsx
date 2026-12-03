@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Mic } from "lucide-react";
 import { useMe, useStore } from "@/lib/store";
 import { speechLang, useT } from "@/lib/i18n";
@@ -39,6 +39,17 @@ const staffPrompts: Record<"officer" | "admin", Record<Lang, string>[]> = {
   ],
 };
 
+type SR = {
+  lang: string;
+  interimResults: boolean;
+  onresult: (e: { results: ArrayLike<{ 0: { transcript: string } }> }) => void;
+  onerror: (e: { error: string }) => void;
+  onend: () => void;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+};
+
 /** The request box: hands the sentence to the intent engine (understand → plan → approve → run). */
 export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSubmitted }: { size?: "lg" | "md"; id?: string; autoFocus?: boolean; onSubmitted?: () => void }) {
   const t = useT();
@@ -47,28 +58,58 @@ export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSub
   const prompts = role === "citizen" ? examplePrompts : staffPrompts[role];
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
+  const [voiceNote, setVoiceNote] = useState<"" | "voiceNoSpeech" | "voiceDenied" | "voiceFailed" | "voiceUnsupported">("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const recRef = useRef<SR | null>(null);
+
+  // stop the microphone if the box goes away mid-sentence
+  useEffect(() => () => recRef.current?.abort(), []);
 
   function run(q: string) {
+    recRef.current?.stop();
     void startIntent(q);
     onSubmitted?.();
   }
 
   function listen() {
-    type SR = { lang: string; interimResults: boolean; onresult: (e: { results: { 0: { transcript: string } }[] }) => void; onend: () => void; start: () => void };
+    // a second tap stops listening (and keeps what was heard so far)
+    if (recRef.current) {
+      recRef.current.stop();
+      return;
+    }
     const W = window as unknown as { SpeechRecognition?: new () => SR; webkitSpeechRecognition?: new () => SR };
     const Ctor = W.SpeechRecognition ?? W.webkitSpeechRecognition;
+    setVoiceNote("");
     if (!Ctor) {
-      alert("Voice input is not supported in this browser. Please type instead.");
+      setVoiceNote("voiceUnsupported");
       return;
     }
     const rec = new Ctor();
     rec.lang = speechLang[lang];
-    rec.interimResults = false;
-    rec.onresult = (e) => setText(e.results[0][0].transcript);
-    rec.onend = () => setListening(false);
+    rec.interimResults = true; // words appear in the box while the person is still speaking
+    let heard = "";
+    rec.onresult = (e) => {
+      heard = Array.from(e.results, (r) => r[0].transcript).join("");
+      setText(heard);
+    };
+    rec.onerror = (e) => {
+      if (e.error === "aborted") return;
+      setVoiceNote(e.error === "no-speech" ? "voiceNoSpeech" : e.error === "not-allowed" || e.error === "service-not-allowed" ? "voiceDenied" : "voiceFailed");
+    };
+    rec.onend = () => {
+      if (recRef.current === rec) recRef.current = null;
+      setListening(false);
+      if (heard) inputRef.current?.focus();
+    };
+    recRef.current = rec;
     setListening(true);
-    rec.start();
+    try {
+      rec.start();
+    } catch {
+      recRef.current = null;
+      setListening(false);
+      setVoiceNote("voiceFailed");
+    }
   }
 
   const big = size === "lg";
@@ -84,7 +125,13 @@ export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSub
       <label htmlFor={id} className={cx("mb-2.5 block font-medium", big ? "text-[1.15rem]" : "text-[1rem]")}>
         {t("intentLabel")}
       </label>
-      <div className={cx("chunk flex flex-col gap-2 rounded-[var(--radius-card)] border-2 border-ink bg-paper p-2 sm:flex-row sm:flex-wrap sm:items-center", big && "sm:p-2.5")}>
+      <div
+        className={cx(
+          "chunk flex flex-col gap-2 rounded-[var(--radius-card)] border-2 bg-paper p-2 transition-colors sm:flex-row sm:flex-wrap sm:items-center",
+          listening ? "border-bad ring-4 ring-bad/25" : "border-ink",
+          big && "sm:p-2.5",
+        )}
+      >
         <input
           ref={inputRef}
           id={id}
@@ -92,8 +139,11 @@ export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSub
           name="intent"
           autoComplete="off"
           value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={t("intentPlaceholder")}
+          onChange={(e) => {
+            setText(e.target.value);
+            setVoiceNote("");
+          }}
+          placeholder={listening ? t("speakNow") : t("intentPlaceholder")}
           className={cx("min-h-14 min-w-0 flex-1 rounded-xl bg-transparent px-3 sm:min-w-[10rem] text-ink placeholder:text-ink-soft/80 focus:outline-none", big ? "text-[1.15rem]" : "text-[1rem]")}
         />
         <div className="flex min-w-0 flex-wrap gap-2 sm:ml-auto sm:shrink-0">
@@ -101,13 +151,27 @@ export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSub
             type="button"
             onClick={listen}
             aria-pressed={listening}
+            aria-label={listening ? t("listening") : undefined}
+            title={listening ? t("listening") : undefined}
             className={cx(
               "inline-flex min-h-14 flex-1 basis-auto items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-colors sm:flex-none cursor-pointer",
               listening ? "bg-bad text-paper" : "bg-sand-2 text-ink hover:bg-sand",
             )}
           >
-            <Mic aria-hidden size={20} />
-            {listening ? "…" : t("speak")}
+            {listening ? (
+              <>
+                <span aria-hidden className="relative grid h-5 w-5 place-items-center">
+                  <span className="absolute inset-0 rounded-full bg-paper/40 motion-safe:animate-ping" />
+                  <Mic size={20} className="relative" />
+                </span>
+                {t("listeningShort")}
+              </>
+            ) : (
+              <>
+                <Mic aria-hidden size={20} />
+                {t("speak")}
+              </>
+            )}
           </button>
           <button type="submit" className="inline-flex min-h-14 flex-[2] basis-auto items-center justify-center text-center gap-2 rounded-xl bg-coral px-6 font-bold text-ink-strong transition-transform hover:-translate-y-0.5 active:translate-y-px sm:flex-none cursor-pointer">
             {t("doIt")}
@@ -115,6 +179,16 @@ export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSub
           </button>
         </div>
       </div>
+      <p role="status" className={cx("text-[0.95rem] font-medium", (listening || voiceNote) && "mt-2", voiceNote ? "text-bad" : "text-ink-soft")}>
+        {listening ? (
+          <span className="inline-flex items-center gap-2">
+            <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-bad motion-safe:animate-pulse" />
+            {t("listening")}
+          </span>
+        ) : (
+          voiceNote && t(voiceNote)
+        )}
+      </p>
       <ul className="mt-3 flex flex-wrap gap-2" aria-label="Examples">
         {prompts.map((p) => (
           <li key={p.en}>
