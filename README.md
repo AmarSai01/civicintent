@@ -257,11 +257,12 @@ Done:
 - [x] Automated tests for the engine, the flows and the rule parser
 - [x] Shared database (Supabase), so citizens and officers on different devices see the same records, live
 - [x] Real sign-in for each role
+- [x] Native-speaker review of the Telugu and Tamil text
 
 Next:
 
 - [ ] Plug the engine into a second, different website end to end
-- [ ] Native-speaker review of the Telugu and Tamil text; translate the staff pages
+- [ ] Translate the officer and admin pages into Hindi, Telugu and Tamil
 
 ## Licence
 
