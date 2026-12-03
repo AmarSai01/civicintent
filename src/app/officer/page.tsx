@@ -5,10 +5,11 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button, Card, Container, EmptyState, Field, Notice, PageHeader, StatusBadge, inputCls } from "@/components/ui";
 import { serviceBySlug, useMe, useStore } from "@/lib/store";
-import { fmtDate, useLocal, useT } from "@/lib/i18n";
+import { fmtDate, useLocal, useT, useTx } from "@/lib/i18n";
 
 export default function OfficerPage() {
   const t = useT();
+  const tx = useTx();
   const local = useLocal();
   const me = useMe();
   const apps = useStore((s) => s.applications);
@@ -20,7 +21,14 @@ export default function OfficerPage() {
   if (me.role === "citizen")
     return (
       <Container className="py-16">
-        <Notice tone="warn">This page is for officers. Switch to Anita Nair (officer) from the top bar to review applications.</Notice>
+        <Notice tone="warn">
+          {tx(
+            "This page is for officers. Switch to Anita Nair (officer) from the top bar to review applications.",
+            "यह पेज अधिकारियों के लिए है। आवेदनों की समीक्षा के लिए ऊपर की पट्टी से Anita Nair (officer) चुनें।",
+            "ఈ పేజీ అధికారుల కోసం. దరఖాస్తులను పరిశీలించడానికి పై పట్టీలో Anita Nair (officer)ను ఎంచుకోండి.",
+            "இந்தப் பக்கம் அலுவலர்களுக்கானது. விண்ணப்பங்களைப் பரிசீலிக்க மேல் பட்டியில் Anita Nair (officer) என்பதைத் தேர்ந்தெடுங்கள்.",
+          )}
+        </Notice>
       </Container>
     );
 
@@ -30,15 +38,29 @@ export default function OfficerPage() {
 
   return (
     <>
-      <PageHeader title={t("officer")} lead={`${queue.length} applications waiting. Oldest first.`} />
+      <PageHeader title={t("officer")} lead={tx(`${queue.length} applications waiting. Oldest first.`, `${queue.length} आवेदन प्रतीक्षा में। सबसे पुराने पहले।`, `${queue.length} దరఖాస్తులు వేచి ఉన్నాయి. పాతవి ముందు.`, `${queue.length} விண்ணப்பங்கள் காத்திருக்கின்றன. பழையவை முதலில்.`)} />
       <Container className="py-10">
         {!canDecide && (
           <div className="mb-6">
-            <Notice>You are viewing the queue as an admin. Only officers can approve, send back or reject, so the decision buttons are hidden.</Notice>
+            <Notice>
+              {tx(
+                "You are viewing the queue as an admin. Only officers can approve, send back or reject, so the decision buttons are hidden.",
+                "आप यह सूची एडमिन के रूप में देख रहे हैं। केवल अधिकारी स्वीकृत, वापस या अस्वीकार कर सकते हैं, इसलिए निर्णय वाले बटन छिपे हैं।",
+                "మీరు ఈ జాబితాను అడ్మిన్‌గా చూస్తున్నారు. అధికారులు మాత్రమే ఆమోదించగలరు, తిరిగి పంపగలరు లేదా తిరస్కరించగలరు, అందుకే నిర్ణయ బటన్లు దాచబడ్డాయి.",
+                "நீங்கள் இந்தப் பட்டியலை நிர்வாகியாகப் பார்க்கிறீர்கள். அலுவலர்கள் மட்டுமே அங்கீகரிக்கவோ, திருப்பி அனுப்பவோ, நிராகரிக்கவோ முடியும், அதனால் முடிவு பொத்தான்கள் மறைக்கப்பட்டுள்ளன.",
+              )}
+            </Notice>
           </div>
         )}
         {queue.length === 0 ? (
-          <EmptyState title="The queue is empty">New applications will appear here as citizens submit them.</EmptyState>
+          <EmptyState title={tx("The queue is empty", "सूची खाली है", "జాబితా ఖాళీగా ఉంది", "பட்டியல் காலியாக உள்ளது")}>
+            {tx(
+              "New applications will appear here as citizens submit them.",
+              "नागरिक जैसे ही आवेदन भेजेंगे, वे यहाँ दिखेंगे।",
+              "పౌరులు దరఖాస్తులు పంపగానే అవి ఇక్కడ కనిపిస్తాయి.",
+              "குடிமக்கள் விண்ணப்பங்களை அனுப்பியதும் அவை இங்கே தோன்றும்.",
+            )}
+          </EmptyState>
         ) : (
           <ul className="flex flex-col gap-4">
             {/* a decided application slides out, and the cards below glide up into its place */}
@@ -60,22 +82,22 @@ export default function OfficerPage() {
                           {local(svc)}
                         </Link>
                         <p className="text-[0.92rem] text-ink-soft">
-                          {who.name}, {who.town} · <span className="num">{a.id}</span> · {fmtDate(a.createdAt)}
+                          {local(who)}, {who.town} · <span className="num">{a.id}</span> · {fmtDate(a.createdAt)}
                         </p>
                       </div>
                       <StatusBadge status={a.status} />
                     </div>
                     {canDecide && (
                     <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
-                      <Field id={`r-${a.id}`} label="Reason (needed to send back or reject)">
+                      <Field id={`r-${a.id}`} label={tx("Reason (needed to send back or reject)", "कारण (वापस भेजने या अस्वीकार करने के लिए ज़रूरी)", "కారణం (తిరిగి పంపడానికి లేదా తిరస్కరించడానికి అవసరం)", "காரணம் (திருப்பி அனுப்ப அல்லது நிராகரிக்கத் தேவை)")}>
                         <input id={`r-${a.id}`} className={inputCls} value={remarks[a.id] ?? ""} onChange={(e) => setRemarks({ ...remarks, [a.id]: e.target.value })} />
                       </Field>
                       <div className="flex flex-wrap gap-2">
                         {(
                           [
-                            ["approved", "Approve", "primary"],
-                            ["needs-fix", "Send back", "secondary"],
-                            ["rejected", "Reject", "danger"],
+                            ["approved", tx("Approve", "स्वीकृत करें", "ఆమోదించండి", "அங்கீகரி"), "primary"],
+                            ["needs-fix", tx("Send back", "वापस भेजें", "తిరిగి పంపండి", "திருப்பி அனுப்பு"), "secondary"],
+                            ["rejected", tx("Reject", "अस्वीकार करें", "తిరస్కరించండి", "நிராகரி"), "danger"],
                           ] as const
                         ).map(([d, label, v]) => (
                           <Button
@@ -107,7 +129,7 @@ export default function OfficerPage() {
         )}
         {done.length > 0 && (
           <>
-            <h2 className="mt-12 text-[1.4rem]">Decided by you</h2>
+            <h2 className="mt-12 text-[1.4rem]">{tx("Decided by you", "आपके निर्णय", "మీరు నిర్ణయించినవి", "நீங்கள் முடிவு செய்தவை")}</h2>
             <ul className="mt-4 flex flex-col gap-2">
               <AnimatePresence initial={false}>
               {done.map((a) => (

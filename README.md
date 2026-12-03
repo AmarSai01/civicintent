@@ -258,11 +258,11 @@ Done:
 - [x] Shared database (Supabase), so citizens and officers on different devices see the same records, live
 - [x] Real sign-in for each role
 - [x] Native-speaker review of the Telugu and Tamil text
+- [x] Officer and admin pages in Hindi, Telugu and Tamil
 
 Next:
 
 - [ ] Plug the engine into a second, different website end to end
-- [ ] Translate the officer and admin pages into Hindi, Telugu and Tamil
 
 ## Licence
 

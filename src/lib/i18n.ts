@@ -239,3 +239,40 @@ export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 export const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+
+/** Result of one logged step, in plain words. */
+export const outcomeWords: Record<"ok" | "denied" | "failed" | "retried" | "asked", Localized> = {
+  ok: { en: "Done", hi: "पूरा", te: "పూర్తి", ta: "முடிந்தது" },
+  denied: { en: "Blocked", hi: "रोका गया", te: "ఆపబడింది", ta: "தடுக்கப்பட்டது" },
+  failed: { en: "Failed", hi: "विफल", te: "విఫలమైంది", ta: "தோல்வி" },
+  retried: { en: "Retried", hi: "दोबारा कोशिश", te: "మళ్లీ ప్రయత్నించింది", ta: "மீண்டும் முயன்றது" },
+  asked: { en: "Asked", hi: "पूछा गया", te: "అడిగింది", ta: "கேட்கப்பட்டது" },
+};
+
+/** Plain words for the engine's action names, so people read "Paid the fee", not "payFee". */
+export const actionWords: Record<string, Localized> = {
+  understood: { en: "Understood the request", hi: "अनुरोध समझा", te: "అభ్యర్థనను అర్థం చేసుకుంది", ta: "கோரிக்கையைப் புரிந்துகொண்டது" },
+  askClarification: { en: "Asked which one was meant", hi: "पूछा कि कौन सा मतलब था", te: "ఏది అని అడిగింది", ta: "எது என்று கேட்டது" },
+  clarified: { en: "Got an answer", hi: "जवाब मिला", te: "సమాధానం వచ్చింది", ta: "பதில் கிடைத்தது" },
+  planned: { en: "Planned the steps", hi: "कदम तय किए", te: "అడుగులు ప్లాన్ చేసింది", ta: "படிகளைத் திட்டமிட்டது" },
+  navigate: { en: "Opened pages", hi: "पेज खोले", te: "పేజీలు తెరిచింది", ta: "பக்கங்களைத் திறந்தது" },
+  startApplication: { en: "Started an application", hi: "आवेदन शुरू किया", te: "దరఖాస్తు ప్రారంభించింది", ta: "விண்ணப்பத்தைத் தொடங்கியது" },
+  fillDetails: { en: "Filled the form", hi: "फ़ॉर्म भरा", te: "ఫారం నింపింది", ta: "படிவத்தை நிரப்பியது" },
+  autofillFromProfile: { en: "Filled the form from profile", hi: "प्रोफ़ाइल से फ़ॉर्म भरा", te: "ప్రొఫైల్ నుండి ఫారం నింపింది", ta: "சுயவிவரத்திலிருந்து படிவத்தை நிரப்பியது" },
+  attachDocuments: { en: "Attached documents", hi: "दस्तावेज़ जोड़े", te: "పత్రాలు జతచేసింది", ta: "ஆவணங்களை இணைத்தது" },
+  attachDocument: { en: "Attached a document", hi: "एक दस्तावेज़ जोड़ा", te: "ఒక పత్రం జతచేసింది", ta: "ஒரு ஆவணத்தை இணைத்தது" },
+  uploadDocument: { en: "Uploaded a document", hi: "एक दस्तावेज़ अपलोड किया", te: "ఒక పత్రం అప్‌లోడ్ చేసింది", ta: "ஒரு ஆவணத்தைப் பதிவேற்றியது" },
+  reviewApplication: { en: "Checked the application", hi: "आवेदन जाँचा", te: "దరఖాస్తును తనిఖీ చేసింది", ta: "விண்ணப்பத்தைச் சரிபார்த்தது" },
+  payFee: { en: "Paid the fee", hi: "फीस भरी", te: "ఫీజు చెల్లించింది", ta: "கட்டணம் செலுத்தியது" },
+  submitApplication: { en: "Submitted an application", hi: "आवेदन जमा किया", te: "దరఖాస్తు సమర్పించింది", ta: "விண்ணப்பத்தைச் சமர்ப்பித்தது" },
+  payBill: { en: "Paid a bill", hi: "बिल भरा", te: "బిల్లు కట్టింది", ta: "பில் செலுத்தியது" },
+  readRemark: { en: "Read the officer's note", hi: "अधिकारी की टिप्पणी पढ़ी", te: "అధికారి గమనిక చదివింది", ta: "அலுவலரின் குறிப்பைப் படித்தது" },
+  replaceDocument: { en: "Replaced a document", hi: "दस्तावेज़ बदला", te: "పత్రాన్ని మార్చింది", ta: "ஆவணத்தை மாற்றியது" },
+  resubmit: { en: "Resubmitted an application", hi: "आवेदन दोबारा जमा किया", te: "దరఖాస్తును మళ్లీ సమర్పించింది", ta: "விண்ணப்பத்தை மீண்டும் சமர்ப்பித்தது" },
+  checkSchemes: { en: "Checked schemes", hi: "योजनाएँ जाँचीं", te: "పథకాలు తనిఖీ చేసింది", ta: "திட்டங்களைச் சரிபார்த்தது" },
+  fileComplaint: { en: "Filed a complaint", hi: "शिकायत दर्ज की", te: "ఫిర్యాదు నమోదు చేసింది", ta: "புகார் பதிவு செய்தது" },
+  updateComplaint: { en: "Updated a complaint", hi: "शिकायत अपडेट की", te: "ఫిర్యాదును అప్‌డేట్ చేసింది", ta: "புகாரைப் புதுப்பித்தது" },
+  decideApplication: { en: "Decided on an application", hi: "आवेदन पर निर्णय लिया", te: "దరఖాస్తుపై నిర్ణయం తీసుకుంది", ta: "விண்ணப்பத்தின் மீது முடிவு எடுத்தது" },
+  showPage: { en: "Opened a page", hi: "एक पेज खोला", te: "ఒక పేజీ తెరిచింది", ta: "ஒரு பக்கத்தைத் திறந்தது" },
+  runComplete: { en: "Finished the task", hi: "काम पूरा किया", te: "పని పూర్తి చేసింది", ta: "பணியை முடித்தது" },
+};

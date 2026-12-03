@@ -5,13 +5,17 @@ import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { ButtonLink, Card, Container, StatusBadge, cx } from "@/components/ui";
 import { serviceBySlug, useMe, useStore } from "@/lib/store";
-import { fmtDate, inr } from "@/lib/i18n";
+import { actionWords, fmtDate, inr, outcomeWords, pick, useLocal, useTx } from "@/lib/i18n";
 
 const WAITING = ["submitted", "under-review"];
 
-function greeting() {
+type Tx = ReturnType<typeof useTx>;
+
+function greeting(tx: Tx) {
   const h = new Date().getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  if (h < 12) return tx("Good morning", "सुप्रभात", "శుభోదయం", "காலை வணக்கம்");
+  if (h < 17) return tx("Good afternoon", "नमस्ते", "నమస్కారం", "மதிய வணக்கம்");
+  return tx("Good evening", "शुभ संध्या", "శుభ సాయంత్రం", "மாலை வணக்கம்");
 }
 
 function daysSince(iso: string) {
@@ -36,11 +40,19 @@ function MoreLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 function RulesLink() {
+  const tx = useTx();
   return (
     <div className="rounded-[var(--radius-card)] border-2 border-line bg-sand-2 p-5 sm:p-6">
-      <h3 className="text-[1.2rem]">Service rules</h3>
-      <p className="mt-1 text-ink-soft">What each service asks for: fields, documents and fee.</p>
-      <MoreLink href="/services">See service rules</MoreLink>
+      <h3 className="text-[1.2rem]">{tx("Service rules", "सेवा नियम", "సేవా నియమాలు", "சேவை விதிகள்")}</h3>
+      <p className="mt-1 text-ink-soft">
+        {tx(
+          "What each service asks for: fields, documents and fee.",
+          "हर सेवा क्या माँगती है: जानकारी, दस्तावेज़ और फीस।",
+          "ప్రతి సేవకు ఏమి కావాలి: వివరాలు, పత్రాలు, ఫీజు.",
+          "ஒவ்வொரு சேவைக்கும் என்ன தேவை: விவரங்கள், ஆவணங்கள், கட்டணம்.",
+        )}
+      </p>
+      <MoreLink href="/services">{tx("See service rules", "सेवा नियम देखें", "సేవా నియమాలు చూడండి", "சேவை விதிகளைப் பார்")}</MoreLink>
     </div>
   );
 }
@@ -57,6 +69,8 @@ function Header({ title, lead }: { title: string; lead: string }) {
 }
 
 function OfficerHome() {
+  const tx = useTx();
+  const local = useLocal();
   const me = useMe();
   const apps = useStore((s) => s.applications);
   const people = useStore((s) => s.people);
@@ -73,21 +87,47 @@ function OfficerHome() {
 
   return (
     <>
-      <Header title={`${greeting()}, ${me.name.split(" ")[0]}`} lead={`${town} office · ${n === 0 ? "nothing is" : n === 1 ? "1 application is" : `${n} applications are`} waiting for your decision.`} />
+      <Header
+        title={`${greeting(tx)}, ${local(me).split(" ")[0]}`}
+        lead={tx(
+          `${town} office · ${n === 0 ? "nothing is" : n === 1 ? "1 application is" : `${n} applications are`} waiting for your decision.`,
+          `${town} कार्यालय · ${n === 0 ? "कोई आवेदन प्रतीक्षा में नहीं है।" : `${n} आवेदन आपके निर्णय की प्रतीक्षा में हैं।`}`,
+          `${town} కార్యాలయం · ${n === 0 ? "ఏ దరఖాస్తూ వేచి లేదు." : n === 1 ? "1 దరఖాస్తు మీ నిర్ణయం కోసం వేచి ఉంది." : `${n} దరఖాస్తులు మీ నిర్ణయం కోసం వేచి ఉన్నాయి.`}`,
+          `${town} அலுவலகம் · ${n === 0 ? "எந்த விண்ணப்பமும் காத்திருக்கவில்லை." : n === 1 ? "1 விண்ணப்பம் உங்கள் முடிவுக்காகக் காத்திருக்கிறது." : `${n} விண்ணப்பங்கள் உங்கள் முடிவுக்காகக் காத்திருக்கின்றன.`}`,
+        )}
+      />
 
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat n={n} label="Waiting for you" />
-        <Stat n={n ? `${oldest} ${oldest === 1 ? "day" : "days"}` : "—"} label="Oldest one waiting" tone={oldest >= 3 ? "alert" : undefined} />
-        <Stat n={sentBack.length} label="Sent back, waiting on citizen" />
-        <Stat n={openHere.length} label={`Open complaints in ${town}`} />
+        <Stat n={n} label={tx("Waiting for you", "आपकी प्रतीक्षा में", "మీ కోసం వేచి ఉన్నవి", "உங்களுக்காகக் காத்திருப்பவை")} />
+        <Stat
+          n={n ? tx(`${oldest} ${oldest === 1 ? "day" : "days"}`, `${oldest} दिन`, `${oldest} ${oldest === 1 ? "రోజు" : "రోజులు"}`, `${oldest} ${oldest === 1 ? "நாள்" : "நாட்கள்"}`) : "—"}
+          label={tx("Oldest one waiting", "सबसे पुराना इंतज़ार", "ఎక్కువ కాలంగా వేచి ఉన్నది", "நீண்ட நாளாகக் காத்திருப்பது")}
+          tone={oldest >= 3 ? "alert" : undefined}
+        />
+        <Stat n={sentBack.length} label={tx("Sent back, waiting on citizen", "वापस भेजे गए, नागरिक की प्रतीक्षा", "తిరిగి పంపినవి, పౌరుల కోసం వేచి", "திருப்பி அனுப்பியவை, குடிமக்களுக்காகக் காத்திருப்பவை")} />
+        <Stat n={openHere.length} label={tx(`Open complaints in ${town}`, `${town} में खुली शिकायतें`, `${town}లో తెరిచి ఉన్న ఫిర్యాదులు`, `${town}-இல் திறந்த புகார்கள்`)} />
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start">
         <Card>
-          <h3 className="text-[1.5rem]">Next to review</h3>
-          <p className="mt-1 text-ink-soft">Oldest first, so no one waits too long.</p>
+          <h3 className="text-[1.5rem]">{tx("Next to review", "अगली समीक्षा", "తర్వాత పరిశీలించాల్సినవి", "அடுத்துப் பரிசீலிக்க வேண்டியவை")}</h3>
+          <p className="mt-1 text-ink-soft">
+            {tx(
+              "Oldest first, so no one waits too long.",
+              "सबसे पुराने पहले, ताकि किसी को ज़्यादा इंतज़ार न करना पड़े।",
+              "పాతవి ముందు, ఎవరూ ఎక్కువ సేపు వేచి ఉండకుండా.",
+              "பழையவை முதலில், யாரும் அதிக நேரம் காத்திருக்காமல் இருக்க.",
+            )}
+          </p>
           {n === 0 ? (
-            <p className="mt-4 font-semibold">All caught up. No applications are waiting.</p>
+            <p className="mt-4 font-semibold">
+              {tx(
+                "All caught up. No applications are waiting.",
+                "सब पूरा। कोई आवेदन प्रतीक्षा में नहीं है।",
+                "అన్నీ పూర్తయ్యాయి. ఏ దరఖాస్తూ వేచి లేదు.",
+                "அனைத்தும் முடிந்தது. எந்த விண்ணப்பமும் காத்திருக்கவில்லை.",
+              )}
+            </p>
           ) : (
             <ul className="mt-3 divide-y-2 divide-sand-2">
               {waiting.slice(0, 3).map((a) => {
@@ -97,29 +137,32 @@ function OfficerHome() {
                   <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
                     <div className="min-w-[14rem] flex-1">
                       <p className="text-[1.1rem] font-semibold">
-                        {svc?.name} · <span className="num">{a.id}</span>
+                        {svc ? local(svc) : ""} · <span className="num">{a.id}</span>
                       </p>
                       <p className="text-[0.95rem] text-ink-soft">
-                        {who?.name}, {who?.occupation}, {who?.town} · sent {fmtDate(a.createdAt)}
+                        {who ? local(who) : ""}, {who?.occupation}, {who?.town} · {tx("sent", "भेजा", "పంపినది", "அனுப்பியது")} {fmtDate(a.createdAt)}
                       </p>
                     </div>
                     <StatusBadge status={a.status} />
                     <ButtonLink href={`/applications/${a.id}`} className="min-h-11 px-5">
-                      Open
+                      {tx("Open", "खोलें", "తెరవండి", "திற")}
                     </ButtonLink>
                   </li>
                 );
               })}
             </ul>
           )}
-          <MoreLink href="/officer">Open full review queue{n > 3 ? ` (${n})` : ""}</MoreLink>
+          <MoreLink href="/officer">
+            {tx("Open full review queue", "पूरी समीक्षा सूची खोलें", "పూర్తి పరిశీలన జాబితా తెరవండి", "முழுப் பரிசீலனைப் பட்டியலைத் திற")}
+            {n > 3 ? ` (${n})` : ""}
+          </MoreLink>
         </Card>
 
         <div className="grid gap-6">
           <Card>
-            <h3 className="text-[1.5rem]">Complaints in {town}</h3>
+            <h3 className="text-[1.5rem]">{tx(`Complaints in ${town}`, `${town} की शिकायतें`, `${town}లో ఫిర్యాదులు`, `${town}-இல் புகார்கள்`)}</h3>
             {openHere.length === 0 ? (
-              <p className="mt-2 text-ink-soft">No open complaints.</p>
+              <p className="mt-2 text-ink-soft">{tx("No open complaints.", "कोई खुली शिकायत नहीं।", "తెరిచి ఉన్న ఫిర్యాదులు లేవు.", "திறந்த புகார்கள் இல்லை.")}</p>
             ) : (
               <ul className="mt-2 divide-y-2 divide-sand-2">
                 {openHere.slice(0, 3).map((c) => (
@@ -132,7 +175,7 @@ function OfficerHome() {
                 ))}
               </ul>
             )}
-            <MoreLink href="/complaints">All complaints</MoreLink>
+            <MoreLink href="/complaints">{tx("All complaints", "सभी शिकायतें", "అన్ని ఫిర్యాదులు", "அனைத்துப் புகார்களும்")}</MoreLink>
           </Card>
           <RulesLink />
         </div>
@@ -141,41 +184,15 @@ function OfficerHome() {
   );
 }
 
-/** Plain words for the engine's action names, so the admin reads "Paid a fee", not "payFee". */
-const actionWords: Record<string, string> = {
-  understood: "Understood the request",
-  askClarification: "Asked which one was meant",
-  clarified: "Got an answer",
-  planned: "Planned the steps",
-  navigate: "Opened pages",
-  startApplication: "Started an application",
-  fillDetails: "Filled the form",
-  autofillFromProfile: "Filled the form from profile",
-  attachDocuments: "Attached documents",
-  attachDocument: "Attached a document",
-  uploadDocument: "Uploaded a document",
-  reviewApplication: "Checked the application",
-  payFee: "Paid the fee",
-  submitApplication: "Submitted an application",
-  payBill: "Paid a bill",
-  readRemark: "Read the officer's note",
-  replaceDocument: "Replaced a document",
-  resubmit: "Resubmitted an application",
-  checkSchemes: "Checked schemes",
-  fileComplaint: "Filed a complaint",
-  updateComplaint: "Updated a complaint",
-  decideApplication: "Decided on an application",
-  showPage: "Opened a page",
-  runComplete: "Finished the task",
-};
-
 /** Audit times are stored in UTC; show them in the viewer's own clock. */
 const localTime = (iso: string) => new Date(`${iso}Z`).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
 
 const outcomeTone = { ok: "bg-ok-bg text-ok", denied: "bg-bad-bg text-bad", failed: "bg-bad-bg text-bad", retried: "bg-warn-bg text-warn", asked: "bg-info-bg text-ink" };
-const outcomeLabel = { ok: "Done", denied: "Blocked", failed: "Failed", retried: "Retried", asked: "Asked" };
 
 function AdminHome() {
+  const tx = useTx();
+  const local = useLocal();
+  const lang = useStore((s) => s.lang);
   const me = useMe();
   const audit = useStore((s) => s.audit);
   const payments = useStore((s) => s.payments);
@@ -184,25 +201,58 @@ function AdminHome() {
   const saved = audit.reduce((sum, e) => sum + (e.action === "runComplete" ? Number(e.detail.match(/(\d+) clicks saved/)?.[1] ?? 0) : 0), 0);
   const failed = payments.filter((p) => p.status === "failed");
   const blocked = audit.filter((e) => e.outcome === "denied").length;
-  const name = (id: string) => people.find((p) => p.id === id)?.name ?? id;
+  const name = (id: string) => {
+    const p = people.find((x) => x.id === id);
+    return p ? local(p) : id;
+  };
 
   return (
     <>
-      <Header title={`${greeting()}, ${me.name.split(" ")[0]}`} lead="How the portal is doing. You can see everything, but only officers decide." />
+      <Header
+        title={`${greeting(tx)}, ${local(me).split(" ")[0]}`}
+        lead={tx(
+          "How the portal is doing. You can see everything, but only officers decide.",
+          "पोर्टल कैसा चल रहा है। आप सब कुछ देख सकते हैं, पर निर्णय केवल अधिकारी लेते हैं।",
+          "పోర్టల్ ఎలా నడుస్తోంది. మీరు అన్నీ చూడగలరు, కానీ నిర్ణయాలు అధికారులు మాత్రమే తీసుకుంటారు.",
+          "போர்ட்டல் எப்படிச் செயல்படுகிறது. நீங்கள் எல்லாவற்றையும் பார்க்கலாம், ஆனால் அலுவலர்கள் மட்டுமே முடிவு செய்வார்கள்.",
+        )}
+      />
 
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat n={audit.length} label="Actions logged" />
-        <Stat n={saved} label="Clicks saved by CivicIntent" tone={saved > 0 ? "good" : undefined} />
-        <Stat n={failed.length} label={failed.length === 1 ? "Failed payment" : "Failed payments"} tone={failed.length ? "alert" : undefined} />
-        <Stat n={blocked} label={blocked === 1 ? "Action blocked by permissions" : "Actions blocked by permissions"} />
+        <Stat n={audit.length} label={tx("Actions logged", "दर्ज किए गए काम", "నమోదైన చర్యలు", "பதிவான செயல்கள்")} />
+        <Stat n={saved} label={tx("Clicks saved by CivicIntent", "CivicIntent से बचे क्लिक", "CivicIntent ఆదా చేసిన క్లిక్‌లు", "CivicIntent சேமித்த கிளிக்குகள்")} tone={saved > 0 ? "good" : undefined} />
+        <Stat n={failed.length} label={
+            failed.length === 1
+              ? tx("Failed payment", "असफल भुगतान", "విఫలమైన చెల్లింపు", "தோல்வியடைந்த பணம் செலுத்துதல்")
+              : tx("Failed payments", "असफल भुगतान", "విఫలమైన చెల్లింపులు", "தோல்வியடைந்த பணம் செலுத்துதல்கள்")
+          } tone={failed.length ? "alert" : undefined} />
+        <Stat n={blocked} label={
+            blocked === 1
+              ? tx("Action blocked by permissions", "अनुमति न होने से रोका गया काम", "అనుమతి లేక ఆపిన చర్య", "அனுமதி இல்லாததால் தடுக்கப்பட்ட செயல்")
+              : tx("Actions blocked by permissions", "अनुमति न होने से रोके गए काम", "అనుమతి లేక ఆపిన చర్యలు", "அனுமதி இல்லாததால் தடுக்கப்பட்ட செயல்கள்")
+          } />
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start">
         <Card>
-          <h3 className="text-[1.5rem]">Latest activity</h3>
-          <p className="mt-1 text-ink-soft">Who did what, how, and whether it was allowed.</p>
+          <h3 className="text-[1.5rem]">{tx("Latest activity", "ताज़ा गतिविधि", "తాజా కార్యకలాపాలు", "சமீபத்திய செயல்பாடுகள்")}</h3>
+          <p className="mt-1 text-ink-soft">
+            {tx(
+              "Who did what, how, and whether it was allowed.",
+              "किसने क्या किया, कैसे, और क्या उसकी अनुमति थी।",
+              "ఎవరు ఏమి చేశారు, ఎలా, అది అనుమతించబడిందా.",
+              "யார் என்ன செய்தார், எப்படி, அது அனுமதிக்கப்பட்டதா.",
+            )}
+          </p>
           {audit.length === 0 ? (
-            <p className="mt-4 font-semibold">Nothing yet. Switch to a citizen and ask CivicIntent to do something; every step will show up here.</p>
+            <p className="mt-4 font-semibold">
+              {tx(
+                "Nothing yet. Switch to a citizen and ask CivicIntent to do something; every step will show up here.",
+                "अभी कुछ नहीं। किसी नागरिक पर जाएँ और CivicIntent से कोई काम करवाएँ; हर कदम यहाँ दिखेगा।",
+                "ఇంకా ఏమీ లేదు. ఒక పౌరుడిగా మారి CivicIntentను ఏదైనా పని చేయమని అడగండి; ప్రతి అడుగు ఇక్కడ కనిపిస్తుంది.",
+                "இன்னும் எதுவும் இல்லை. ஒரு குடிமகனாக மாறி CivicIntent-இடம் ஏதாவது செய்யச் சொல்லுங்கள்; ஒவ்வொரு படியும் இங்கே தெரியும்.",
+              )}
+            </p>
           ) : (
             <ul className="mt-3 divide-y-2 divide-sand-2">
               {audit.slice(0, 5).map((e) => (
@@ -212,27 +262,27 @@ function AdminHome() {
                     <p className="font-semibold">
                       {name(e.actorId)}{" "}
                       <span className={cx("ml-1 inline-block rounded-full px-2 py-0.5 text-[0.8rem] font-bold whitespace-nowrap", e.source === "intent" ? "bg-aqua" : "bg-sand-2")}>
-                        {e.source === "intent" ? "via CivicIntent" : "by hand"}
+                        {e.source === "intent" ? tx("via CivicIntent", "CivicIntent से", "CivicIntent ద్వారా", "CivicIntent மூலம்") : tx("by hand", "स्वयं", "స్వయంగా", "நேரடியாக")}
                       </span>
                     </p>
                     <p className="text-[0.95rem] text-ink-soft">
-                      {actionWords[e.action] ?? e.action} · {e.detail}
+                      {actionWords[e.action] ? pick(actionWords[e.action], lang) : e.action} · {e.detail}
                     </p>
                   </div>
-                  <span className={cx("rounded-full px-3 py-1 text-[0.85rem] font-semibold", outcomeTone[e.outcome])}>{outcomeLabel[e.outcome]}</span>
+                  <span className={cx("rounded-full px-3 py-1 text-[0.85rem] font-semibold", outcomeTone[e.outcome])}>{pick(outcomeWords[e.outcome], lang)}</span>
                 </li>
               ))}
             </ul>
           )}
-          <MoreLink href="/activity">Open full activity log</MoreLink>
+          <MoreLink href="/activity">{tx("Open full activity log", "पूरा गतिविधि लॉग खोलें", "పూర్తి కార్యకలాపాల లాగ్ తెరవండి", "முழுச் செயல்பாட்டுப் பதிவைத் திற")}</MoreLink>
         </Card>
 
         <div className="grid gap-6">
           <Card>
-            <h3 className="text-[1.5rem]">Failed payments</h3>
-            <p className="mt-1 text-ink-soft">No money was taken in any of these.</p>
+            <h3 className="text-[1.5rem]">{tx("Failed payments", "असफल भुगतान", "విఫలమైన చెల్లింపులు", "தோல்வியடைந்த பணம் செலுத்துதல்கள்")}</h3>
+            <p className="mt-1 text-ink-soft">{tx("No money was taken in any of these.", "इनमें से किसी में पैसा नहीं कटा।", "వీటిలో దేనిలోనూ డబ్బు తీసుకోబడలేదు.", "இவற்றில் எதிலும் பணம் எடுக்கப்படவில்லை.")}</p>
             {failed.length === 0 ? (
-              <p className="mt-3 font-semibold">None.</p>
+              <p className="mt-3 font-semibold">{tx("None.", "कोई नहीं।", "ఏవీ లేవు.", "எதுவும் இல்லை.")}</p>
             ) : (
               <ul className="mt-2 divide-y-2 divide-sand-2">
                 {failed.slice(0, 3).map((p) => (
@@ -247,7 +297,7 @@ function AdminHome() {
                 ))}
               </ul>
             )}
-            <MoreLink href="/payments">All payments</MoreLink>
+            <MoreLink href="/payments">{tx("All payments", "सभी भुगतान", "అన్ని చెల్లింపులు", "அனைத்துப் பணம் செலுத்துதல்களும்")}</MoreLink>
           </Card>
           <RulesLink />
         </div>
