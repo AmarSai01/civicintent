@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { Languages, Menu, Sparkles, X } from "lucide-react";
+import { Languages, LogIn, LogOut, Menu, Sparkles, X } from "lucide-react";
 import { TEXT_SCALES, useMe, useStore } from "@/lib/store";
-import { useSync } from "@/lib/sync";
-import { useT, type DictKey } from "@/lib/i18n";
+import { logOut, useSync } from "@/lib/sync";
+import { useAuth } from "@/lib/access";
+import { useLocal, useT, useTx, type DictKey } from "@/lib/i18n";
 import { cx, Container } from "./ui";
 import { IntentBar } from "./IntentBar";
 import type { Lang, Role } from "@/lib/types";
@@ -26,7 +27,14 @@ const languages: { id: Lang; label: string }[] = [
 const chipHover =
   "transition-[background-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:bg-paper hover:shadow-[inset_0_0_0_2px_var(--ink),0_3px_0_var(--ink)]";
 
-/** Each role sees the pages that matter to its job, in the order it uses them. */
+/** Before logging in: only the pages that explain the site. */
+const publicMenu: { href: string; key: DictKey }[] = [
+  { href: "/how-it-works", key: "howItWorks" },
+  { href: "/about", key: "navAbout" },
+  { href: "/help", key: "navHelp" },
+];
+
+/** Each role sees only the pages for its own job, in the order it uses them. */
 const menus: Record<Role, { href: string; key: DictKey }[]> = {
   citizen: [
     { href: "/services", key: "services" },
@@ -36,19 +44,19 @@ const menus: Record<Role, { href: string; key: DictKey }[]> = {
     { href: "/complaints", key: "complaints" },
     { href: "/documents", key: "documents" },
     { href: "/activity", key: "activity" },
+    { href: "/how-it-works", key: "howItWorks" },
   ],
   officer: [
     { href: "/officer", key: "officer" },
     { href: "/complaints", key: "complaints" },
-    { href: "/services", key: "services" },
     { href: "/activity", key: "activity" },
     { href: "/how-it-works", key: "howItWorks" },
   ],
   admin: [
-    { href: "/services", key: "services" },
     { href: "/officer", key: "officer" },
     { href: "/payments", key: "navPayments" },
     { href: "/complaints", key: "complaints" },
+    { href: "/services", key: "services" },
     { href: "/activity", key: "activity" },
     { href: "/how-it-works", key: "howItWorks" },
   ],
@@ -68,7 +76,22 @@ function RoleBadge({ role }: { role: Role }) {
 /** The request box in a dialog, so a request can be made from any page. */
 function AskButton({ className }: { className?: string }) {
   const t = useT();
+  const tx = useTx();
   const ref = useRef<HTMLDialogElement>(null);
+  const out = useAuth((s) => s.status) !== "in";
+  if (out)
+    return (
+      <Link
+        href="/login"
+        className={cx(
+          "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-coral px-3.5 font-bold text-ink-strong shadow-[0_3px_0_var(--ink)] transition-transform hover:-translate-y-0.5 active:translate-y-px",
+          className,
+        )}
+      >
+        <LogIn size={18} aria-hidden />
+        {tx("Log in", "लॉग इन", "లాగిన్", "உள்நுழை")}
+      </Link>
+    );
   const close = () => ref.current?.close();
   return (
     <>
@@ -139,9 +162,6 @@ function Controls() {
   const setLang = useStore((s) => s.setLang);
   const scale = useStore((s) => s.textScale);
   const setScale = useStore((s) => s.setTextScale);
-  const people = useStore((s) => s.people);
-  const userId = useStore((s) => s.userId);
-  const setUser = useStore((s) => s.setUser);
 
   const seg = "min-h-11 min-w-11 px-2.5 rounded-lg text-[0.95rem] font-medium transition-colors cursor-pointer";
   return (
@@ -196,21 +216,40 @@ function Controls() {
           })}
         </div>
       </div>
-      <label className="flex items-center gap-2 text-[0.9rem]">
-        <span className="whitespace-nowrap text-ink-soft">{t("signedInAs")}</span>
-        <select
-          value={userId}
-          onChange={(e) => setUser(e.target.value)}
-          className="min-h-11 rounded-xl border border-line bg-paper px-3 text-[0.95rem] font-medium cursor-pointer"
-        >
-          {people.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} · {p.role === "citizen" ? p.town : p.role}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Account />
       <SyncBadge />
+    </div>
+  );
+}
+
+/** Who is logged in, with a Log out button. Nothing shows before logging in. */
+function Account() {
+  const t = useT();
+  const tx = useTx();
+  const local = useLocal();
+  const me = useMe();
+  const router = useRouter();
+  const status = useAuth((s) => s.status);
+  const [busy, setBusy] = useState(false);
+  if (status !== "in") return null;
+  return (
+    <div className="flex items-center gap-2 text-[0.9rem]">
+      <span className="whitespace-nowrap text-ink-soft">{t("signedInAs")}</span>
+      <span className="font-bold whitespace-nowrap">{local(me)}</span>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          await logOut();
+          setBusy(false);
+          router.push("/");
+        }}
+        className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border-2 border-ink/40 bg-paper px-3 font-semibold hover:border-ink disabled:opacity-50"
+      >
+        <LogOut size={17} aria-hidden />
+        {tx("Log out", "लॉग आउट", "లాగ్ అవుట్", "வெளியேறு")}
+      </button>
     </div>
   );
 }
@@ -248,7 +287,8 @@ export function SiteHeader() {
   const headerRef = useRef<HTMLElement>(null);
   // where the open menu starts: right under the header, whatever its height (it grows with larger text)
   const [menuTop, setMenuTop] = useState(73);
-  const links = menus[me.role];
+  const signedIn = useAuth((s) => s.status) === "in";
+  const links = signedIn ? menus[me.role] : publicMenu;
   const waiting = useStore((s) => s.applications.filter((a) => a.status === "submitted" || a.status === "under-review").length);
   const count = (href: string) =>
     href === "/officer" && waiting > 0 ? (
@@ -284,7 +324,7 @@ export function SiteHeader() {
       <Container className="flex min-h-[72px] items-center justify-between gap-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <Wordmark />
-          <RoleBadge role={me.role} />
+          {signedIn && <RoleBadge role={me.role} />}
         </div>
         <nav aria-label="Main" className={cx("hidden", longNav ? "hd:block" : "xl:block")}>
           <ul className="flex items-center gap-1 whitespace-nowrap">

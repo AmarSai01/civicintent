@@ -14,6 +14,8 @@ const dict = {
   officer: { en: "Review queue", hi: "समीक्षा सूची", te: "పరిశీలన జాబితా", ta: "பரிசீலனைப் பட்டியல்" },
   activity: { en: "Activity", hi: "गतिविधि", te: "కార్యకలాపాలు", ta: "செயல்பாடுகள்" },
   navPayments: { en: "Payments", hi: "भुगतान", te: "చెల్లింపులు", ta: "பணம் செலுத்துதல்" },
+  navAbout: { en: "About", hi: "परिचय", te: "గురించి", ta: "பற்றி" },
+  navHelp: { en: "Help", hi: "सहायता", te: "సహాయం", ta: "உதவி" },
   howItWorks: { en: "How it works", hi: "यह कैसे काम करता है", te: "ఇది ఎలా పనిచేస్తుంది", ta: "இது எப்படி வேலை செய்கிறது" },
   ask: { en: "Ask", hi: "पूछें", te: "అడగండి", ta: "கேளுங்கள்" },
   askTitle: { en: "What do you need done?", hi: "आपको क्या काम करवाना है?", te: "మీకు ఏ పని కావాలి?", ta: "உங்களுக்கு என்ன வேலை ஆக வேண்டும்?" },

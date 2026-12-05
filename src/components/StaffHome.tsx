@@ -177,7 +177,6 @@ function OfficerHome() {
             )}
             <MoreLink href="/complaints">{tx("All complaints", "सभी शिकायतें", "అన్ని ఫిర్యాదులు", "அனைத்துப் புகார்களும்")}</MoreLink>
           </Card>
-          <RulesLink />
         </div>
       </div>
     </>

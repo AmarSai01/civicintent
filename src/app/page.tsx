@@ -10,7 +10,9 @@ import { Ticker } from "@/components/Ticker";
 import { Card, Container, StatusBadge, cx } from "@/components/ui";
 import { useMe, useStore, serviceBySlug } from "@/lib/store";
 import { lifeEvents, services } from "@/lib/seed";
-import { fmtDate, inr, useLocal, useT } from "@/lib/i18n";
+import { fmtDate, inr, useLocal, useT, useTx } from "@/lib/i18n";
+import { useAuth } from "@/lib/access";
+import { ButtonLink } from "@/components/ui";
 
 
 const tickerServices = {
@@ -87,11 +89,44 @@ function ForYou() {
   );
 }
 
+/** Before logging in: what each kind of account can do, and the way in. */
+function LoginInvite() {
+  const tx = useTx();
+  return (
+    <section aria-labelledby="login-invite" className="py-16">
+      <Container>
+        <div className="chunk flex flex-col gap-5 rounded-[var(--radius-card)] bg-paper p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <h2 id="login-invite" className="text-[2rem] sm:text-[2.4rem]">
+              {tx("Log in to get started", "शुरू करने के लिए लॉग इन करें", "మొదలుపెట్టడానికి లాగిన్ అవ్వండి", "தொடங்க உள்நுழையுங்கள்")}
+            </h2>
+            <p className="mt-2 text-[1.05rem] text-ink-soft">
+              {tx(
+                "Citizens apply, pay and report problems. Officers review applications. Admins watch payments and the activity log. Each one sees only their own dashboard.",
+                "नागरिक आवेदन, भुगतान और शिकायत करते हैं। अधिकारी आवेदनों की जाँच करते हैं। एडमिन भुगतान और गतिविधि लॉग देखते हैं। हर कोई सिर्फ़ अपना डैशबोर्ड देखता है।",
+                "పౌరులు దరఖాస్తు, చెల్లింపు, ఫిర్యాదు చేస్తారు. అధికారులు దరఖాస్తులు పరిశీలిస్తారు. అడ్మిన్ చెల్లింపులు, కార్యకలాపాల లాగ్ చూస్తారు. ఎవరికి వారి డాష్‌బోర్డ్ మాత్రమే కనిపిస్తుంది.",
+                "குடிமக்கள் விண்ணப்பிக்கிறார்கள், செலுத்துகிறார்கள், புகார் செய்கிறார்கள். அலுவலர்கள் விண்ணப்பங்களைச் சரிபார்க்கிறார்கள். நிர்வாகி கட்டணங்களையும் செயல்பாட்டுப் பதிவையும் பார்க்கிறார். ஒவ்வொருவருக்கும் தங்கள் டாஷ்போர்டு மட்டுமே.",
+              )}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/login">{tx("Log in", "लॉग इन", "లాగిన్", "உள்நுழை")}</ButtonLink>
+            <ButtonLink href="/how-it-works" variant="secondary">
+              {tx("See how it works", "देखें यह कैसे काम करता है", "ఇది ఎలా పనిచేస్తుందో చూడండి", "இது எப்படி வேலை செய்கிறது என்று பாருங்கள்")}
+            </ButtonLink>
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}
+
 export default function Home() {
   const local = useLocal();
   const t = useT();
   const lang = useStore((s) => s.lang);
   const role = useMe().role;
+  const status = useAuth((s) => s.status);
   return (
     <>
       <Ticker items={tickerServices[lang]} />
@@ -123,7 +158,9 @@ export default function Home() {
 
       <Ticker items={tickerSteps[lang]} tone="sun" reverse />
 
-      {role !== "citizen" ? (
+      {status !== "in" ? (
+        <LoginInvite />
+      ) : role !== "citizen" ? (
         <StaffHome role={role} />
       ) : (
       <section aria-labelledby="events" className="py-16">

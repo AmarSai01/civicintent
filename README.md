@@ -126,7 +126,7 @@ Tip: tick **"Demo: next payment fails once"** in the footer to watch the engine 
 
 ## Three roles, three views
 
-Switch person with **Signed in as** in the top bar. Each person is a real account: picking one signs in to it with one click. Each role gets its own menu, home page, example requests and permissions.
+Log in on the **Log in** page with a role's email and password. Each person is a real account. Each role gets its own menu, home page, example requests, How it works view and permissions, and cannot open the other roles' pages.
 
 | Role | Sample person | Home page shows | Can do | Cannot do |
 |---|---|---|---|---|
@@ -141,8 +141,8 @@ Citizens see only their own activity and engine runs; the admin sees everyone's.
 A citizen on a phone and an officer on a laptop see the same records, live. File a complaint as Meera on one device and it appears in Anita's queue on the other within a second or two; her reply shows up on Meera's screen the same way.
 
 - **Saves instantly, syncs in the background.** Every action is saved in the browser first, so the app never waits on the network. A sync module (`src/lib/sync.ts`) copies each change to Supabase and folds in changes from other devices as they happen.
-- **Keeps working offline.** Changes made without a connection are queued and sent when it comes back. The dot next to **Signed in as** shows *Saved to cloud*, *Saving…* or *Offline · saved on this device*.
-- **Real sign-in, password kept on the server.** Each person has a Supabase account. `/api/demo-login` signs in on the server, so the shared test password never reaches the browser.
+- **Keeps working offline.** Changes made without a connection are queued and sent when it comes back. The dot next to the logged-in name shows *Saved to cloud*, *Saving…* or *Offline · saved on this device*.
+- **Real login per role.** Each person has a Supabase account and logs in with email and password on `/login`. Before logging in, only Home, How it works, About, Help and Accessibility are open. After logging in, citizens, officers and admins each see only their own dashboard, menu and pages; opening another role's page sends you back to your own (`src/lib/access.ts`).
 - **Locked down by the database.** Row level security lets only signed-in members read or change records in their workspace; without signing in there is no access at all. The database stamps who changed every record and when.
 - **Reset demo data** resets the shared copy, and every open device reloads it.
 
@@ -188,8 +188,6 @@ GROQ_MODEL=openai/gpt-oss-20b
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-# the test accounts' password; used only on the server
-DEMO_ACCOUNT_PASSWORD=your-test-password
 ```
 
 The first visit fills the workspace with the starting demo data.
@@ -207,7 +205,7 @@ npm test
 - **Rule reader** (`src/engine/civic/rules.test.ts`): every demo request in English, Hindi, Telugu and Tamil, officer decisions, pages, and nonsense input.
 - **Sync** (`src/lib/sync-core.test.ts`): finding changed records, merging records from other devices, newest-first loading, and the audit-log limit.
 
-**Demo accounts:** use **Signed in as** in the top bar to switch between Meera (citizen), two citizens named Ravi Kumar, Anita (officer) and Kiran (admin). **Reset demo data** in the footer restores the starting state. On the live site everyone shares one demo workspace, so you may see what other visitors did. All people, services and numbers are fictional.
+**Demo accounts:** five test accounts: Meera (citizen), two citizens named Ravi Kumar, Anita (officer) and Kiran (admin). Their logins are shared with the judges in the presentation. **Reset demo data** in the footer restores the starting state. On the live site everyone shares one demo workspace, so you may see what other visitors did. All people, services and numbers are fictional.
 
 ## Project structure
 
@@ -224,7 +222,7 @@ src/
 │       └── rules.test.ts    # rule parser in four languages
 ├── app/
 │   ├── api/intent/route.ts  # AI understanding: Gemini Lite → Gemini → Groq → rules
-│   ├── api/demo-login/      # signs in to a test account on the server
+│   ├── login/               # email and password login; each role then sees only its own pages
 │   ├── how-it-works/        # replay any run stage by stage, with the page graph
 │   └── …                    # services, apply, applications, bills, payments, reports, schemes (+ compare),
 │                            # complaints, documents, officer, activity, help, about, accessibility

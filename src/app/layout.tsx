@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { EngineHost } from "@/components/TaskCard";
 import { PageMotion } from "@/components/PageMotion";
+import { AccessGuard } from "@/components/AccessGuard";
 
 /* Atkinson Hyperlegible (Braille Institute): every letter is distinct, built for low-vision readers.
    Anek Devanagari / Telugu / Tamil render the Indian scripts; the Mono cut is used only for application numbers and amounts. */
@@ -54,7 +55,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <SiteHeader />
           </Suspense>
           <main id="main" className="flex-1">
-            <Suspense fallback={<p className="mx-auto max-w-[1200px] px-8 py-16 text-ink-soft">Loading…</p>}>{children}</Suspense>
+            <Suspense fallback={<p className="mx-auto max-w-[1200px] px-8 py-16 text-ink-soft">Loading…</p>}>
+              <AccessGuard>{children}</AccessGuard>
+            </Suspense>
           </main>
           <Suspense>
             <PageMotion />

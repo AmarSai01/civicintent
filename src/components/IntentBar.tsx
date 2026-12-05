@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/lib/access";
 import { ArrowRight, Mic } from "lucide-react";
 import { useMe, useStore } from "@/lib/store";
 import { speechLang, useT } from "@/lib/i18n";
@@ -56,6 +58,7 @@ export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSub
   const lang = useStore((s) => s.lang);
   const role = useMe().role;
   const prompts = role === "citizen" ? examplePrompts : staffPrompts[role];
+  const router = useRouter();
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const [voiceNote, setVoiceNote] = useState<"" | "voiceNoSpeech" | "voiceDenied" | "voiceFailed" | "voiceUnsupported">("");
@@ -67,6 +70,11 @@ export function IntentBar({ size = "lg", id = "intent", autoFocus = false, onSub
 
   function run(q: string) {
     recRef.current?.stop();
+    // only a logged-in person can have the engine act for them
+    if (useAuth.getState().status !== "in") {
+      router.push("/login");
+      return;
+    }
     void startIntent(q);
     onSubmitted?.();
   }

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useStore } from "@/lib/store";
+import { useMe, useStore } from "@/lib/store";
+import { accessTo, useAuth } from "@/lib/access";
 import { useTx } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 import { Container, cx } from "./ui";
@@ -24,8 +25,10 @@ export function SiteFooter() {
   const reset = useStore((s) => s.resetDemo);
   const failNext = useStore((s) => s.gatewayFailNext);
   const setFailNext = useStore((s) => s.setGatewayFailNext);
+  const signedIn = useAuth((s) => s.status) === "in";
+  const role = useMe().role;
 
-  const columns: { title: string; links: [string, string][] }[] = [
+  const allColumns: { title: string; links: [string, string][] }[] = [
     {
       title: tx("Use the portal", "पोर्टल का उपयोग", "పోర్టల్ వాడండి", "போர்ட்டலைப் பயன்படுத்துங்கள்"),
       links: [
@@ -52,6 +55,11 @@ export function SiteFooter() {
       ],
     },
   ];
+
+  // another role's pages are left out; visitors still see them (they lead to the login page)
+  const columns = allColumns
+    .map((c) => ({ ...c, links: c.links.filter(([href]) => href.startsWith("https://") || accessTo(href, signedIn ? role : null) !== "not-yours") }))
+    .filter((c) => c.links.length > 0);
 
   return (
     <footer className="mt-20 bg-ink text-paper">
@@ -80,7 +88,7 @@ export function SiteFooter() {
               {tx("Open source under the MIT licence.", "MIT लाइसेंस के तहत ओपन सोर्स।", "MIT లైసెన్స్ కింద ఓపెన్ సోర్స్.", "MIT உரிமத்தின் கீழ் திறந்த மூலம்.")}
             </p>
           </div>
-          {columns.map((c, i) => (
+          {columns.map((c) => (
             <nav key={c.title} aria-label={c.title}>
               <p className="font-bold text-sun">{c.title}</p>
               <ul className="mt-1">
@@ -101,7 +109,7 @@ export function SiteFooter() {
                     )}
                   </li>
                 ))}
-                {i === 2 && (
+                {c.title === allColumns[2].title && (
                   <li className="mt-1">
                     <div role="group" aria-label={tx("Language", "भाषा", "భాష", "மொழி")} className="flex flex-wrap gap-1.5">
                       {LANGS.map((l) => (
@@ -125,6 +133,7 @@ export function SiteFooter() {
           ))}
         </div>
 
+        {signedIn && (
         <div className="mt-8 flex flex-col gap-2 border-t-2 border-aqua/30 pt-4 text-[0.92rem] text-sand sm:flex-row sm:items-center sm:justify-between">
           <label className="inline-flex min-h-11 cursor-pointer items-center gap-2" title="Demo control: the next payment times out once, so you can see the engine retry">
             <input type="checkbox" className="h-5 w-5 accent-[var(--sun)]" checked={failNext} onChange={(e) => setFailNext(e.target.checked)} />
@@ -140,6 +149,7 @@ export function SiteFooter() {
             {tx("Reset demo data", "डेमो डेटा रीसेट करें", "డెమో డేటాను రీసెట్ చేయండి", "டெமோ தரவை மீட்டமைக்கவும்")}
           </button>
         </div>
+        )}
       </Container>
     </footer>
   );

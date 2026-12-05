@@ -2,7 +2,7 @@
 
 /* Shared database sync (Supabase).
    The app works exactly as before: every action saves instantly in the browser. This module then
-   - signs in to the test account of the person picked in "Signed in as",
+   - restores the saved sign-in, or signs in with the email and password typed on the login page,
    - loads the shared records once,
    - copies each local change to the database in the background (kept in a queue while offline),
    - and folds in changes made on other devices as they happen (live updates).
@@ -11,6 +11,7 @@
 import { createClient, type RealtimeChannel, type SupabaseClient } from "@supabase/supabase-js";
 import { create } from "zustand";
 import { initialData, onDemoReset, useStore, type Store } from "./store";
+import { setAuth, useAuth } from "./access";
 import { AUDIT_LIMIT, changedItems, COLLECTIONS, META_ID, mergeItem, pendingKey, rowsToCollections, sameData, sortsForList, type Collection, type Kind, type Meta, type Row } from "./sync-core";
 
 export type SyncStatus = "off" | "connecting" | "live" | "saving" | "offline";
@@ -51,6 +52,8 @@ const later = (job: () => Promise<unknown>) => {
 
 function fail(e: unknown) {
   console.warn("[sync]", e instanceof Error ? e.message : e);
+  // the saved sign-in could not even be read: show the login page rather than wait forever
+  if (useAuth.getState().status === "checking") setAuth("out");
   setStatus("offline");
   if (reconnectTimer) return;
   reconnectTimer = setTimeout(() => {
@@ -132,35 +135,66 @@ function onStoreChange(s: Store, prev: Store) {
     queue("meta", { counter: s.counter, resetAt: knownResetAt }, META_ID);
     changed = true;
   }
-  if (s.userId !== prev.userId && client) later(() => signIn(s.userId).then(settle));
   if (changed) {
     savePending();
     if (client) flushSoon();
   }
 }
 
-/* ---------- signing in to the picked person's test account ---------- */
+/* ---------- signing in ---------- */
 
-async function signIn(personId: string) {
-  if (!client) return;
-  if (personId === signedInPerson) return;
-  setStatus("connecting");
+/** The person a signed-in account plays (from its profile), or null when nobody is signed in. */
+async function personOfSession(): Promise<string | null> {
+  if (!client) return null;
   const { data } = await client.auth.getSession();
-  if (data.session) {
-    const { data: profile } = await client.from("profiles").select("person_id").maybeSingle();
-    if (profile?.person_id === personId) {
-      signedInPerson = personId;
-      return;
-    }
-  }
-  signedInPerson = null;
-  const res = await fetch("/api/demo-login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ personId }) });
-  if (!res.ok) throw new Error(`sign-in refused (${res.status})`);
-  const tokens = (await res.json()) as { access_token: string; refresh_token: string };
-  const { error } = await client.auth.setSession(tokens);
-  if (error) throw error;
-  // the person may have been changed again while this sign-in ran; the next queued sign-in handles it
+  if (!data.session) return null;
+  const { data: profile, error } = await client.from("profiles").select("person_id").maybeSingle();
+  // offline: the saved sign-in is still good, keep the person this browser had
+  if (error) return useStore.getState().userId;
+  return profile?.person_id ?? null;
+}
+
+/** Switches the app to the signed-in person, without counting it as a change to save. */
+function becomePerson(personId: string) {
   signedInPerson = personId;
+  if (useStore.getState().userId !== personId) useStore.getState().setUser(personId);
+  setAuth("in");
+}
+
+export type LoginResult = { ok: true } | { ok: false; reason: "setup" | "wrong" | "network" | "no-profile" };
+
+/** Called by the login page. */
+export async function logIn(email: string, password: string): Promise<LoginResult> {
+  if (!client) return { ok: false, reason: "setup" };
+  const { error } = await client.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  if (error) return { ok: false, reason: error.status === 400 ? "wrong" : "network" };
+  const person = await personOfSession();
+  if (!person || !useStore.getState().people.some((p) => p.id === person)) {
+    await client.auth.signOut();
+    return { ok: false, reason: "no-profile" };
+  }
+  becomePerson(person);
+  later(async () => {
+    setStatus("connecting");
+    await loadAll();
+    subscribe();
+    settle();
+  });
+  return { ok: true };
+}
+
+export async function logOut() {
+  // whatever is still queued is sent first, while the account can still write
+  if (flushTimer) clearTimeout(flushTimer);
+  await flush().catch(() => {});
+  if (channel && client) await client.removeChannel(channel);
+  channel = null;
+  subscribedOnce = false;
+  signedInPerson = null;
+  useStore.getState().clearDraft();
+  await client?.auth.signOut().catch(() => {});
+  setStatus("off");
+  setAuth("out");
 }
 
 /* ---------- loading the shared records ---------- */
@@ -241,7 +275,7 @@ function onReset() {
   savePending();
   if (!client) return;
   later(async () => {
-    await signIn(useStore.getState().userId);
+    if (!signedInPerson) return;
     setStatus("saving");
     const { error } = await client!.from("records").delete().eq("workspace_id", WORKSPACE).neq("kind", "meta");
     if (error) throw error;
@@ -307,10 +341,16 @@ function subscribe() {
 
 function connect() {
   if (!client) return;
-  setStatus("connecting");
-  signedInPerson = null;
   later(async () => {
-    await signIn(useStore.getState().userId);
+    const person = await personOfSession();
+    if (!person) {
+      signedInPerson = null;
+      setStatus("off");
+      setAuth("out");
+      return;
+    }
+    setStatus("connecting");
+    becomePerson(person);
     await loadAll();
     subscribe();
     settle();
@@ -329,7 +369,8 @@ export function startSync() {
   started = true;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return; // no shared database set up: the app works on this device only
+  // no shared database set up: nobody can sign in
+  if (!url || !key) return setAuth("out");
 
   client = createClient(url, key, { auth: { storageKey: "civicintent-auth", persistSession: true, autoRefreshToken: true } });
   loadPending();

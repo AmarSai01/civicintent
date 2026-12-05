@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
-import { Button, Container, PageHeader, cx } from "@/components/ui";
+import { Button, ButtonLink, Container, PageHeader, cx } from "@/components/ui";
+import { useAuth } from "@/lib/access";
 import { useMe, useStore } from "@/lib/store";
 import { startIntent } from "@/engine/civic/run";
 import type { AuditEntry, Role } from "@/lib/types";
@@ -60,7 +61,29 @@ const TRY: Record<Role, string[]> = {
     "Approve my own residence certificate",
   ],
   officer: ["Approve Ravi Kumar's application", "Open the review queue", "Show my activity", "Pay my electricity bill"],
-  admin: ["Show the activity log", "Open the review queue", "Approve KR-2026-004402"],
+  admin: ["Show the activity log", "Open the payment history", "Open the review queue", "Approve KR-2026-004402"],
+};
+
+/** The opening line of the page: the general idea for visitors, each role's own part once logged in. */
+const LEAD: Record<Role | "visitor", string> = {
+  visitor: "Say what you need in one sentence. The engine plans the shortest way through the site, checks you are allowed, asks before anything costs money, does the work and records every step.",
+  citizen: "Ask for a service in your own words. You see the plan, say yes before paying or sending, and every step is recorded. Replay any of your runs below.",
+  officer: "Ask the engine to open your queue, approve an application or ask a citizen for a fix. It checks your role on every step and records it. Replay your runs below.",
+  admin: "You see every run by everyone. Watch payments, complaints and the full activity log, and replay any run below to see exactly what happened.",
+};
+
+/** Shown to visitors before they log in: just to read, nothing runs. */
+const PREVIEW = [
+  { role: "Citizen", tone: "bg-aqua text-ink-strong", asks: ["Apply for an income certificate and pay the fee", "Why did my electricity payment fail?"] },
+  { role: "Officer", tone: "bg-coral text-ink-strong", asks: ["Approve Ravi Kumar's application", "Open the review queue"] },
+  { role: "Admin", tone: "bg-ink text-sun", asks: ["Show the activity log", "Open the payment history"] },
+];
+
+/** Each role's own part, in three short steps. */
+const ROLE_STEPS: Record<Role, string[]> = {
+  citizen: ["Say what you need: apply, pay a bill, compare schemes, report a problem.", "Read the plan and say “Yes” before anything is paid or sent.", "It fills the form, attaches documents and pays. You get the result."],
+  officer: ["Ask to open the review queue or a citizen's application.", "Approve it, or ask the citizen to fix something. You must be an officer to decide.", "Your decision is recorded and the citizen sees it at once."],
+  admin: ["Ask to open the activity log, payments or the review queue.", "See every run by every person, with time, role and result.", "Admins can watch but cannot approve applications: try it and see the check block it."],
 };
 
 const CHECKS: { need: string; how: string; href: string; where: string }[] = [
@@ -136,8 +159,12 @@ const outcomeTone: Record<AuditEntry["outcome"], string> = { ok: "bg-ok-bg text-
 function HowItWorks() {
   const audit = useStore((s) => s.audit);
   const me = useMe();
-  // same rule as the Activity page: the admin sees every run, everyone else only their own
-  const runs = useMemo(() => toRuns(me.role === "admin" ? audit : audit.filter((a) => a.actorId === me.id)), [audit, me.id, me.role]);
+  const signedIn = useAuth((s) => s.status) === "in";
+  // same rule as the Activity page: the admin sees every run, everyone else only their own; visitors none
+  const runs = useMemo(
+    () => (signedIn ? toRuns(me.role === "admin" ? audit : audit.filter((a) => a.actorId === me.id)) : []),
+    [audit, me.id, me.role, signedIn],
+  );
   const params = useSearchParams();
   const [picked, setPicked] = useState<string | null>(params.get("run"));
   const run = runs.find((r) => r.id === picked) ?? runs[0];
@@ -161,30 +188,114 @@ function HowItWorks() {
 
   return (
     <>
-      <PageHeader title="How it works" lead="One sentence in, a checked and logged result out. Pick any run from your activity log and replay it stage by stage." />
+      <PageHeader title="How it works" lead={LEAD[signedIn ? me.role : "visitor"]} />
       <Container className="py-10">
         {/* try it */}
         <section aria-labelledby="try" className="chunk rounded-[var(--radius-card)] bg-paper p-5 sm:p-6">
-          <h2 id="try" className="text-[1.4rem]">
-            Try a request
-          </h2>
-          <p className="text-ink-soft">The engine runs it on the real pages. Come back here afterwards to replay it.</p>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {TRY[me.role].map((q) => (
-              <li key={q}>
-                <button type="button" onClick={() => void startIntent(q)} className="min-h-11 cursor-pointer rounded-full border-2 border-ink/35 bg-paper px-4 text-left font-bold hover:border-ink">
-                  {q}
-                </button>
-              </li>
-            ))}
-          </ul>
+          {signedIn ? (
+            <>
+              <h2 id="try" className="text-[1.4rem]">
+                Try a request
+              </h2>
+              <ol className="mt-3 grid grid-cols-1 gap-2 md:grid-cols-3">
+                {ROLE_STEPS[me.role].map((step, i) => (
+                  <li key={step} className="flex gap-2.5 rounded-xl bg-sand-2/60 p-3">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-[0.9rem] font-bold text-sun">{i + 1}</span>
+                    <span className="text-[0.98rem]">{step}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-4 text-ink-soft">The engine runs it on the real pages. Come back here afterwards to watch its route on the graph.</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {TRY[me.role].map((q) => (
+                  <li key={q}>
+                    <button type="button" onClick={() => void startIntent(q)} className="min-h-11 cursor-pointer rounded-full border-2 border-ink/35 bg-paper px-4 text-left font-bold hover:border-ink">
+                      {q}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 id="try" className="text-[1.4rem]">
+                  Log in to try a request
+                </h2>
+                <p className="text-ink-soft">Here is what each role can ask for. Log in to run them and see your own runs here.</p>
+              </div>
+              <ButtonLink href="/login?next=/how-it-works" className="shrink-0">
+                Log in
+              </ButtonLink>
+            </div>
+          )}
+          {!signedIn && (
+            <ul aria-label="Example requests by role" className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+              {PREVIEW.map((r) => (
+                <li key={r.role}>
+                  <span className={cx("inline-block rounded-full px-3 py-0.5 text-[0.85rem] font-bold", r.tone)}>{r.role}</span>
+                  <ul className="mt-2 flex flex-col gap-2">
+                    {r.asks.map((q) => (
+                      <li key={q} className="rounded-xl border-2 border-dashed border-ink/35 bg-sand/40 px-3.5 py-2.5 text-[0.98rem]">
+                        “{q}”
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
-        {!run ? (
+        {/* graph: always shown; a run's route lights up on it */}
+        <section id="graph" aria-labelledby="graph-h" className="mt-10 scroll-mt-40">
+          <h2 id="graph-h" className="text-[1.4rem]">
+            The page graph
+          </h2>
+          <p className="max-w-3xl text-ink-soft">Every page is a box. People move through the menu (solid lines) and buttons inside pages (dashed). The engine works out the shortest route and does the work on each page.</p>
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+            <div className="chunk rounded-[var(--radius-card)] bg-paper p-3 sm:p-5">
+              <p className="mb-2 rounded-xl bg-sand-2/60 px-3 py-2 font-bold">
+                {run ? (
+                  <>
+                    Route for “{run.intent}”
+                  </>
+                ) : signedIn ? (
+                  "Try a request above. Its route lights up here."
+                ) : (
+                  "Log in and make a request to watch the engine draw its route here."
+                )}
+              </p>
+              <PageGraph route={run && tick >= 3 ? run.route : []} />
+              <p className="mt-2 flex flex-wrap gap-4 text-[0.88rem] text-ink-soft">
+                <span>— menu</span>
+                <span>- - - button inside a page</span>
+                <span className="font-bold text-ink">
+                  <span aria-hidden="true" className="text-coral">━</span> engine&apos;s route
+                </span>
+              </p>
+            </div>
+            <div className="flex flex-col gap-4">
+              <div className="chunk rounded-[var(--radius-card)] bg-paper p-5">
+                <p className="font-bold text-ink-soft">A person would need</p>
+                <p className="num text-[3rem] leading-none">{run?.manual ?? "–"}</p>
+                <p className="text-ink-soft">clicks{run ? "" : " (shown after a request)"}</p>
+              </div>
+              <div className="rounded-[var(--radius-card)] bg-ink p-5 text-paper">
+                <p className="font-bold text-aqua">With CivicIntent</p>
+                <p className="num text-[3rem] leading-none text-sun">1</p>
+                <p>sentence, plus “Yes” before anything that costs money or sends something.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {signedIn && !run && (
           <p className="mt-8 rounded-[var(--radius-card)] border-2 border-dashed border-ink/40 p-6 text-[1.1rem]">
             No engine runs yet. Try one of the requests above, then come back to see how it was done.
           </p>
-        ) : (
+        )}
+        {run && (
           <>
             {/* pick a run */}
             <section aria-labelledby="runs" className="mt-10">
@@ -255,38 +366,6 @@ function HowItWorks() {
                   );
                 })}
               </ol>
-            </section>
-
-            {/* graph */}
-            <section id="graph" aria-labelledby="graph-h" className="mt-10 scroll-mt-40">
-              <h2 id="graph-h" className="text-[1.4rem]">
-                The page graph
-              </h2>
-              <p className="max-w-3xl text-ink-soft">Every page is a box. People move through the menu (solid lines) and buttons inside pages (dashed). The engine works out the shortest route and does the work on each page.</p>
-              <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-                <div className="chunk rounded-[var(--radius-card)] bg-paper p-3 sm:p-5">
-                  <PageGraph route={tick >= 3 ? run.route : []} />
-                  <p className="mt-2 flex flex-wrap gap-4 text-[0.88rem] text-ink-soft">
-                    <span>— menu</span>
-                    <span>- - - button inside a page</span>
-                    <span className="font-bold text-ink">
-                      <span aria-hidden="true" className="text-coral">━</span> engine&apos;s route
-                    </span>
-                  </p>
-                </div>
-                <div className="flex flex-col gap-4">
-                  <div className="chunk rounded-[var(--radius-card)] bg-paper p-5">
-                    <p className="font-bold text-ink-soft">A person would need</p>
-                    <p className="num text-[3rem] leading-none">{run.manual ?? "–"}</p>
-                    <p className="text-ink-soft">clicks</p>
-                  </div>
-                  <div className="rounded-[var(--radius-card)] bg-ink p-5 text-paper">
-                    <p className="font-bold text-aqua">With CivicIntent</p>
-                    <p className="num text-[3rem] leading-none text-sun">1</p>
-                    <p>sentence, plus “Yes” before anything that costs money or sends something.</p>
-                  </div>
-                </div>
-              </div>
             </section>
 
             {/* audit */}
