@@ -57,7 +57,7 @@ It is **not a chatbot overlay**: the engine changes the actual application state
 |---|---|
 | <img src="docs/screenshots/plan.png" alt="Task card listing a 6-step plan with an 'I'll ask you first' note on the payment step" width="440"> | <img src="docs/screenshots/working.png" alt="The real application form, highlighted, while the task card shows CHECKING. with the first three steps ticked" width="440"> |
 | **It asks before paying** | **Done, with clicks saved** |
-| <img src="docs/screenshots/ask.png" alt="Payment page open while the task card asks 'Shall I pay ₹30 now?'" width="440"> | <img src="docs/screenshots/done.png" alt="Task card showing Done, application number KR-2026-004501 and 27 clicks saved" width="440"> |
+| <img src="docs/screenshots/ask.png" alt="Payment page open while the task card asks 'Shall I pay ₹30 now?'" width="440"> | <img src="docs/screenshots/done.png" alt="Application submitted with number KR-2026-004503 while the task card shows every step ticked" width="440"> |
 | **Asks when a request is ambiguous** | **Works in four languages** |
 | <img src="docs/screenshots/clarify.png" alt="Officer Anita asks to approve Ravi Kumar's application on the review queue; the card asks which of two Ravi Kumars" width="440"> | <img src="docs/screenshots/telugu.png" alt="Home page in Telugu" width="440"> |
 
@@ -127,6 +127,8 @@ Tip: tick **"Demo: next payment fails once"** in the footer to watch the engine 
 ## Three roles, three views
 
 Log in on the **Log in** page with a role's email and password. Each person is a real account. Each role gets its own menu, home page, example requests, How it works view and permissions, and cannot open the other roles' pages.
+
+<img src="docs/screenshots/login.png" alt="Log in page: email and password boxes, and cards explaining what a citizen, an officer and an admin can do" width="900">
 
 | Role | Sample person | Home page shows | Can do | Cannot do |
 |---|---|---|---|---|
