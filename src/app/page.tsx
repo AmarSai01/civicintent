@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, ArrowUpRight, Receipt } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Lock, Receipt } from "lucide-react";
 import { IntentBar } from "@/components/IntentBar";
 import { IsoTown } from "@/components/IsoTown";
 import { StaffHome } from "@/components/StaffHome";
@@ -90,6 +90,27 @@ function ForYou() {
 }
 
 /** Before logging in: what each kind of account can do, and the way in. */
+/** Visitors: say up front that running a request needs a login, instead of jumping to the login page. */
+function LoginHint() {
+  const tx = useTx();
+  return (
+    <p className="mt-3 flex items-start gap-2.5 rounded-xl bg-sand-2 px-4 py-3 text-[0.98rem]">
+      <Lock size={18} aria-hidden className="mt-1 shrink-0 text-bad" />
+      <span>
+        <Link href="/login" className="font-bold underline decoration-ink/40 underline-offset-4 hover:decoration-ink">
+          {tx("Log in", "लॉग इन", "లాగిన్", "உள்நுழைந்து")}
+        </Link>{" "}
+        {tx(
+          "to run a request. You can try these after logging in.",
+          "करके अनुरोध चलाएँ। लॉग इन के बाद आप इन्हें आज़मा सकते हैं।",
+          "చేసి అభ్యర్థనను నడపండి. లాగిన్ అయ్యాక వీటిని ప్రయత్నించవచ్చు.",
+          "கோரிக்கையை இயக்குங்கள். உள்நுழைந்த பிறகு இவற்றை முயலலாம்.",
+        )}
+      </span>
+    </p>
+  );
+}
+
 function LoginInvite() {
   const tx = useTx();
   return (
@@ -150,6 +171,7 @@ export default function Home() {
             <p className="mt-4 max-w-xl text-[1.1rem] text-ink-soft">{t("heroLead")}</p>
             <div className="mt-6">
               <IntentBar />
+              {status === "out" && <LoginHint />}
             </div>
           </div>
           <IsoTown className="w-full lg:-mt-2" />
