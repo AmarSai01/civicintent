@@ -9,7 +9,7 @@ An intent-based public-services portal built for **SNH'26 · Web Development · 
 ### [▶ Try it live: civicintent.amarsai.org](https://civicintent.amarsai.org)
 
 [![Live site](docs/readme/badges/live-site.svg)](https://civicintent.amarsai.org)
-[![73 tests passing](docs/readme/badges/tests.svg)](#run-it-locally)
+[![78 tests passing](docs/readme/badges/tests.svg)](#run-it-locally)
 [![MIT licence](docs/readme/badges/license.svg)](LICENSE)
 
 ![Next.js](docs/readme/badges/nextjs.svg)
@@ -200,12 +200,13 @@ The first visit fills the workspace with the starting demo data.
 npm test
 ```
 
-73 tests (Vitest), in under a second:
+78 tests (Vitest), in under a second:
 
 - **Engine core** (`src/engine/core.test.ts`): shortest paths, planning, click counting, permission blocking before anything runs, ask-before-paying, retry once, verification failures, Stop. Runs on a made-up library site to show the engine is site-independent.
 - **CivicIntent flows** (`src/engine/civic/flows.test.ts`): the real manifest and store, end to end: apply and pay, payment failure then retry, saying no, bills, fix and resubmit, the brief's three examples, citizen and admin blocked from deciding, "Which Ravi Kumar?", officer approve and send back, audit trail.
 - **Rule reader** (`src/engine/civic/rules.test.ts`): every demo request in English, Hindi, Telugu and Tamil, officer decisions, pages, and nonsense input.
 - **Sync** (`src/lib/sync-core.test.ts`): finding changed records, merging records from other devices, newest-first loading, and the audit-log limit.
+- **Who may open which page** (`src/lib/access.test.ts`): visitors see only the public pages, and citizens, officers and admins can each open only their own pages; unknown addresses still reach the "not found" page.
 
 **Demo accounts:** five test accounts: Meera (citizen), two citizens named Ravi Kumar, Anita (officer) and Kiran (admin). Their logins are shared with the judges in the presentation. **Reset demo data** in the footer restores the starting state. On the live site everyone shares one demo workspace, so you may see what other visitors did. All people, services and numbers are fictional.
 
@@ -233,6 +234,7 @@ src/
     ├── store.ts             # app state, saved in the browser
     ├── sync.ts              # shared database: sign-in, background saving, live updates
     ├── sync-core.ts         # the sync logic that needs no network (tested)
+    ├── access.ts            # which pages each role may open (tested)
     └── …                    # seed data, i18n, eligibility, compare, report
 supabase/
 ├── migrations/              # tables, row level security, live updates
@@ -254,7 +256,7 @@ Done:
 - [x] Telugu and Tamil for form labels
 - [x] Separate home pages, menus and example requests for citizen, officer and admin
 - [x] Officers update complaints with a note the citizen sees
-- [x] Automated tests for the engine, the flows and the rule parser
+- [x] Automated tests for the engine, the flows, the rule parser, sync and page access per role
 - [x] Shared database (Supabase), so citizens and officers on different devices see the same records, live
 - [x] Real sign-in for each role
 - [x] Native-speaker review of the Telugu and Tamil text
