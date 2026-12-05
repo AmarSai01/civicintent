@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import { Button, Container, PageHeader, cx } from "@/components/ui";
 import { KolamIcon } from "@/components/KolamIcon";
 import { LiveField } from "@/components/LiveField";
 import { useAuth } from "@/lib/access";
-import { logIn } from "@/lib/sync";
+import { devLogIn, logIn } from "@/lib/sync";
 import { useTx } from "@/lib/i18n";
 
 /** Only a page on this site; anything else goes to the dashboard. */
@@ -16,7 +16,11 @@ const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith(
 export default function LoginPage() {
   const tx = useTx();
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"));
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  // LOCAL TESTING ONLY: /login?as=officer signs in to that test account (see /api/dev-login)
+  const devAs = process.env.NODE_ENV === "development" ? params.get("as") : null;
+  const devStarted = useRef(false);
   const status = useAuth((s) => s.status);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,8 +30,17 @@ export default function LoginPage() {
 
   // already signed in (or just signed in): go on to the page they wanted
   useEffect(() => {
-    if (status === "in") router.replace(next);
-  }, [status, next, router]);
+    if (status === "in" && !devAs) router.replace(next);
+  }, [status, next, router, devAs]);
+
+  useEffect(() => {
+    if (!devAs || status === "checking" || devStarted.current) return;
+    devStarted.current = true;
+    void devLogIn(devAs).then((r) => {
+      if (r.ok) router.replace(next);
+      else setError(`Test login "${devAs}" failed (${r.reason}).`);
+    });
+  }, [devAs, status, next, router]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
