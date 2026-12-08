@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Languages, LogIn, LogOut, Menu, Sparkles, X } from "lucide-react";
@@ -249,7 +249,7 @@ function TryAs() {
 
   return (
     <label
-      className={cx("flex items-center gap-2 rounded-xl bg-paper py-0.5 pr-1 pl-3 text-[0.9rem] shadow-[inset_0_0_0_2px_var(--coral)]", busy && "opacity-70")}
+      className={cx("flex max-w-full min-w-0 items-center gap-2 rounded-xl bg-paper py-0.5 pr-1 pl-3 text-[0.9rem] shadow-[inset_0_0_0_2px_var(--coral)]", busy && "opacity-70")}
       title={error || tx("Demo: step in as any test person, no password needed", "डेमो: बिना पासवर्ड किसी भी परीक्षण व्यक्ति के रूप में देखें", "డెమో: పాస్‌వర్డ్ లేకుండా ఏ పరీక్ష వ్యక్తిగానైనా చూడండి", "டெமோ: கடவுச்சொல் இல்லாமல் எந்தச் சோதனை நபராகவும் பாருங்கள்")}
     >
       <span className="font-bold whitespace-nowrap">{signedIn ? t("signedInAs") : tx("Try as", "इस रूप में देखें", "ఇలా చూడండి", "இவராகப் பாருங்கள்")}</span>
@@ -272,7 +272,7 @@ function TryAs() {
                 : tx("Could not sign in. Try again in a minute.", "लॉग इन नहीं हो सका। एक मिनट बाद फिर कोशिश करें।", "లాగిన్ కాలేదు. ఒక నిమిషం తర్వాత మళ్ళీ ప్రయత్నించండి.", "உள்நுழைய முடியவில்லை. ஒரு நிமிடம் கழித்து மீண்டும் முயலுங்கள்."),
             );
         }}
-        className="min-h-10 max-w-[15rem] cursor-pointer lg:max-xl:max-w-[11rem] rounded-lg bg-paper px-2 text-[0.95rem] font-medium"
+        className="min-h-10 min-w-0 max-w-[15rem] cursor-pointer lg:max-xl:max-w-[11rem] rounded-lg bg-paper px-2 text-[0.95rem] font-medium"
       >
         {!signedIn && <option value="">{busy ? tx("Signing in…", "लॉग इन हो रहा है…", "లాగిన్ అవుతోంది…", "உள்நுழைகிறது…") : tx("Pick a demo person…", "डेमो व्यक्ति चुनें…", "డెమో వ్యక్తిని ఎంచుకోండి…", "டெமோ நபரைத் தேர்ந்தெடுங்கள்…")}</option>}
         <optgroup label={tx("Citizens", "नागरिक", "పౌరులు", "குடிமக்கள்")}>{citizens.map(option)}</optgroup>
@@ -298,7 +298,7 @@ function Account() {
   const [busy, setBusy] = useState(false);
   if (status !== "in") return demoLoginOn ? <TryAs /> : null;
   return (
-    <div className="flex items-center gap-2 text-[0.9rem]">
+    <div className="flex max-w-full flex-wrap items-center gap-2 text-[0.9rem]">
       {demoLoginOn ? (
         <TryAs />
       ) : (
@@ -353,8 +353,29 @@ function SyncBadge() {
 export function SiteHeader() {
   const t = useT();
   const me = useMe();
-  // Tamil menu words are long: show the full menu only from 1440px; other languages from 1280px.
+  // Before the first measurement (the server's HTML): Tamil menu words are long, so the full menu from 1440px; others from 1280px.
   const longNav = useStore((s) => s.lang) === "ta";
+  // After it: the full menu shows only when it really fits beside the logo and buttons. Its width depends on the
+  // role (citizens have the most links), the language and the text size, so a fixed screen width cannot decide it.
+  const navRef = useRef<HTMLElement>(null);
+  const [fits, setFits] = useState<boolean | null>(null);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const row = nav?.parentElement;
+    const list = nav?.firstElementChild as HTMLElement | null | undefined;
+    if (!nav || !row || !list) return;
+    const [left, , right] = Array.from(row.children) as HTMLElement[];
+    const measure = () => {
+      const cs = getComputedStyle(row);
+      const room = row.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const need = left.offsetWidth + list.offsetWidth + right.offsetWidth + 2 * (parseFloat(cs.columnGap) || 0);
+      setFits(need <= room);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    for (const el of [row, left, right, list]) watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -382,6 +403,9 @@ export function SiteHeader() {
     setLastPath(path);
     setOpen(false);
   }
+  // ☰ is needed while the full menu is hidden, and below 1024px for the language and text size controls
+  const menuButtonHidden = fits === null ? (longNav ? "hd:hidden" : "xl:hidden") : fits ? "lg:hidden" : undefined;
+
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     if (open && headerRef.current) setMenuTop(Math.round(headerRef.current.getBoundingClientRect().bottom));
@@ -399,8 +423,22 @@ export function SiteHeader() {
           <Wordmark />
           {signedIn && <RoleBadge role={me.role} />}
         </div>
-        <nav aria-label="Main" className={cx("hidden", longNav ? "hd:block" : "xl:block")}>
-          <ul className="flex items-center gap-1 whitespace-nowrap">
+        {/* when it does not fit, the menu stays measurable but hidden (and out of reach) in a zero-size box */}
+        <nav
+          ref={navRef}
+          aria-label="Main"
+          className={
+            fits === null
+              ? longNav
+                ? "max-hd:invisible max-hd:absolute max-hd:top-0 max-hd:left-0 max-hd:h-0 max-hd:w-0 max-hd:overflow-hidden"
+                : "max-xl:invisible max-xl:absolute max-xl:top-0 max-xl:left-0 max-xl:h-0 max-xl:w-0 max-xl:overflow-hidden"
+              : fits
+                ? undefined
+                : "invisible absolute top-0 left-0 h-0 w-0 overflow-hidden"
+          }
+        >
+          {/* w-max: the list keeps its natural width inside the hidden box, so a new role or language is noticed and measured */}
+          <ul className="flex w-max items-center gap-1 whitespace-nowrap">
             {links.map((n) => {
               const active = path === n.href || path.startsWith(n.href + "/");
               return (
@@ -434,7 +472,7 @@ export function SiteHeader() {
         <AskButton />
         <button
           type="button"
-          className={cx("inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl bg-sand-2 cursor-pointer", longNav ? "hd:hidden" : "xl:hidden")}
+          className={cx("inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl bg-sand-2 cursor-pointer", menuButtonHidden)}
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -452,7 +490,7 @@ export function SiteHeader() {
           key="mobile-menu"
           id="mobile-menu"
           style={{ top: menuTop }}
-          className={cx("fixed inset-x-0 bottom-0 z-40 overflow-y-auto bg-sand", longNav ? "hd:hidden" : "xl:hidden")}
+          className={cx("fixed inset-x-0 bottom-0 z-40 overflow-y-auto bg-sand", menuButtonHidden)}
           // slides down a little and fades in; slides back up when closing
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -461,7 +499,7 @@ export function SiteHeader() {
         >
           <Container className="flex flex-col gap-6 py-6">
             <nav aria-label="Main mobile">
-              <ul className={cx("flex flex-col gap-1", longNav ? "hd:hidden" : "xl:hidden")}>
+              <ul className={cx("flex flex-col gap-1", fits === null ? (longNav ? "hd:hidden" : "xl:hidden") : fits && "hidden")}>
                 {links.map((n) => (
                   <li key={n.href}>
                     <Link href={n.href} className={cx("flex min-h-14 items-center rounded-xl px-4 text-[1.2rem] font-medium", path === n.href || path.startsWith(n.href + "/") ? "bg-ink text-sun" : chipHover)}>
