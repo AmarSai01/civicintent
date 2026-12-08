@@ -168,6 +168,26 @@ export async function logIn(email: string, password: string): Promise<LoginResul
   if (!client) return { ok: false, reason: "setup" };
   const { error } = await client.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
   if (error) return { ok: false, reason: error.status === 400 ? "wrong" : "network" };
+  return finishLogIn();
+}
+
+/** The "Try as" menu: the server signs in to that demo person's test account, no password typed here. */
+export async function demoLogIn(personId: string): Promise<LoginResult> {
+  if (!client) return { ok: false, reason: "setup" };
+  if (personId === signedInPerson) return { ok: true };
+  const res = await fetch("/api/demo-login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ personId }) }).catch(() => null);
+  if (!res?.ok) return { ok: false, reason: res?.status === 400 ? "wrong" : res?.status === 404 || res?.status === 503 ? "setup" : "network" };
+  const tokens = (await res.json()) as { access_token: string; refresh_token: string };
+  // someone else is signed in: send their unsaved changes and leave that session first
+  if (signedInPerson) await logOut();
+  const { error } = await client.auth.setSession(tokens);
+  if (error) return { ok: false, reason: "network" };
+  return finishLogIn();
+}
+
+/** After a successful sign-in: switch to that person and load the shared records. */
+async function finishLogIn(): Promise<LoginResult> {
+  if (!client) return { ok: false, reason: "setup" };
   const person = await personOfSession();
   if (!person || !useStore.getState().people.some((p) => p.id === person)) {
     await client.auth.signOut();

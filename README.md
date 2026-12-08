@@ -208,7 +208,7 @@ npm test
 - **Sync** (`src/lib/sync-core.test.ts`): finding changed records, merging records from other devices, newest-first loading, and the audit-log limit.
 - **Who may open which page** (`src/lib/access.test.ts`): visitors see only the public pages, and citizens, officers and admins can each open only their own pages; unknown addresses still reach the "not found" page.
 
-**Demo accounts:** five test accounts: Meera (citizen), two citizens named Ravi Kumar, Anita (officer) and Kiran (admin). Their logins are shared with the judges in the presentation. **Reset demo data** in the footer restores the starting state. On the live site everyone shares one demo workspace, so you may see what other visitors did. All people, services and numbers are fictional.
+**Demo accounts:** five test accounts: Meera (citizen), two citizens named Ravi Kumar, Anita (officer) and Kiran (admin). Their logins are shared with the judges in the presentation, or pick anyone from **Try as** at the top of the page to step in without a password (on when `NEXT_PUBLIC_DEMO_LOGIN=on`; the server signs in with `DEMO_ACCOUNT_PASSWORD`, which never reaches the browser). **Reset demo data** in the footer restores the starting state. On the live site everyone shares one demo workspace, so you may see what other visitors did. All people, services and numbers are fictional.
 
 ## Project structure
 

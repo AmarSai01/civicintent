@@ -9,6 +9,7 @@ import { LiveField } from "@/components/LiveField";
 import { useAuth } from "@/lib/access";
 import { logIn } from "@/lib/sync";
 import { useTx } from "@/lib/i18n";
+import { demoLoginOn } from "@/lib/demo-accounts";
 
 /** Only a page on this site; anything else goes to the dashboard. */
 const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/login") ? n : "/");
@@ -137,6 +138,17 @@ export default function LoginPage() {
             <LogIn size={20} aria-hidden />
             {busy ? tx("Logging in…", "लॉग इन हो रहा है…", "లాగిన్ అవుతోంది…", "உள்நுழைகிறது…") : tx("Log in", "लॉग इन", "లాగిన్", "உள்நுழை")}
           </Button>
+
+          {demoLoginOn && (
+            <p className="mt-6 border-t-2 border-dashed border-line pt-4 text-ink-soft">
+              {tx(
+                "Judging or just looking? Use “Try as” at the top of the page to step in as any demo person, no password needed.",
+                "जाँच रहे हैं या बस देख रहे हैं? पेज के ऊपर “इस रूप में देखें” से बिना पासवर्ड किसी भी डेमो व्यक्ति के रूप में जाएँ।",
+                "పరిశీలిస్తున్నారా లేదా చూస్తున్నారా? పేజీ పైన “ఇలా చూడండి” తో పాస్‌వర్డ్ లేకుండా ఏ డెమో వ్యక్తిగానైనా వెళ్ళండి.",
+                "மதிப்பிடுகிறீர்களா அல்லது பார்க்கிறீர்களா? பக்கத்தின் மேலே “இவராகப் பாருங்கள்” மூலம் கடவுச்சொல் இல்லாமல் எந்த டெமோ நபராகவும் நுழையுங்கள்.",
+              )}
+            </p>
+          )}
         </form>
 
         <section aria-labelledby="who">

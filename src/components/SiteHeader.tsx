@@ -7,7 +7,8 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Languages, LogIn, LogOut, Menu, Sparkles, X } from "lucide-react";
 import { TEXT_SCALES, useMe, useStore } from "@/lib/store";
-import { logOut, useSync } from "@/lib/sync";
+import { demoLogIn, logOut, useSync } from "@/lib/sync";
+import { DEMO_ACCOUNTS, demoLoginOn } from "@/lib/demo-accounts";
 import { useAuth } from "@/lib/access";
 import { useLocal, useT, useTx, type DictKey } from "@/lib/i18n";
 import { cx, Container } from "./ui";
@@ -222,7 +223,71 @@ function Controls() {
   );
 }
 
-/** Who is logged in, with a Log out button. Nothing shows before logging in. */
+/** "Try as" / "Signed in as": step in as any demo person without typing a password.
+    Shown only when NEXT_PUBLIC_DEMO_LOGIN=on; the login page keeps working alongside it. */
+function TryAs() {
+  const t = useT();
+  const tx = useTx();
+  const local = useLocal();
+  const router = useRouter();
+  const people = useStore((s) => s.people);
+  const userId = useStore((s) => s.userId);
+  const signedIn = useAuth((s) => s.status) === "in";
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const roleWord = (r: Role) => (r === "officer" ? tx("officer", "अधिकारी", "అధికారి", "அலுவலர்") : tx("admin", "एडमिन", "అడ్మిన్", "நிர்வாகி"));
+  const option = (id: string) => {
+    const p = people.find((x) => x.id === id);
+    return p ? (
+      <option key={id} value={id}>
+        {local(p)} · {p.role === "citizen" ? p.town : roleWord(p.role)}
+      </option>
+    ) : null;
+  };
+  const citizens = Object.keys(DEMO_ACCOUNTS).filter((id) => people.find((p) => p.id === id)?.role === "citizen");
+  const staff = Object.keys(DEMO_ACCOUNTS).filter((id) => !citizens.includes(id));
+
+  return (
+    <label
+      className={cx("flex items-center gap-2 rounded-xl bg-paper py-0.5 pr-1 pl-3 text-[0.9rem] shadow-[inset_0_0_0_2px_var(--coral)]", busy && "opacity-70")}
+      title={error || tx("Demo: step in as any test person, no password needed", "डेमो: बिना पासवर्ड किसी भी परीक्षण व्यक्ति के रूप में देखें", "డెమో: పాస్‌వర్డ్ లేకుండా ఏ పరీక్ష వ్యక్తిగానైనా చూడండి", "டெமோ: கடவுச்சொல் இல்லாமல் எந்தச் சோதனை நபராகவும் பாருங்கள்")}
+    >
+      <span className="font-bold whitespace-nowrap">{signedIn ? t("signedInAs") : tx("Try as", "इस रूप में देखें", "ఇలా చూడండి", "இவராகப் பாருங்கள்")}</span>
+      <select
+        value={signedIn ? userId : ""}
+        disabled={busy}
+        aria-invalid={!!error}
+        onChange={async (e) => {
+          const id = e.target.value;
+          if (!id) return;
+          setBusy(true);
+          setError("");
+          const r = await demoLogIn(id);
+          setBusy(false);
+          if (r.ok) router.push("/");
+          else
+            setError(
+              r.reason === "setup"
+                ? tx("Demo sign-in is not set up on this copy of the site.", "साइट की इस कॉपी पर डेमो लॉग इन चालू नहीं है।", "ఈ సైట్ కాపీలో డెమో లాగిన్ ఏర్పాటు చేయలేదు.", "இந்தத் தளப் பிரதியில் டெமோ உள்நுழைவு அமைக்கப்படவில்லை.")
+                : tx("Could not sign in. Try again in a minute.", "लॉग इन नहीं हो सका। एक मिनट बाद फिर कोशिश करें।", "లాగిన్ కాలేదు. ఒక నిమిషం తర్వాత మళ్ళీ ప్రయత్నించండి.", "உள்நுழைய முடியவில்லை. ஒரு நிமிடம் கழித்து மீண்டும் முயலுங்கள்."),
+            );
+        }}
+        className="min-h-10 max-w-[15rem] cursor-pointer lg:max-xl:max-w-[11rem] rounded-lg bg-paper px-2 text-[0.95rem] font-medium"
+      >
+        {!signedIn && <option value="">{busy ? tx("Signing in…", "लॉग इन हो रहा है…", "లాగిన్ అవుతోంది…", "உள்நுழைகிறது…") : tx("Pick a demo person…", "डेमो व्यक्ति चुनें…", "డెమో వ్యక్తిని ఎంచుకోండి…", "டெமோ நபரைத் தேர்ந்தெடுங்கள்…")}</option>}
+        <optgroup label={tx("Citizens", "नागरिक", "పౌరులు", "குடிமக்கள்")}>{citizens.map(option)}</optgroup>
+        <optgroup label={tx("Staff", "कर्मचारी", "సిబ్బంది", "பணியாளர்")}>{staff.map(option)}</optgroup>
+      </select>
+      {error && (
+        <span role="alert" className="max-w-[16rem] pr-2 text-[0.85rem] leading-tight font-semibold text-bad">
+          {error}
+        </span>
+      )}
+    </label>
+  );
+}
+
+/** Who is logged in, with a Log out button. Nothing shows before logging in (except "Try as" when it is on). */
 function Account() {
   const t = useT();
   const tx = useTx();
@@ -231,11 +296,17 @@ function Account() {
   const router = useRouter();
   const status = useAuth((s) => s.status);
   const [busy, setBusy] = useState(false);
-  if (status !== "in") return null;
+  if (status !== "in") return demoLoginOn ? <TryAs /> : null;
   return (
     <div className="flex items-center gap-2 text-[0.9rem]">
-      <span className="whitespace-nowrap text-ink-soft">{t("signedInAs")}</span>
-      <span className="font-bold whitespace-nowrap">{local(me)}</span>
+      {demoLoginOn ? (
+        <TryAs />
+      ) : (
+        <>
+          <span className="whitespace-nowrap text-ink-soft">{t("signedInAs")}</span>
+          <span className="font-bold whitespace-nowrap">{local(me)}</span>
+        </>
+      )}
       <button
         type="button"
         disabled={busy}
@@ -248,7 +319,8 @@ function Account() {
         className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border-2 border-ink/40 bg-paper px-3 font-semibold hover:border-ink disabled:opacity-50"
       >
         <LogOut size={17} aria-hidden />
-        {tx("Log out", "लॉग आउट", "లాగ్ అవుట్", "வெளியேறு")}
+        {/* with "Try as" the top bar is full on laptop widths: the icon alone there (still named for screen readers) */}
+        <span className={demoLoginOn ? "lg:max-xl:sr-only" : undefined}>{tx("Log out", "लॉग आउट", "లాగ్ అవుట్", "வெளியேறு")}</span>
       </button>
     </div>
   );
@@ -271,8 +343,9 @@ function SyncBadge() {
     // not a live region on purpose: it changes on every save, and reading each change aloud would be noise
     <span title={t(key)} className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-[0.9rem] text-ink-soft">
       <span aria-hidden className={cx("h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-ink/60", dot, status !== "live" && status !== "offline" && "motion-safe:animate-pulse")} />
-      {/* the top bar is tight on laptop widths: the dot alone there, the words everywhere else */}
-      <span className="lg:max-xl:sr-only">{t(key)}</span>
+      {/* the top bar is tight on laptop widths: the dot alone there, the words everywhere else
+          ("Try as" takes more room, so the words wait for a wider screen) */}
+      <span className={demoLoginOn ? "lg:max-2xl:sr-only" : "lg:max-xl:sr-only"}>{t(key)}</span>
     </span>
   );
 }
