@@ -262,7 +262,7 @@ Done:
 - [x] Native-speaker review of the Telugu and Tamil text
 - [x] Officer and admin pages in Hindi, Telugu and Tamil
 - [x] Kannada across the whole site, voice input and the rule parser
-- [ ] Native-speaker review of the Kannada text
+- [x] Native-speaker review of the Kannada text
 
 Next:
 
