@@ -120,6 +120,7 @@ export async function startIntent(text: string) {
         hi: "माफ़ कीजिए, मैं समझ नहीं पाया। कोई उदाहरण चुनें या दूसरे शब्दों में कहें।",
         te: "క్షమించండి, అర్థం కాలేదు. ఒక ఉదాహరణను ఎంచుకోండి లేదా వేరే విధంగా చెప్పండి.",
         ta: "மன்னிக்கவும், புரியவில்லை. ஒரு எடுத்துக்காட்டைத் தேர்ந்தெடுக்கவும் அல்லது வேறு விதமாகச் சொல்லவும்.",
+        kn: "ಕ್ಷಮಿಸಿ, ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. ಉದಾಹರಣೆಗಳಲ್ಲಿ ಒಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹೇಳಿ.",
       },
     });
     return;
@@ -142,15 +143,15 @@ const goalRoles: Record<string, string[]> = {
   decide_application: ["officer"],
 };
 const goalLabel: Record<string, Text> = {
-  apply_service: { en: "Apply for a service", hi: "सेवा के लिए आवेदन", te: "సేవకు దరఖాస్తు", ta: "சேவைக்கு விண்ணப்பம்" },
-  pay_bill: { en: "Pay a bill", hi: "बिल भरना", te: "బిల్లు కట్టడం", ta: "கட்டணம் செலுத்துதல்" },
-  fix_application: { en: "Fix and resubmit an application", hi: "आवेदन ठीक करके फिर भेजना", te: "దరఖాస్తు సరిచేసి మళ్లీ పంపడం", ta: "விண்ணப்பத்தைத் திருத்தி மீண்டும் அனுப்புதல்" },
-  check_schemes: { en: "Check schemes for yourself", hi: "अपने लिए योजनाएँ देखना", te: "మీకు పథకాలు చూడటం", ta: "உங்களுக்கான திட்டங்களைப் பார்த்தல்" },
-  file_complaint: { en: "File a complaint", hi: "शिकायत दर्ज करना", te: "ఫిర్యాదు నమోదు", ta: "புகார் பதிவு" },
-  compare_schemes: { en: "Compare schemes for yourself", hi: "योजनाओं की तुलना", te: "పథకాల పోలిక", ta: "திட்டங்களை ஒப்பிடுதல்" },
-  explain_payment: { en: "Explain your failed payment", hi: "असफल भुगतान समझाना", te: "విఫల చెల్లింపు వివరణ", ta: "தோல்வியடைந்த பணம் செலுத்துதல் விளக்கம்" },
-  monthly_report: { en: "Prepare your monthly report", hi: "मासिक रिपोर्ट बनाना", te: "నెలవారీ నివేదిక", ta: "மாதாந்திர அறிக்கை" },
-  decide_application: { en: "Decide on an application", hi: "आवेदन पर निर्णय", te: "దరఖాస్తుపై నిర్ణయం", ta: "விண்ணப்பம் மீது முடிவு" },
+  apply_service: { en: "Apply for a service", hi: "सेवा के लिए आवेदन", te: "సేవకు దరఖాస్తు", ta: "சேவைக்கு விண்ணப்பம்", kn: "ಸೇವೆಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ" },
+  pay_bill: { en: "Pay a bill", hi: "बिल भरना", te: "బిల్లు కట్టడం", ta: "கட்டணம் செலுத்துதல்", kn: "ಬಿಲ್ ಪಾವತಿಸಿ" },
+  fix_application: { en: "Fix and resubmit an application", hi: "आवेदन ठीक करके फिर भेजना", te: "దరఖాస్తు సరిచేసి మళ్లీ పంపడం", ta: "விண்ணப்பத்தைத் திருத்தி மீண்டும் அனுப்புதல்", kn: "ಅರ್ಜಿಯನ್ನು ಸರಿಪಡಿಸಿ ಮತ್ತೆ ಸಲ್ಲಿಸಿ" },
+  check_schemes: { en: "Check schemes for yourself", hi: "अपने लिए योजनाएँ देखना", te: "మీకు పథకాలు చూడటం", ta: "உங்களுக்கான திட்டங்களைப் பார்த்தல்", kn: "ನಿಮಗಾಗಿ ಯೋಜನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ" },
+  file_complaint: { en: "File a complaint", hi: "शिकायत दर्ज करना", te: "ఫిర్యాదు నమోదు", ta: "புகார் பதிவு", kn: "ದೂರು ದಾಖಲಿಸಿ" },
+  compare_schemes: { en: "Compare schemes for yourself", hi: "योजनाओं की तुलना", te: "పథకాల పోలిక", ta: "திட்டங்களை ஒப்பிடுதல்", kn: "ನಿಮಗಾಗಿ ಯೋಜನೆಗಳನ್ನು ಹೋಲಿಸಿ" },
+  explain_payment: { en: "Explain your failed payment", hi: "असफल भुगतान समझाना", te: "విఫల చెల్లింపు వివరణ", ta: "தோல்வியடைந்த பணம் செலுத்துதல் விளக்கம்", kn: "ನಿಮ್ಮ ವಿಫಲ ಪಾವತಿಯನ್ನು ವಿವರಿಸಿ" },
+  monthly_report: { en: "Prepare your monthly report", hi: "मासिक रिपोर्ट बनाना", te: "నెలవారీ నివేదిక", ta: "மாதாந்திர அறிக்கை", kn: "ನಿಮ್ಮ ಮಾಸಿಕ ವರದಿ ಸಿದ್ಧಪಡಿಸಿ" },
+  decide_application: { en: "Decide on an application", hi: "आवेदन पर निर्णय", te: "దరఖాస్తుపై నిర్ణయం", ta: "விண்ணப்பம் மீது முடிவு", kn: "ಅರ್ಜಿಯ ಮೇಲೆ ನಿರ್ಧಾರ" },
 };
 
 /**
@@ -294,7 +295,7 @@ async function execute(from: number) {
           const text = e.detail && !/^(KR|PAY|GR)-/.test(e.detail) ? e.detail : s.resultText;
           useRun.setState({ states, checks, resultId: id, resultText: text, retrying: false });
         } else if (e.type === "step-retry") {
-          useRun.setState({ retrying: true, word: { en: "Retrying.", hi: "फिर से।", te: "మళ్ళీ ప్రయత్నిస్తోంది.", ta: "மீண்டும் முயல்கிறது." }, message: { en: `${e.reason} Trying once more…` } });
+          useRun.setState({ retrying: true, word: { en: "Retrying.", hi: "फिर से।", te: "మళ్ళీ ప్రయత్నిస్తోంది.", ta: "மீண்டும் முயல்கிறது.", kn: "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತಿದೆ." }, message: { en: `${e.reason} Trying once more…` } });
         } else if (e.type === "step-failed") {
           states[e.index] = "failed";
           resumeAt = e.index;
@@ -314,7 +315,7 @@ async function execute(from: number) {
   }
   store.setActiveRun(null);
   if (outcome === "done") {
-    useRun.setState({ phase: "done", word: { en: "Done.", hi: "हो गया।", te: "పూర్తయింది.", ta: "முடிந்தது." } });
+    useRun.setState({ phase: "done", word: { en: "Done.", hi: "हो गया।", te: "పూర్తయింది.", ta: "முடிந்தது.", kn: "ಮುಗಿದಿದೆ." } });
   } else if (outcome === "stopped") useRun.setState({ phase: "paused" });
   else if (outcome === "declined") useRun.setState({ phase: "declined" });
   else if (outcome === "denied") useRun.setState({ phase: "denied" });

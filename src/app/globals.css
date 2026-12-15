@@ -45,7 +45,7 @@
   --color-bad: var(--bad);
   --color-bad-bg: var(--bad-bg);
   --color-info-bg: var(--info-bg);
-  --font-sans: var(--font-atkinson), var(--font-anek-deva), var(--font-anek-telugu), var(--font-anek-tamil), system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), var(--font-anek-deva), var(--font-anek-telugu), var(--font-anek-tamil), var(--font-anek-kannada), system-ui, sans-serif;
   --font-mono: var(--font-atkinson-mono), var(--font-atkinson), ui-monospace, monospace;
   --radius-card: 24px;
   /* Named breakpoint for large desktops (1440px+), ordered after lg/xl so it wins */
@@ -68,19 +68,21 @@ body {
 :lang(hi) body {
   line-height: 1.75;
 }
-/* Telugu and Tamil have tall stacked letters: give them extra line room */
+/* Telugu, Tamil and Kannada have tall stacked letters: give them extra line room */
 :lang(te) body,
-:lang(ta) body {
+:lang(ta) body,
+:lang(kn) body {
   line-height: 1.85;
 }
 /* Indian-script headings: roomier line height, no negative tracking */
 :lang(hi) :is(h1, h2, h3),
 :lang(te) :is(h1, h2, h3),
-:lang(ta) :is(h1, h2, h3) {
+:lang(ta) :is(h1, h2, h3),
+:lang(kn) :is(h1, h2, h3) {
   line-height: 1.25;
   letter-spacing: 0;
 }
-/* Long Telugu/Tamil words must wrap instead of widening the page */
+/* Long Telugu/Tamil/Kannada words must wrap instead of widening the page */
 h1,
 h2,
 h3,

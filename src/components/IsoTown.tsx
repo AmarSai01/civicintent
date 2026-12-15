@@ -5,12 +5,12 @@ import { useStore } from "@/lib/store";
 import type { Lang } from "@/lib/types";
 
 const PINS: Record<string, Record<Lang, string>> = {
-  revenue: { en: "Revenue", hi: "राजस्व", te: "రెవెన్యూ", ta: "வருவாய்" },
-  water: { en: "Water board", hi: "जल बोर्ड", te: "జల మండలి", ta: "குடிநீர் வாரியம்" },
-  transport: { en: "Transport", hi: "परिवहन", te: "రవాణా", ta: "போக்குவரத்து" },
-  municipal: { en: "Municipal", hi: "नगर पालिका", te: "పురపాలిక", ta: "நகராட்சி" },
-  you: { en: "You", hi: "आप", te: "మీరు", ta: "நீங்கள்" },
-  done: { en: "Done ✓", hi: "हो गया ✓", te: "పూర్తి ✓", ta: "முடிந்தது ✓" },
+  revenue: { en: "Revenue", hi: "राजस्व", te: "రెవెన్యూ", ta: "வருவாய்", kn: "ಕಂದಾಯ" },
+  water: { en: "Water board", hi: "जल बोर्ड", te: "జల మండలి", ta: "குடிநீர் வாரியம்", kn: "ಜಲ ಮಂಡಳಿ" },
+  transport: { en: "Transport", hi: "परिवहन", te: "రవాణా", ta: "போக்குவரத்து", kn: "ಸಾರಿಗೆ" },
+  municipal: { en: "Municipal", hi: "नगर पालिका", te: "పురపాలిక", ta: "நகராட்சி", kn: "ನಗರಸಭೆ" },
+  you: { en: "You", hi: "आप", te: "మీరు", ta: "நீங்கள்", kn: "ನೀವು" },
+  done: { en: "Done ✓", hi: "हो गया ✓", te: "పూర్తి ✓", ta: "முடிந்தது ✓", kn: "ಮುಗಿದಿದೆ ✓" },
 };
 
 /** Isometric block: top, left and right faces. */
@@ -33,7 +33,7 @@ function Block({ x, y, w, h, top, left, right }: { x: number; y: number; w: numb
 function Pin({ x, y, w, label, tone = "light" }: { x: number; y: number; w: number; label: string; tone?: "light" | "dark" | "sun" }) {
   const fill = tone === "dark" ? "var(--ink)" : tone === "sun" ? "var(--sun)" : "#fff";
   const text = tone === "dark" ? "#fff" : "var(--ink)";
-  // the pin grows to fit its word, so Telugu and Tamil labels never spill out
+  // the pin grows to fit its word, so Telugu, Tamil and Kannada labels never spill out
   const ref = useRef<SVGTextElement>(null);
   const [width, setWidth] = useState(w);
   useLayoutEffect(() => {

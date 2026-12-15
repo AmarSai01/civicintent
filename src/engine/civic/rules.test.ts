@@ -1,6 +1,6 @@
 /**
  * The rule reader is the backup that understands requests with no AI at all
- * (no key, rate limits, offline). Every demo request must work through it, in all four languages.
+ * (no key, rate limits, offline). Every demo request must work through it, in all five languages.
  */
 import { describe, expect, it } from "vitest";
 import { parseRules } from "./rules";
@@ -62,7 +62,7 @@ describe("rule reader: officer decisions", () => {
   });
 });
 
-describe("rule reader: Hindi, Telugu, Tamil", () => {
+describe("rule reader: Hindi, Telugu, Tamil, Kannada", () => {
   it.each([
     ["मेरा बिजली का बिल भर दो", "pay_bill", { bill: "electricity" }],
     ["आय प्रमाण पत्र के लिए आवेदन करो और फीस भरो", "apply_service", { service: "income-certificate" }],
@@ -73,11 +73,17 @@ describe("rule reader: Hindi, Telugu, Tamil", () => {
     ["என் மின் கட்டணத்தைச் செலுத்து", "pay_bill", { bill: "electricity" }],
     ["வருமானச் சான்றிதழுக்கு விண்ணப்பித்து கட்டணம் செலுத்து", "apply_service", { service: "income-certificate" }],
     ["எனக்கு எந்தத் திட்டங்கள் கிடைக்கும்?", "check_schemes", {}],
+    ["ನನ್ನ ವಿದ್ಯುತ್ ಬಿಲ್ ಪಾವತಿಸು", "pay_bill", { bill: "electricity" }],
+    ["ಆದಾಯ ಪ್ರಮಾಣಪತ್ರಕ್ಕೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ ಶುಲ್ಕ ಪಾವತಿಸು", "apply_service", { service: "income-certificate" }],
+    ["ನನಗೆ ಯಾವ ಯೋಜನೆಗಳು ಸಿಗುತ್ತವೆ?", "check_schemes", {}],
+    ["ರವಿ ಕುಮಾರ್ ಅವರ ಅರ್ಜಿಯನ್ನು ಅನುಮೋದಿಸು", "decide_application", { decision: "approved", applicant: "Ravi Kumar" }],
+    ["ಪರಿಶೀಲನಾ ಸರದಿಯನ್ನು ತೆರೆ", "open_page", { page: "officer" }],
+    ["ನನ್ನ ಚಟುವಟಿಕೆ ತೋರಿಸು", "open_page", { page: "activity" }],
   ])("%s", (text, goal, slots) => {
     expect(read(text)).toEqual({ goal, slots });
   });
 
-  it.each([["मेरा आवेदन क्यों लौटाया गया? ठीक कर दो"], ["నా దరఖాస్తు ఎందుకు తిరిగి వచ్చింది? సరిచేయి"], ["என் விண்ணப்பம் ஏன் திருப்பி அனுப்பப்பட்டது? சரி செய்"]])(
+  it.each([["मेरा आवेदन क्यों लौटाया गया? ठीक कर दो"], ["నా దరఖాస్తు ఎందుకు తిరిగి వచ్చింది? సరిచేయి"], ["என் விண்ணப்பம் ஏன் திருப்பி அனுப்பப்பட்டது? சரி செய்"], ["ನನ್ನ ಅರ್ಜಿಯನ್ನು ಯಾಕೆ ಹಿಂದಕ್ಕೆ ಕಳುಹಿಸಲಾಯಿತು? ಸರಿಪಡಿಸು"]])(
     "fix request: %s",
     (text) => {
       expect(read(text).goal).toBe("fix_application");

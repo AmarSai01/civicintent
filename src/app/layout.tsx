@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible_Next, Atkinson_Hyperlegible_Mono, Anek_Devanagari, Anek_Telugu, Anek_Tamil } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Atkinson_Hyperlegible_Mono, Anek_Devanagari, Anek_Telugu, Anek_Tamil, Anek_Kannada } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -10,17 +10,18 @@ import { PageMotion } from "@/components/PageMotion";
 import { AccessGuard } from "@/components/AccessGuard";
 
 /* Atkinson Hyperlegible (Braille Institute): every letter is distinct, built for low-vision readers.
-   Anek Devanagari / Telugu / Tamil render the Indian scripts; the Mono cut is used only for application numbers and amounts. */
+   Anek Devanagari / Telugu / Tamil / Kannada render the Indian scripts; the Mono cut is used only for application numbers and amounts. */
 const atkinson = Atkinson_Hyperlegible_Next({ subsets: ["latin", "latin-ext"], variable: "--font-atkinson" });
 const atkinsonMono = Atkinson_Hyperlegible_Mono({ subsets: ["latin"], variable: "--font-atkinson-mono" });
 const anekDeva = Anek_Devanagari({ subsets: ["devanagari"], variable: "--font-anek-deva" });
 const anekTelugu = Anek_Telugu({ subsets: ["telugu"], variable: "--font-anek-telugu" });
 const anekTamil = Anek_Tamil({ subsets: ["tamil"], variable: "--font-anek-tamil" });
+const anekKannada = Anek_Kannada({ subsets: ["kannada"], variable: "--font-anek-kannada" });
 
 /* Links in share cards need a full address: the live site on Vercel, or this computer while developing. */
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000";
 const description =
-  "Say what you need in English, Hindi, Telugu or Tamil. CivicIntent opens the right service, fills the form, attaches your documents and pays the fee, with your approval.";
+  "Say what you need in English, Hindi, Telugu, Tamil or Kannada. CivicIntent opens the right service, fills the form, attaches your documents and pays the fee, with your approval.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -35,11 +36,11 @@ export const metadata: Metadata = {
    Reads the same saved settings the store uses; any problem just leaves the defaults.
    It also hides the page ("booting") until the saved person and language are loaded, so a refresh never shows
    the default citizen page first. Providers removes the class and fades the page in; the timer is a safety net. */
-const EARLY_SETTINGS = `document.documentElement.classList.add("booting");setTimeout(function(){document.documentElement.classList.remove("booting")},2500);try{var s=JSON.parse(localStorage.getItem("civicintent-demo-v1")||"{}").state||{};var t=[0.9,1,1.125,1.25].indexOf(s.textScale)>=0?s.textScale:1;document.documentElement.style.setProperty("--text-scale",String(t));if(["en","hi","te","ta"].indexOf(s.lang)>=0)document.documentElement.lang=s.lang;}catch(e){}`;
+const EARLY_SETTINGS = `document.documentElement.classList.add("booting");setTimeout(function(){document.documentElement.classList.remove("booting")},2500);try{var s=JSON.parse(localStorage.getItem("civicintent-demo-v1")||"{}").state||{};var t=[0.9,1,1.125,1.25].indexOf(s.textScale)>=0?s.textScale:1;document.documentElement.style.setProperty("--text-scale",String(t));if(["en","hi","te","ta","kn"].indexOf(s.lang)>=0)document.documentElement.lang=s.lang;}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${atkinson.variable} ${atkinsonMono.variable} ${anekDeva.variable} ${anekTelugu.variable} ${anekTamil.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" className={`${atkinson.variable} ${atkinsonMono.variable} ${anekDeva.variable} ${anekTelugu.variable} ${anekTamil.variable} ${anekKannada.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: EARLY_SETTINGS }} />
       </head>

@@ -27,6 +27,7 @@ export default function OfficerPage() {
             "यह पेज अधिकारियों के लिए है। आवेदनों की समीक्षा के लिए ऊपर की पट्टी से Anita Nair (officer) चुनें।",
             "ఈ పేజీ అధికారుల కోసం. దరఖాస్తులను పరిశీలించడానికి పై పట్టీలో Anita Nair (officer)ను ఎంచుకోండి.",
             "இந்தப் பக்கம் அலுவலர்களுக்கானது. விண்ணப்பங்களைப் பரிசீலிக்க மேல் பட்டியில் Anita Nair (officer) என்பதைத் தேர்ந்தெடுங்கள்.",
+            "ಈ ಪುಟ ಅಧಿಕಾರಿಗಳಿಗಾಗಿ. ಅರ್ಜಿಗಳನ್ನು ಪರಿಶೀಲಿಸಲು ಮೇಲಿನ ಪಟ್ಟಿಯಿಂದ Anita Nair (officer) ಆಯ್ಕೆಮಾಡಿ.",
           )}
         </Notice>
       </Container>
@@ -38,7 +39,7 @@ export default function OfficerPage() {
 
   return (
     <>
-      <PageHeader title={t("officer")} lead={tx(`${queue.length} applications waiting. Oldest first.`, `${queue.length} आवेदन प्रतीक्षा में। सबसे पुराने पहले।`, `${queue.length} దరఖాస్తులు వేచి ఉన్నాయి. పాతవి ముందు.`, `${queue.length} விண்ணப்பங்கள் காத்திருக்கின்றன. பழையவை முதலில்.`)} />
+      <PageHeader title={t("officer")} lead={tx(`${queue.length} applications waiting. Oldest first.`, `${queue.length} आवेदन प्रतीक्षा में। सबसे पुराने पहले।`, `${queue.length} దరఖాస్తులు వేచి ఉన్నాయి. పాతవి ముందు.`, `${queue.length} விண்ணப்பங்கள் காத்திருக்கின்றன. பழையவை முதலில்.`, `${queue.length} ಅರ್ಜಿಗಳು ಕಾಯುತ್ತಿವೆ. ಹಳೆಯವು ಮೊದಲು.`)} />
       <Container className="py-10">
         {!canDecide && (
           <div className="mb-6">
@@ -48,17 +49,19 @@ export default function OfficerPage() {
                 "आप यह सूची एडमिन के रूप में देख रहे हैं। केवल अधिकारी स्वीकृत, वापस या अस्वीकार कर सकते हैं, इसलिए निर्णय वाले बटन छिपे हैं।",
                 "మీరు ఈ జాబితాను అడ్మిన్‌గా చూస్తున్నారు. అధికారులు మాత్రమే ఆమోదించగలరు, తిరిగి పంపగలరు లేదా తిరస్కరించగలరు, అందుకే నిర్ణయ బటన్లు దాచబడ్డాయి.",
                 "நீங்கள் இந்தப் பட்டியலை நிர்வாகியாகப் பார்க்கிறீர்கள். அலுவலர்கள் மட்டுமே அங்கீகரிக்கவோ, திருப்பி அனுப்பவோ, நிராகரிக்கவோ முடியும், அதனால் முடிவு பொத்தான்கள் மறைக்கப்பட்டுள்ளன.",
+                "ನೀವು ಈ ಸರದಿಯನ್ನು ನಿರ್ವಾಹಕರಾಗಿ ನೋಡುತ್ತಿದ್ದೀರಿ. ಅಧಿಕಾರಿಗಳು ಮಾತ್ರ ಅನುಮೋದಿಸಬಹುದು, ಹಿಂದಕ್ಕೆ ಕಳುಹಿಸಬಹುದು ಅಥವಾ ತಿರಸ್ಕರಿಸಬಹುದು, ಆದ್ದರಿಂದ ನಿರ್ಧಾರದ ಬಟನ್‌ಗಳನ್ನು ಮರೆಮಾಡಲಾಗಿದೆ.",
               )}
             </Notice>
           </div>
         )}
         {queue.length === 0 ? (
-          <EmptyState title={tx("The queue is empty", "सूची खाली है", "జాబితా ఖాళీగా ఉంది", "பட்டியல் காலியாக உள்ளது")}>
+          <EmptyState title={tx("The queue is empty", "सूची खाली है", "జాబితా ఖాళీగా ఉంది", "பட்டியல் காலியாக உள்ளது", "ಸರದಿ ಖಾಲಿಯಾಗಿದೆ")}>
             {tx(
               "New applications will appear here as citizens submit them.",
               "नागरिक जैसे ही आवेदन भेजेंगे, वे यहाँ दिखेंगे।",
               "పౌరులు దరఖాస్తులు పంపగానే అవి ఇక్కడ కనిపిస్తాయి.",
               "குடிமக்கள் விண்ணப்பங்களை அனுப்பியதும் அவை இங்கே தோன்றும்.",
+              "ನಾಗರಿಕರು ಅರ್ಜಿ ಸಲ್ಲಿಸಿದಂತೆ ಹೊಸ ಅರ್ಜಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
             )}
           </EmptyState>
         ) : (
@@ -89,15 +92,15 @@ export default function OfficerPage() {
                     </div>
                     {canDecide && (
                     <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
-                      <Field id={`r-${a.id}`} label={tx("Reason (needed to send back or reject)", "कारण (वापस भेजने या अस्वीकार करने के लिए ज़रूरी)", "కారణం (తిరిగి పంపడానికి లేదా తిరస్కరించడానికి అవసరం)", "காரணம் (திருப்பி அனுப்ப அல்லது நிராகரிக்கத் தேவை)")}>
+                      <Field id={`r-${a.id}`} label={tx("Reason (needed to send back or reject)", "कारण (वापस भेजने या अस्वीकार करने के लिए ज़रूरी)", "కారణం (తిరిగి పంపడానికి లేదా తిరస్కరించడానికి అవసరం)", "காரணம் (திருப்பி அனுப்ப அல்லது நிராகரிக்கத் தேவை)", "ಕಾರಣ (ಹಿಂದಕ್ಕೆ ಕಳುಹಿಸಲು ಅಥವಾ ತಿರಸ್ಕರಿಸಲು ಅಗತ್ಯ)")}>
                         <input id={`r-${a.id}`} className={inputCls} value={remarks[a.id] ?? ""} onChange={(e) => setRemarks({ ...remarks, [a.id]: e.target.value })} />
                       </Field>
                       <div className="flex flex-wrap gap-2">
                         {(
                           [
-                            ["approved", tx("Approve", "स्वीकृत करें", "ఆమోదించండి", "அங்கீகரி"), "primary"],
-                            ["needs-fix", tx("Send back", "वापस भेजें", "తిరిగి పంపండి", "திருப்பி அனுப்பு"), "secondary"],
-                            ["rejected", tx("Reject", "अस्वीकार करें", "తిరస్కరించండి", "நிராகரி"), "danger"],
+                            ["approved", tx("Approve", "स्वीकृत करें", "ఆమోదించండి", "அங்கீகரி", "ಅನುಮೋದಿಸಿ"), "primary"],
+                            ["needs-fix", tx("Send back", "वापस भेजें", "తిరిగి పంపండి", "திருப்பி அனுப்பு", "ಹಿಂದಕ್ಕೆ ಕಳುಹಿಸಿ"), "secondary"],
+                            ["rejected", tx("Reject", "अस्वीकार करें", "తిరస్కరించండి", "நிராகரி", "ತಿರಸ್ಕರಿಸಿ"), "danger"],
                           ] as const
                         ).map(([d, label, v]) => (
                           <Button
@@ -129,7 +132,7 @@ export default function OfficerPage() {
         )}
         {done.length > 0 && (
           <>
-            <h2 className="mt-12 text-[1.4rem]">{tx("Decided by you", "आपके निर्णय", "మీరు నిర్ణయించినవి", "நீங்கள் முடிவு செய்தவை")}</h2>
+            <h2 className="mt-12 text-[1.4rem]">{tx("Decided by you", "आपके निर्णय", "మీరు నిర్ణయించినవి", "நீங்கள் முடிவு செய்தவை", "ನೀವು ನಿರ್ಧರಿಸಿದವು")}</h2>
             <ul className="mt-4 flex flex-col gap-2">
               <AnimatePresence initial={false}>
               {done.map((a) => (

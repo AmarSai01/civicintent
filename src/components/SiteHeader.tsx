@@ -21,6 +21,7 @@ const languages: { id: Lang; label: string }[] = [
   { id: "hi", label: "हिन्दी (Hindi)" },
   { id: "te", label: "తెలుగు (Telugu)" },
   { id: "ta", label: "தமிழ் (Tamil)" },
+  { id: "kn", label: "ಕನ್ನಡ (Kannada)" },
 ];
 
 /** Hover on a menu link: it lifts into a white chip with the cards' hard teal shadow.
@@ -90,7 +91,7 @@ function AskButton({ className }: { className?: string }) {
         )}
       >
         <LogIn size={18} aria-hidden />
-        {tx("Log in", "लॉग इन", "లాగిన్", "உள்நுழை")}
+        {tx("Log in", "लॉग इन", "లాగిన్", "உள்நுழை", "ಲಾಗಿನ್")}
       </Link>
     );
   const close = () => ref.current?.close();
@@ -235,7 +236,7 @@ function TryAs() {
   const signedIn = useAuth((s) => s.status) === "in";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const roleWord = (r: Role) => (r === "officer" ? tx("officer", "अधिकारी", "అధికారి", "அலுவலர்") : tx("admin", "एडमिन", "అడ్మిన్", "நிர்வாகி"));
+  const roleWord = (r: Role) => (r === "officer" ? tx("officer", "अधिकारी", "అధికారి", "அலுவலர்", "ಅಧಿಕಾರಿ") : tx("admin", "एडमिन", "అడ్మిన్", "நிர்வாகி", "ನಿರ್ವಾಹಕ"));
   const option = (id: string) => {
     const p = people.find((x) => x.id === id);
     return p ? (
@@ -250,9 +251,9 @@ function TryAs() {
   return (
     <label
       className={cx("flex max-w-full min-w-0 items-center gap-2 rounded-xl bg-paper py-0.5 pr-1 pl-3 text-[0.9rem] shadow-[inset_0_0_0_2px_var(--coral)]", busy && "opacity-70")}
-      title={error || tx("Demo: step in as any test person, no password needed", "डेमो: बिना पासवर्ड किसी भी परीक्षण व्यक्ति के रूप में देखें", "డెమో: పాస్‌వర్డ్ లేకుండా ఏ పరీక్ష వ్యక్తిగానైనా చూడండి", "டெமோ: கடவுச்சொல் இல்லாமல் எந்தச் சோதனை நபராகவும் பாருங்கள்")}
+      title={error || tx("Demo: step in as any test person, no password needed", "डेमो: बिना पासवर्ड किसी भी परीक्षण व्यक्ति के रूप में देखें", "డెమో: పాస్‌వర్డ్ లేకుండా ఏ పరీక్ష వ్యక్తిగానైనా చూడండి", "டெமோ: கடவுச்சொல் இல்லாமல் எந்தச் சோதனை நபராகவும் பாருங்கள்", "ಡೆಮೊ: ಪಾಸ್‌ವರ್ಡ್ ಇಲ್ಲದೆ ಯಾವುದೇ ಪರೀಕ್ಷಾ ವ್ಯಕ್ತಿಯಾಗಿ ನೋಡಿ")}
     >
-      <span className="font-bold whitespace-nowrap">{signedIn ? t("signedInAs") : tx("Try as", "इस रूप में देखें", "ఇలా చూడండి", "இவராகப் பாருங்கள்")}</span>
+      <span className="font-bold whitespace-nowrap">{signedIn ? t("signedInAs") : tx("Try as", "इस रूप में देखें", "ఇలా చూడండి", "இவராகப் பாருங்கள்", "ಇವರಾಗಿ ನೋಡಿ")}</span>
       <select
         value={signedIn ? userId : ""}
         disabled={busy}
@@ -268,15 +269,15 @@ function TryAs() {
           else
             setError(
               r.reason === "setup"
-                ? tx("Demo sign-in is not set up on this copy of the site.", "साइट की इस कॉपी पर डेमो लॉग इन चालू नहीं है।", "ఈ సైట్ కాపీలో డెమో లాగిన్ ఏర్పాటు చేయలేదు.", "இந்தத் தளப் பிரதியில் டெமோ உள்நுழைவு அமைக்கப்படவில்லை.")
-                : tx("Could not sign in. Try again in a minute.", "लॉग इन नहीं हो सका। एक मिनट बाद फिर कोशिश करें।", "లాగిన్ కాలేదు. ఒక నిమిషం తర్వాత మళ్ళీ ప్రయత్నించండి.", "உள்நுழைய முடியவில்லை. ஒரு நிமிடம் கழித்து மீண்டும் முயலுங்கள்."),
+                ? tx("Demo sign-in is not set up on this copy of the site.", "साइट की इस कॉपी पर डेमो लॉग इन चालू नहीं है।", "ఈ సైట్ కాపీలో డెమో లాగిన్ ఏర్పాటు చేయలేదు.", "இந்தத் தளப் பிரதியில் டெமோ உள்நுழைவு அமைக்கப்படவில்லை.", "ಸೈಟ್‌ನ ಈ ಪ್ರತಿಯಲ್ಲಿ ಡೆಮೊ ಲಾಗಿನ್ ಹೊಂದಿಸಲಾಗಿಲ್ಲ.")
+                : tx("Could not sign in. Try again in a minute.", "लॉग इन नहीं हो सका। एक मिनट बाद फिर कोशिश करें।", "లాగిన్ కాలేదు. ఒక నిమిషం తర్వాత మళ్ళీ ప్రయత్నించండి.", "உள்நுழைய முடியவில்லை. ஒரு நிமிடம் கழித்து மீண்டும் முயலுங்கள்.", "ಲಾಗಿನ್ ಆಗಲಿಲ್ಲ. ಒಂದು ನಿಮಿಷದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."),
             );
         }}
         className="min-h-10 min-w-0 max-w-[15rem] cursor-pointer lg:max-xl:max-w-[11rem] rounded-lg bg-paper px-2 text-[0.95rem] font-medium"
       >
-        {!signedIn && <option value="">{busy ? tx("Signing in…", "लॉग इन हो रहा है…", "లాగిన్ అవుతోంది…", "உள்நுழைகிறது…") : tx("Pick a demo person…", "डेमो व्यक्ति चुनें…", "డెమో వ్యక్తిని ఎంచుకోండి…", "டெமோ நபரைத் தேர்ந்தெடுங்கள்…")}</option>}
-        <optgroup label={tx("Citizens", "नागरिक", "పౌరులు", "குடிமக்கள்")}>{citizens.map(option)}</optgroup>
-        <optgroup label={tx("Staff", "कर्मचारी", "సిబ్బంది", "பணியாளர்")}>{staff.map(option)}</optgroup>
+        {!signedIn && <option value="">{busy ? tx("Signing in…", "लॉग इन हो रहा है…", "లాగిన్ అవుతోంది…", "உள்நுழைகிறது…", "ಲಾಗಿನ್ ಆಗುತ್ತಿದೆ…") : tx("Pick a demo person…", "डेमो व्यक्ति चुनें…", "డెమో వ్యక్తిని ఎంచుకోండి…", "டெமோ நபரைத் தேர்ந்தெடுங்கள்…", "ಡೆಮೊ ವ್ಯಕ್ತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ…")}</option>}
+        <optgroup label={tx("Citizens", "नागरिक", "పౌరులు", "குடிமக்கள்", "ನಾಗರಿಕರು")}>{citizens.map(option)}</optgroup>
+        <optgroup label={tx("Staff", "कर्मचारी", "సిబ్బంది", "பணியாளர்", "ಸಿಬ್ಬಂದಿ")}>{staff.map(option)}</optgroup>
       </select>
       {error && (
         <span role="alert" className="max-w-[16rem] pr-2 text-[0.85rem] leading-tight font-semibold text-bad">
@@ -320,7 +321,7 @@ function Account() {
       >
         <LogOut size={17} aria-hidden />
         {/* with "Try as" the top bar is full on laptop widths: the icon alone there (still named for screen readers) */}
-        <span className={demoLoginOn ? "lg:max-xl:sr-only" : undefined}>{tx("Log out", "लॉग आउट", "లాగ్ అవుట్", "வெளியேறு")}</span>
+        <span className={demoLoginOn ? "lg:max-xl:sr-only" : undefined}>{tx("Log out", "लॉग आउट", "లాగ్ అవుట్", "வெளியேறு", "ಲಾಗ್ ಔಟ್")}</span>
       </button>
     </div>
   );
@@ -353,8 +354,9 @@ function SyncBadge() {
 export function SiteHeader() {
   const t = useT();
   const me = useMe();
-  // Before the first measurement (the server's HTML): Tamil menu words are long, so the full menu from 1440px; others from 1280px.
-  const longNav = useStore((s) => s.lang) === "ta";
+  // Before the first measurement (the server's HTML): Tamil and Kannada menu words are long, so the full menu from 1440px; others from 1280px.
+  const navLang = useStore((s) => s.lang);
+  const longNav = navLang === "ta" || navLang === "kn";
   // After it: the full menu shows only when it really fits beside the logo and buttons. Its width depends on the
   // role (citizens have the most links), the language and the text size, so a fixed screen width cannot decide it.
   const navRef = useRef<HTMLElement>(null);

@@ -8,7 +8,7 @@
  *                          →  runner: ask-before-sensitive, run, verify, retry once, audit
  */
 
-export type Lang = "en" | "hi" | "te" | "ta";
+export type Lang = "en" | "hi" | "te" | "ta" | "kn";
 export type Text = { en: string } & Partial<Record<Exclude<Lang, "en">, string>>;
 export const say = (t: Text, lang: Lang) => t[lang] ?? t.en;
 
@@ -166,7 +166,7 @@ export function plan(m: Manifest, goalId: string, slots: Record<string, string>,
       steps.push({
         action: "navigate",
         args: { to: target },
-        label: { en: `Open ${t.en}`, hi: `${t.hi ?? t.en} खोलें`, te: `${t.te ?? t.en} తెరవండి`, ta: `${t.ta ?? t.en} திறக்கவும்` },
+        label: { en: `Open ${t.en}`, hi: `${t.hi ?? t.en} खोलें`, te: `${t.te ?? t.en} తెరవండి`, ta: `${t.ta ?? t.en} திறக்கவும்`, kn: `${t.kn ?? t.en} ತೆರೆಯಿರಿ` },
         word: m.navigateWord,
         roles: ["*"],
         manualClicks: humanClicks,

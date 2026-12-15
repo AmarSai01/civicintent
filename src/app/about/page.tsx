@@ -18,7 +18,7 @@ export default function AboutPage() {
 
       <InfoSection title="What CivicIntent does">
         <p>
-          You type or say one sentence, like “Apply for an income certificate and pay the fee”, in English, Hindi, Telugu or Tamil. CivicIntent works out what you mean, finds the shortest way through the portal,
+          You type or say one sentence, like “Apply for an income certificate and pay the fee”, in English, Hindi, Telugu, Tamil or Kannada. CivicIntent works out what you mean, finds the shortest way through the portal,
           and does each step on the real pages while you watch: it fills the form from your profile, attaches documents from your locker, pays the fee and tracks the result.
         </p>
         <p>
@@ -48,7 +48,7 @@ export default function AboutPage() {
 
       <InfoSection title="Built with">
         <p>
-          Next.js, React, TypeScript and Tailwind CSS. Requests are understood by Google Gemini, with Groq as a backup, and a rule-based parser in all four languages when there is no internet or no AI key. Records live in a Supabase database and reach other devices as they change. The AI only
+          Next.js, React, TypeScript and Tailwind CSS. Requests are understood by Google Gemini, with Groq as a backup, and a rule-based parser in all five languages when there is no internet or no AI key. Records live in a Supabase database and reach other devices as they change. The AI only
           reads the sentence; choosing pages, checking permissions and doing the work is ordinary code, so it behaves the same way every time.
         </p>
       </InfoSection>

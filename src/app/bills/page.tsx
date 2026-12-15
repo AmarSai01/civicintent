@@ -8,9 +8,9 @@ import { fmtDate, inr, pick, useT } from "@/lib/i18n";
 import type { Bill, Localized } from "@/lib/types";
 
 const meta: Record<Bill["kind"], { label: Localized; Icon: typeof Zap }> = {
-  electricity: { label: { en: "Electricity", hi: "बिजली", te: "కరెంటు", ta: "மின்சாரம்" }, Icon: Zap },
-  water: { label: { en: "Water", hi: "पानी", te: "నీరు", ta: "குடிநீர்" }, Icon: Droplets },
-  "property-tax": { label: { en: "Property tax", hi: "संपत्ति कर", te: "ఆస్తి పన్ను", ta: "சொத்து வரி" }, Icon: Landmark },
+  electricity: { label: { en: "Electricity", hi: "बिजली", te: "కరెంటు", ta: "மின்சாரம்", kn: "ವಿದ್ಯುತ್" }, Icon: Zap },
+  water: { label: { en: "Water", hi: "पानी", te: "నీరు", ta: "குடிநீர்", kn: "ನೀರು" }, Icon: Droplets },
+  "property-tax": { label: { en: "Property tax", hi: "संपत्ति कर", te: "ఆస్తి పన్ను", ta: "சொத்து வரி", kn: "ಆಸ್ತಿ ತೆರಿಗೆ" }, Icon: Landmark },
 };
 
 /** Paid in the last few seconds (by the button or by CivicIntent): the card glows green and the tick pops once. */

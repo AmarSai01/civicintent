@@ -1,6 +1,6 @@
 /**
  * Rule-based intent parser — the backup that always works (offline, no API key, rate limits).
- * Understands English, Hindi, Telugu and Tamil for every goal CivicIntent supports.
+ * Understands English, Hindi, Telugu, Tamil and Kannada for every goal CivicIntent supports.
  * Pure function: safe on the server and in the browser.
  */
 import { schemes, services } from "@/lib/seed";
@@ -14,48 +14,48 @@ export interface ParsedIntent {
   model?: string;
 }
 
-/** Telugu/Tamil stems per service so inflected words still match (పత్రానికి, சான்றிதழுக்கு). */
+/** Telugu/Tamil/Kannada stems per service so inflected words still match (పత్రానికి, சான்றிதழுக்கு, ಪ್ರಮಾಣಪತ್ರಕ್ಕೆ). */
 const stems: Record<string, string[]> = {
-  "income-certificate": ["ఆదాయ", "வருமான"],
-  "residence-certificate": ["నివాస", "இருப்பிட", "domicile"],
-  "birth-certificate": ["జనన", "பிறப்பு"],
-  "senior-citizen-card": ["వృద్ధుల", "மூத்த குடிமக்கள்"],
-  "water-connection": ["నీటి కనెక్షన్", "குடிநீர் இணைப்பு", "water connection", "पानी कनेक्शन"],
-  "trade-licence": ["వ్యాపార", "வணிக"],
-  "land-record-copy": ["భూమి రికార్డు", "நிலப் பதிவேட்டு", "land record"],
-  "learner-permit": ["డ్రైవింగ్", "ஓட்டுநர்"],
-  "ration-card-update": ["రేషన్", "குடும்ப அட்டை"],
+  "income-certificate": ["ఆదాయ", "வருமான", "ಆದಾಯ"],
+  "residence-certificate": ["నివాస", "இருப்பிட", "ವಾಸಸ್ಥಳ", "ನಿವಾಸ", "domicile"],
+  "birth-certificate": ["జనన", "பிறப்பு", "ಜನನ"],
+  "senior-citizen-card": ["వృద్ధుల", "மூத்த குடிமக்கள்", "ಹಿರಿಯ ನಾಗರಿಕ"],
+  "water-connection": ["నీటి కనెక్షన్", "குடிநீர் இணைப்பு", "ನೀರಿನ ಸಂಪರ್ಕ", "water connection", "पानी कनेक्शन"],
+  "trade-licence": ["వ్యాపార", "வணிக", "ವ್ಯಾಪಾರ"],
+  "land-record-copy": ["భూమి రికార్డు", "நிலப் பதிவேட்டு", "ಭೂ ದಾಖಲೆ", "land record"],
+  "learner-permit": ["డ్రైవింగ్", "ஓட்டுநர்", "ಚಾಲನಾ", "ಡ್ರೈವಿಂಗ್"],
+  "ration-card-update": ["రేషన్", "குடும்ப அட்டை", "ಪಡಿತರ", "ರೇಷನ್"],
 };
 
 const has = (s: string, re: RegExp) => re.test(s);
 
 const RX = {
-  decide: /\b(approve|reject)\b|स्वीकृत कर|मंज़ूर कर|अस्वीकार कर|ఆమోదించు|తిరస్కరించు|அங்கீகரி|நிராகரி/,
-  fix: /reject|sent back|send back|returned|fix|लौटा|ठीक|सुधार|తిరిగి|సరిచే|సవరించు|திருப்பி|சரி செய்|திருத்து/,
-  bill: /\bbill|बिल|బిల్లు|மின் கட்டண|குடிநீர் கட்டண|சொத்து வரி|property tax|संपत्ति कर|ఆస్తి పన్ను/,
-  complaint: /complain|report (a|the)?|शिकायत|ఫిర్యాదు|புகார்|pothole|garbage|street ?light/,
-  schemes: /scheme|eligible|benefit|योजना|योजनाएँ|పథక|திட்ட/,
-  compare: /compare|\bvs\.?\s|versus|which is better|तुलना|పోల్చ|పోలిక|ஒப்பிடு|ஒப்பீ/,
-  payFailed: /(payment|paid|pay|transaction).*(fail|declin|didn.?t go|did not go|stuck)|(fail|declin)\w*.*(payment|transaction)|(भुगतान|पेमेंट).*(असफल|विफल|फेल)|(असफल|विफल|फेल).*(भुगतान|पेमेंट)|చెల్లింపు.*విఫల|విఫల.*చెల్లింపు|(பணம் செலுத்த|பரிவர்த்தனை).*தோல்வி|தோல்வி.*(பணம்|பரிவர்த்தனை)/,
-  report: /monthly (report|summary|statement)|(report|summary|statement).*(month|payments|spent|spending)|(month|payments).*(report|summary|statement)|मासिक रिपोर्ट|महीने की रिपोर्ट|रिपोर्ट.*(महीने|भुगतान)|నెలవారీ నివేదిక|నివేదిక|மாதாந்திர அறிக்கை|அறிக்கை/,
-  pageQueue: /review queue|waiting for (review|approval|a decision)|pending applications|समीक्षा सूची|పరిశీలన జాబితా|பரிசீலனைப் பட்டியல்/,
-  pageApps: /my applications|track|status of|मेरे आवेदन|నా దరఖాస్తులు|என் விண்ணப்ப/,
-  pageDocs: /document locker|my documents|दस्तावेज़ लॉकर|పత్రాల లాకర్|ஆவணப் பெட்டக/,
-  pageActivity: /activity|history|गतिविधि|కార్యకలాప|செயல்பாடு/,
+  decide: /\b(approve|reject)\b|स्वीकृत कर|मंज़ूर कर|अस्वीकार कर|ఆమోదించు|తిరస్కరించు|அங்கீகரி|நிராகரி|ಅನುಮೋದಿಸು|ಅನುಮೋದಿಸಿ|ತಿರಸ್ಕರಿಸು|ತಿರಸ್ಕರಿಸಿ/,
+  fix: /reject|sent back|send back|returned|fix|लौटा|ठीक|सुधार|తిరిగి|సరిచే|సవరించు|திருப்பி|சரி செய்|திருத்து|ಹಿಂದಕ್ಕೆ|ಸರಿಪಡಿಸ|ತಿದ್ದುಪಡಿ/,
+  bill: /\bbill|बिल|బిల్లు|மின் கட்டண|குடிநீர் கட்டண|சொத்து வரி|property tax|संपत्ति कर|ఆస్తి పన్ను|ಬಿಲ್|ಆಸ್ತಿ ತೆರಿಗೆ/,
+  complaint: /complain|report (a|the)?|शिकायत|ఫిర్యాదు|புகார்|ದೂರು|pothole|garbage|street ?light/,
+  schemes: /scheme|eligible|benefit|योजना|योजनाएँ|పథక|திட்ட|ಯೋಜನೆ/,
+  compare: /compare|\bvs\.?\s|versus|which is better|तुलना|పోల్చ|పోలిక|ஒப்பிடு|ஒப்பீ|ಹೋಲಿಸ|ಹೋಲಿಕೆ/,
+  payFailed: /(payment|paid|pay|transaction).*(fail|declin|didn.?t go|did not go|stuck)|(fail|declin)\w*.*(payment|transaction)|(भुगतान|पेमेंट).*(असफल|विफल|फेल)|(असफल|विफल|फेल).*(भुगतान|पेमेंट)|చెల్లింపు.*విఫల|విఫల.*చెల్లింపు|(பணம் செலுத்த|பரிவர்த்தனை).*தோல்வி|தோல்வி.*(பணம்|பரிவர்த்தனை)|ಪಾವತಿ.*ವಿಫಲ|ವಿಫಲ.*ಪಾವತಿ/,
+  report: /monthly (report|summary|statement)|(report|summary|statement).*(month|payments|spent|spending)|(month|payments).*(report|summary|statement)|मासिक रिपोर्ट|महीने की रिपोर्ट|रिपोर्ट.*(महीने|भुगतान)|నెలవారీ నివేదిక|నివేదిక|மாதாந்திர அறிக்கை|அறிக்கை|ಮಾಸಿಕ ವರದಿ|ವರದಿ/,
+  pageQueue: /review queue|waiting for (review|approval|a decision)|pending applications|समीक्षा सूची|పరిశీలన జాబితా|பரிசீலனைப் பட்டியல்|ಪರಿಶೀಲನಾ ಸರದಿ/,
+  pageApps: /my applications|track|status of|मेरे आवेदन|నా దరఖాస్తులు|என் விண்ணப்ப|ನನ್ನ ಅರ್ಜಿ/,
+  pageDocs: /document locker|my documents|दस्तावेज़ लॉकर|పత్రాల లాకర్|ஆவணப் பெட்டக|ದಾಖಲೆ ಲಾಕರ್|ನನ್ನ ದಾಖಲೆ/,
+  pageActivity: /activity|history|गतिविधि|కార్యకలాప|செயல்பாடு|ಚಟುವಟಿಕೆ/,
 };
 
 function billKind(s: string): string | undefined {
-  if (/electric|current|power|बिजली|కరెంటు|విద్యుత్|மின்/.test(s)) return "electricity";
-  if (/water|पानी|నీటి|నీరు|குடிநீர்|நீர்/.test(s)) return "water";
-  if (/property|house tax|संपत्ति|ఆస్తి|சொத்து/.test(s)) return "property-tax";
+  if (/electric|current|power|बिजली|కరెంటు|విద్యుత్|மின்|ವಿದ್ಯುತ್|ಕರೆಂಟ್/.test(s)) return "electricity";
+  if (/water|पानी|నీటి|నీరు|குடிநீர்|நீர்|ನೀರ/.test(s)) return "water";
+  if (/property|house tax|संपत्ति|ఆస్తి|சொத்து|ಆಸ್ತಿ/.test(s)) return "property-tax";
   return undefined;
 }
 
 function complaintCategory(s: string): string {
-  if (/street ?light|lamp|बत्ती|లైట్|விளக்கு/.test(s)) return "streetlight";
-  if (/road|pothole|सड़क|రోడ్డు|రహదారి|சாலை/.test(s)) return "roads";
-  if (/garbage|drain|sewage|कचरा|नाली|చెత్త|కాలువ|குப்பை|வடிகால்/.test(s)) return "sanitation";
-  if (/power cut|electric|बिजली|కరెంటు|மின்/.test(s)) return "electricity";
+  if (/street ?light|lamp|बत्ती|లైట్|விளக்கு|ಬೀದಿ ದೀಪ|ದೀಪ/.test(s)) return "streetlight";
+  if (/road|pothole|सड़क|రోడ్డు|రహదారి|சாலை|ರಸ್ತೆ|ಗುಂಡಿ/.test(s)) return "roads";
+  if (/garbage|drain|sewage|कचरा|नाली|చెత్త|కాలువ|குப்பை|வடிகால்|ಕಸ|ಚರಂಡಿ/.test(s)) return "sanitation";
+  if (/power cut|electric|बिजली|కరెంటు|மின்|ವಿದ್ಯುತ್|ಕರೆಂಟ್/.test(s)) return "electricity";
   return "water";
 }
 
@@ -74,7 +74,7 @@ function monthOf(s: string): string | undefined {
 function schemesIn(s: string): string[] {
   const found: { id: string; at: number }[] = [];
   for (const x of schemes) {
-    const words = [x.name, x.nameHi, x.nameTe, x.nameTa, ...x.keywords].filter(Boolean).map((w) => w!.toLowerCase());
+    const words = [x.name, x.nameHi, x.nameTe, x.nameTa, x.nameKn, ...x.keywords].filter(Boolean).map((w) => w!.toLowerCase());
     const at = Math.min(...words.map((w) => s.indexOf(w)).filter((n) => n >= 0));
     if (Number.isFinite(at)) found.push({ id: x.id, at });
   }
@@ -83,8 +83,8 @@ function schemesIn(s: string): string[] {
 
 /** Names people may mention when deciding applications. */
 const nameHints = [
-  { re: /ravi|रवि|రవి|ரவி/, name: "Ravi Kumar" },
-  { re: /meera|मीरा|మీరా|மீரா/, name: "Meera Sharma" },
+  { re: /ravi|रवि|రవి|ரவி|ರವಿ/, name: "Ravi Kumar" },
+  { re: /meera|मीरा|మీరా|மீரா|ಮೀರಾ/, name: "Meera Sharma" },
 ];
 
 export function parseRules(raw: string): ParsedIntent {
@@ -94,8 +94,8 @@ export function parseRules(raw: string): ParsedIntent {
 
   // decisions first ("approve Ravi Kumar's application"), but not "why was my application sent back"
   // "send back KR-…" is an officer's decision too (a citizen says "sent back", about their own application)
-  if ((has(s, RX.decide) || /\bsend (it )?back\b/.test(s)) && !/\bmy\b|मेरा|मेरे|నా |என் /.test(s)) {
-    const decision = /reject|अस्वीकार|తిరస్కరించు|நிராகரி/.test(s) ? "rejected" : /send (it )?back|return/.test(s) ? "needs-fix" : "approved";
+  if ((has(s, RX.decide) || /\bsend (it )?back\b/.test(s)) && !/\bmy\b|मेरा|मेरे|నా |என் |ನನ್ನ/.test(s)) {
+    const decision = /reject|अस्वीकार|తిరస్కరించు|நிராகரி|ತಿರಸ್ಕರಿಸ/.test(s) ? "rejected" : /send (it )?back|return/.test(s) ? "needs-fix" : "approved";
     const id = s.match(/kr-\d{4}-\d{6}/i)?.[0]?.toUpperCase();
     const who = nameHints.find((n) => n.re.test(s))?.name;
     return out("decide_application", { decision, ...(id ? { appId: id } : {}), ...(who ? { applicant: who } : {}) }, who || id ? 0.85 : 0.6);

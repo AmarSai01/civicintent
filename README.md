@@ -9,7 +9,7 @@ An intent-based public-services portal built for **SNH'26 · Web Development · 
 ### [▶ Try it live: civicintent.amarsai.org](https://civicintent.amarsai.org)
 
 [![Live site](docs/readme/badges/live-site.svg)](https://civicintent.amarsai.org)
-[![78 tests passing](docs/readme/badges/tests.svg)](#run-it-locally)
+[![85 tests passing](docs/readme/badges/tests.svg)](#run-it-locally)
 [![MIT licence](docs/readme/badges/license.svg)](LICENSE)
 
 ![Next.js](docs/readme/badges/nextjs.svg)
@@ -22,7 +22,7 @@ An intent-based public-services portal built for **SNH'26 · Web Development · 
 ![Supabase](docs/readme/badges/supabase.svg)
 ![Vitest](docs/readme/badges/vitest.svg)
 ![Vercel](docs/readme/badges/vercel.svg)
-![English, Hindi, Telugu, Tamil](docs/readme/badges/languages.svg)
+![English, Hindi, Telugu, Tamil, Kannada](docs/readme/badges/languages.svg)
 
 <img src="docs/screenshots/home.png" alt="CivicIntent home page: an isometric town of public offices, a request box asking 'What do you need done?', and example requests" width="900">
 
@@ -41,7 +41,7 @@ That gap hits hardest for elderly people, first-time internet users and anyone m
 
 ## What CivicIntent does
 
-You type or speak one sentence, in **English, Hindi, Telugu or Tamil**. CivicIntent:
+You type or speak one sentence, in **English, Hindi, Telugu, Tamil or Kannada**. CivicIntent:
 
 1. **Understands** what you want (Gemini, with a rule-based backup that always works).
 2. **Plans the shortest valid route** through the portal using a shortest-path search over a map of its pages and actions.
@@ -58,14 +58,14 @@ It is **not a chatbot overlay**: the engine changes the actual application state
 | <img src="docs/screenshots/plan.png" alt="Task card listing a 6-step plan with an 'I'll ask you first' note on the payment step" width="440"> | <img src="docs/screenshots/working.png" alt="The real application form, highlighted, while the task card shows CHECKING. with the first three steps ticked" width="440"> |
 | **It asks before paying** | **Done, with clicks saved** |
 | <img src="docs/screenshots/ask.png" alt="Payment page open while the task card asks 'Shall I pay ₹30 now?'" width="440"> | <img src="docs/screenshots/done.png" alt="Application submitted with number KR-2026-004503 while the task card shows every step ticked" width="440"> |
-| **Asks when a request is ambiguous** | **Works in four languages** |
+| **Asks when a request is ambiguous** | **Works in five languages** |
 | <img src="docs/screenshots/clarify.png" alt="Officer Anita asks to approve Ravi Kumar's application on the review queue; the card asks which of two Ravi Kumars" width="440"> | <img src="docs/screenshots/telugu.png" alt="Home page in Telugu" width="440"> |
 
 ## How the engine works
 
 ```mermaid
 flowchart LR
-    A["Request<br/>(text or voice, 4 languages)"] --> B["Understand<br/>Gemini · rules backup"]
+    A["Request<br/>(text or voice, 5 languages)"] --> B["Understand<br/>Gemini · rules backup"]
     B -->|goal + details| C["Plan<br/>shortest path on the page graph"]
     C --> D["Permission check<br/>every step, by role"]
     D -->|plan in plain words| E["Your approval"]
@@ -86,7 +86,7 @@ flowchart LR
 
 | The brief asks for | Where it lives |
 |---|---|
-| Intent interpretation | `src/app/api/intent/route.ts` (Gemini), `src/engine/civic/rules.ts` (4-language rules) |
+| Intent interpretation | `src/app/api/intent/route.ts` (Gemini), `src/engine/civic/rules.ts` (5-language rules) |
 | Workflow generation | `plan()` and `shortestPath()` in `src/engine/core.ts` |
 | Permission validation | `deniedSteps()` before running, role check on every step in `runPlan()` |
 | Application / API execution | actions in `src/engine/civic/manifest.ts` drive the real store and pages |
@@ -120,7 +120,7 @@ The three example goals in the brief all work as written:
 | `Send back KR-2026-004390, the survey number is unclear` (as officer) | Sends it back with that reason, which the citizen sees |
 | `Pay my electricity bill` (as officer) | **Not allowed**: only citizens pay bills; the attempt is logged |
 | `Approve KR-2026-004402` (as admin) | **Not allowed**: admins see everything, but only officers decide |
-| `నా కరెంటు బిల్లు కట్టు` · `மின் கட்டணத்தைச் செலுத்து` · `मेरा बिजली का बिल भर दो` | Same flows in Telugu, Tamil and Hindi |
+| `నా కరెంటు బిల్లు కట్టు` · `மின் கட்டணத்தைச் செலுத்து` · `ನನ್ನ ವಿದ್ಯುತ್ ಬಿಲ್ ಪಾವತಿಸು` · `मेरा बिजली का बिल भर दो` | Same flows in Telugu, Tamil, Kannada and Hindi |
 
 Tip: tick **"Demo: next payment fails once"** in the footer to watch the engine recover from a payment-gateway timeout.
 
@@ -151,7 +151,7 @@ A citizen on a phone and an officer on a laptop see the same records, live. File
 ## Built for everyone
 
 - **Atkinson Hyperlegible**, designed by the Braille Institute for low-vision readers; no text under 14px; high-contrast colours.
-- **Four languages** with matching Indian-script fonts (Anek Devanagari, Anek Telugu, Anek Tamil) and voice input in each.
+- **Five languages** with matching Indian-script fonts (Anek Devanagari, Anek Telugu, Anek Tamil, Anek Kannada) and voice input in each.
 - **Read aloud** for every plan, question and result.
 - **Text size buttons (A− A A+)** that hold up to 200% browser zoom without breaking the layout.
 - Large touch targets, full keyboard use, visible focus rings, and all motion stops when the device asks for reduced motion.
@@ -200,11 +200,11 @@ The first visit fills the workspace with the starting demo data.
 npm test
 ```
 
-78 tests (Vitest), in under a second:
+85 tests (Vitest), in under a second:
 
 - **Engine core** (`src/engine/core.test.ts`): shortest paths, planning, click counting, permission blocking before anything runs, ask-before-paying, retry once, verification failures, Stop. Runs on a made-up library site to show the engine is site-independent.
 - **CivicIntent flows** (`src/engine/civic/flows.test.ts`): the real manifest and store, end to end: apply and pay, payment failure then retry, saying no, bills, fix and resubmit, the brief's three examples, citizen and admin blocked from deciding, "Which Ravi Kumar?", officer approve and send back, audit trail.
-- **Rule reader** (`src/engine/civic/rules.test.ts`): every demo request in English, Hindi, Telugu and Tamil, officer decisions, pages, and nonsense input.
+- **Rule reader** (`src/engine/civic/rules.test.ts`): every demo request in English, Hindi, Telugu, Tamil and Kannada, officer decisions, pages, and nonsense input.
 - **Sync** (`src/lib/sync-core.test.ts`): finding changed records, merging records from other devices, newest-first loading, and the audit-log limit.
 - **Who may open which page** (`src/lib/access.test.ts`): visitors see only the public pages, and citizens, officers and admins can each open only their own pages; unknown addresses still reach the "not found" page.
 
@@ -222,7 +222,7 @@ src/
 │       ├── rules.ts         # rule-based intent parser (EN · HI · TE · TA)
 │       ├── run.ts           # connects the engine to the real UI; role-aware checks
 │       ├── flows.test.ts    # end-to-end flows on the real manifest and store
-│       └── rules.test.ts    # rule parser in four languages
+│       └── rules.test.ts    # rule parser in five languages
 ├── app/
 │   ├── api/intent/route.ts  # AI understanding: Gemini Lite → Gemini → Groq → rules
 │   ├── login/               # email and password login; each role then sees only its own pages
@@ -261,6 +261,8 @@ Done:
 - [x] Real sign-in for each role
 - [x] Native-speaker review of the Telugu and Tamil text
 - [x] Officer and admin pages in Hindi, Telugu and Tamil
+- [x] Kannada across the whole site, voice input and the rule parser
+- [ ] Native-speaker review of the Kannada text
 
 Next:
 

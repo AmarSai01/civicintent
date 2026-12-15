@@ -1,4 +1,4 @@
-export type Lang = "en" | "hi" | "te" | "ta";
+export type Lang = "en" | "hi" | "te" | "ta" | "kn";
 
 /** Text in every supported language; English is required and is the fallback. */
 export type Localized = { en: string } & Partial<Record<Exclude<Lang, "en">, string>>;
@@ -11,6 +11,7 @@ export interface Person {
   nameHi: string;
   nameTe?: string;
   nameTa?: string;
+  nameKn?: string;
   fatherName?: string;
   dob?: string; // yyyy-mm-dd
   gender?: "female" | "male" | "other";
@@ -45,6 +46,7 @@ export interface Service {
   nameHi: string;
   nameTe?: string;
   nameTa?: string;
+  nameKn?: string;
   department: string;
   lifeEvent: LifeEvent;
   summary: string;
@@ -122,6 +124,7 @@ export interface Scheme {
   nameHi: string;
   nameTe?: string;
   nameTa?: string;
+  nameKn?: string;
   benefit: string;
   rules: {
     occupation?: Person["occupation"][];

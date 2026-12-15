@@ -22,9 +22,9 @@ export default function PaymentsPage() {
   const lang = useStore((s) => s.lang);
   const last = previousMonth();
   const filters: { id: PaymentFilter; label: string }[] = [
-    { id: "all", label: tx("All", "सभी", "అన్నీ", "அனைத்தும்") },
-    { id: "failed", label: tx("Failed", "असफल", "విఫలమైనవి", "தோல்வியடைந்தவை") },
-    { id: "month", label: `${tx("Last month", "पिछला महीना", "గత నెల", "கடந்த மாதம்")} (${monthName(last, lang)})` },
+    { id: "all", label: tx("All", "सभी", "అన్నీ", "அனைத்தும்", "ಎಲ್ಲಾ") },
+    { id: "failed", label: tx("Failed", "असफल", "విఫలమైనవి", "தோல்வியடைந்தவை", "ವಿಫಲವಾದವು") },
+    { id: "month", label: `${tx("Last month", "पिछला महीना", "గత నెల", "கடந்த மாதம்", "ಕಳೆದ ತಿಂಗಳು")} (${monthName(last, lang)})` },
   ];
 
   const people = useStore((s) => s.people);
@@ -47,7 +47,7 @@ export default function PaymentsPage() {
         </div>
       </PageHeader>
       <Container className="py-10">
-        <div role="group" aria-label={tx("Filter payments", "भुगतान छाँटें", "చెల్లింపులను వడపోయండి", "பணம் செலுத்துதல்களை வடிகட்டவும்")} className="flex flex-wrap gap-2">
+        <div role="group" aria-label={tx("Filter payments", "भुगतान छाँटें", "చెల్లింపులను వడపోయండి", "பணம் செலுத்துதல்களை வடிகட்டவும்", "ಪಾವತಿಗಳನ್ನು ಫಿಲ್ಟರ್ ಮಾಡಿ")} className="flex flex-wrap gap-2">
           {filters.map((f) => (
             <button
               key={f.id}
@@ -68,7 +68,7 @@ export default function PaymentsPage() {
         )}
         {mine.length === 0 ? (
           <div className="mt-6">
-            <EmptyState title={tx("No payments match", "कोई भुगतान नहीं मिला", "సరిపోయే చెల్లింపులు లేవు", "பொருந்தும் பணம் செலுத்துதல் இல்லை")}>{tx("Try another filter.", "कोई दूसरा फ़िल्टर चुनें।", "మరో వడపోత ప్రయత్నించండి.", "வேறு வடிகட்டியை முயலவும்.")}</EmptyState>
+            <EmptyState title={tx("No payments match", "कोई भुगतान नहीं मिला", "సరిపోయే చెల్లింపులు లేవు", "பொருந்தும் பணம் செலுத்துதல் இல்லை", "ಹೊಂದುವ ಪಾವತಿಗಳಿಲ್ಲ")}>{tx("Try another filter.", "कोई दूसरा फ़िल्टर चुनें।", "మరో వడపోత ప్రయత్నించండి.", "வேறு வடிகட்டியை முயலவும்.", "ಬೇರೆ ಫಿಲ್ಟರ್ ಪ್ರಯತ್ನಿಸಿ.")}</EmptyState>
           </div>
         ) : (
           <ul className="mt-6 flex flex-col gap-4">
@@ -87,18 +87,18 @@ export default function PaymentsPage() {
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
-                      <span className="num text-[1.3rem]">{p.amount ? inr(p.amount) : tx("Free", "निःशुल्क", "ఉచితం", "இலவசம்")}</span>
-                      <span className={cx("rounded-full px-3 py-1 text-[0.9rem] font-bold", p.status === "paid" ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad")}>{p.status === "paid" ? tx("Paid", "भुगतान हुआ", "చెల్లించబడింది", "செலுத்தப்பட்டது") : tx("Failed", "असफल", "విఫలమైంది", "தோல்வி")}</span>
+                      <span className="num text-[1.3rem]">{p.amount ? inr(p.amount) : tx("Free", "निःशुल्क", "ఉచితం", "இலவசம்", "ಉಚಿತ")}</span>
+                      <span className={cx("rounded-full px-3 py-1 text-[0.9rem] font-bold", p.status === "paid" ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad")}>{p.status === "paid" ? tx("Paid", "भुगतान हुआ", "చెల్లించబడింది", "செலுத்தப்பட்டது", "ಪಾವತಿಸಲಾಗಿದೆ") : tx("Failed", "असफल", "విఫలమైంది", "தோல்வி", "ವಿಫಲ")}</span>
                       {p.status === "failed" && (
                         <Button variant="secondary" data-why-toggle={p.id} aria-expanded={open} onClick={() => setOpen(open ? null : p.id)} className="min-h-11">
-                          {tx("Why?", "क्यों?", "ఎందుకు?", "ஏன்?")}
+                          {tx("Why?", "क्यों?", "ఎందుకు?", "ஏன்?", "ಯಾಕೆ?")}
                         </Button>
                       )}
                     </div>
                   </div>
                   {open && p.reason && (
                     <div data-why={p.id} className="mt-4 rounded-xl bg-bad-bg p-4 text-bad">
-                      <p className="font-bold">{tx("Why it failed", "यह क्यों असफल हुआ", "ఇది ఎందుకు విఫలమైంది", "இது ஏன் தோல்வியடைந்தது")}</p>
+                      <p className="font-bold">{tx("Why it failed", "यह क्यों असफल हुआ", "ఇది ఎందుకు విఫలమైంది", "இது ஏன் தோல்வியடைந்தது", "ಇದು ಯಾಕೆ ವಿಫಲವಾಯಿತು")}</p>
                       <p className="mt-1">{p.reason}</p>
                       {canRetry ? (
                         <Button
@@ -109,10 +109,10 @@ export default function PaymentsPage() {
                             setMsg(r.ok ? `Paid ${inr(p.amount)}. Reference ${r.value}.` : r.reason);
                           }}
                         >
-                          {tx(`Pay ${inr(p.amount)} again`, `${inr(p.amount)} फिर से भरें`, `${inr(p.amount)} మళ్ళీ చెల్లించండి`, `${inr(p.amount)} மீண்டும் செலுத்தவும்`)}
+                          {tx(`Pay ${inr(p.amount)} again`, `${inr(p.amount)} फिर से भरें`, `${inr(p.amount)} మళ్ళీ చెల్లించండి`, `${inr(p.amount)} மீண்டும் செலுத்தவும்`, `${inr(p.amount)} ಮತ್ತೆ ಪಾವತಿಸಿ`)}
                         </Button>
                       ) : bill?.paidOn ? (
-                        <p className="mt-2 font-bold text-ok">{tx("Paid later", "बाद में भुगतान हुआ", "తర్వాత చెల్లించబడింది", "பின்னர் செலுத்தப்பட்டது")} · {bill.paymentRef}</p>
+                        <p className="mt-2 font-bold text-ok">{tx("Paid later", "बाद में भुगतान हुआ", "తర్వాత చెల్లించబడింది", "பின்னர் செலுத்தப்பட்டது", "ನಂತರ ಪಾವತಿಸಲಾಗಿದೆ")} · {bill.paymentRef}</p>
                       ) : null}
                     </div>
                   )}

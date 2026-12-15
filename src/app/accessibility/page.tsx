@@ -4,8 +4,8 @@ import { InfoPage, InfoSection } from "@/components/InfoPage";
 
 const FEATURES: [string, string][] = [
   ["Larger text", "The A A A buttons in the top bar make all text bigger. Your choice is remembered."],
-  ["A font made for reading", "Atkinson Hyperlegible, designed by the Braille Institute so similar letters like I, l and 1 never look alike. Hindi, Telugu and Tamil use matching Anek fonts."],
-  ["Four languages", "English, Hindi, Telugu and Tamil for menus, forms, plans and spoken answers."],
+  ["A font made for reading", "Atkinson Hyperlegible, designed by the Braille Institute so similar letters like I, l and 1 never look alike. Hindi, Telugu, Tamil and Kannada use matching Anek fonts."],
+  ["Five languages", "English, Hindi, Telugu, Tamil and Kannada for menus, forms, plans and spoken answers."],
   ["Speak instead of typing", "Press Speak in the request box and say what you need."],
   ["Read aloud", "The task card can read each step and the result out loud in your language."],
   ["Keyboard only", "Every button, link and form works with Tab and Enter. A clear yellow ring shows where you are, and “Skip to main content” is the first thing Tab reaches."],

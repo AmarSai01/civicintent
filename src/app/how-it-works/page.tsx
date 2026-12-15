@@ -87,7 +87,7 @@ const ROLE_STEPS: Record<Role, string[]> = {
 };
 
 const CHECKS: { need: string; how: string; href: string; where: string }[] = [
-  { need: "Understand intent", how: "English, Hindi, Telugu and Tamil, typed or spoken. Gemini with a rule-based backup.", href: "/", where: "Home request box" },
+  { need: "Understand intent", how: "English, Hindi, Telugu, Tamil and Kannada, typed or spoken. Gemini with a rule-based backup.", href: "/", where: "Home request box" },
   { need: "Turn intent into actions", how: "A goal becomes steps you can read before you say yes.", href: "/", where: "The plan card" },
   { need: "Check permissions", how: "Role check on every step. A citizen cannot approve applications.", href: "/officer", where: "Review queue" },
   { need: "Shortest workflow", how: "Shortest path over the page graph, with clicks saved shown at the end.", href: "#graph", where: "Page graph above" },

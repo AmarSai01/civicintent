@@ -8,7 +8,7 @@ const QUESTIONS: [string, string][] = [
     "What can I ask for?",
     "Anything the portal offers: apply for a certificate or licence, pay a bill, fix an application that was sent back, check which schemes you can get, compare schemes, find out why a payment failed, report a local problem, or prepare a monthly report. If a request is unclear, CivicIntent asks you a short question instead of guessing.",
   ],
-  ["Which languages can I use?", "English, Hindi, Telugu and Tamil, typed or spoken. You can also mix them. Change the site's language from the top bar or the footer."],
+  ["Which languages can I use?", "English, Hindi, Telugu, Tamil and Kannada, typed or spoken. You can also mix them. Change the site's language from the top bar or the footer."],
   [
     "Will it do anything without asking me?",
     "No. It first shows the plan and waits for your yes. Anything that costs money or sends something, like paying a fee or submitting a form, asks you again at that step.",

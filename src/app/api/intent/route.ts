@@ -50,7 +50,7 @@ const schema = {
 };
 
 const SYSTEM = `You read one request from a citizen or officer of a public-services portal and return JSON only.
-The request may be in English, Hindi, Telugu or Tamil (or mixed). Pick exactly one goal:
+The request may be in English, Hindi, Telugu, Tamil or Kannada (or mixed). Pick exactly one goal:
 - apply_service: apply for a service. Set "service" to one of: ${services.map((s) => `${s.slug} (${s.name})`).join("; ")}.
 - pay_bill: pay a bill. Set "bill" if the kind is clear.
 - fix_application: the person's OWN application ("my application") was sent back / rejected and they want it fixed. If another person is named, it is decide_application instead.
