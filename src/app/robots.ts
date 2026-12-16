@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 /* Served at /robots.txt: tells search engines they may read the public pages,
    skip the server routes and the signed-in pages, and where the sitemap is. */
-export const SITE_URL = "https://civicintent.amarsai.org";
+import { SITE_URL } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {

@@ -8,6 +8,16 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { EngineHost } from "@/components/TaskCard";
 import { PageMotion } from "@/components/PageMotion";
 import { AccessGuard } from "@/components/AccessGuard";
+import { AUTHOR_NAME, AUTHOR_URL, SITE_URL } from "@/lib/site";
+
+/* Structured data: tells search engines what this site is and who made it. */
+const SITE_JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "CivicIntent",
+  url: SITE_URL,
+  creator: { "@type": "Person", name: AUTHOR_NAME, url: AUTHOR_URL, sameAs: [AUTHOR_URL] },
+}).replace(/</g, "\\u003c");
 
 /* Atkinson Hyperlegible (Braille Institute): every letter is distinct, built for low-vision readers.
    Anek Devanagari / Telugu / Tamil / Kannada render the Indian scripts; the Mono cut is used only for application numbers and amounts. */
@@ -28,6 +38,8 @@ export const metadata: Metadata = {
   title: { default: "CivicIntent — Public services by intent", template: "%s · CivicIntent" },
   description,
   applicationName: "CivicIntent",
+  authors: [{ name: AUTHOR_NAME, url: AUTHOR_URL }],
+  creator: AUTHOR_NAME,
   openGraph: { type: "website", siteName: "CivicIntent", title: "CivicIntent — Every office. One walk.", description, locale: "en_IN" },
   twitter: { card: "summary_large_image", title: "CivicIntent — Every office. One walk.", description },
 };
@@ -43,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${atkinson.variable} ${atkinsonMono.variable} ${anekDeva.variable} ${anekTelugu.variable} ${anekTamil.variable} ${anekKannada.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: EARLY_SETTINGS }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_JSON_LD }} />
       </head>
       <body className="min-h-full flex flex-col">
         <Providers>

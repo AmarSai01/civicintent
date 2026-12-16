@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "./robots";
+import { SITE_URL } from "@/lib/site";
 
 /* Served at /sitemap.xml: the pages anyone can open without signing in. */
 const PUBLIC_PAGES: { path: string; priority: number }[] = [

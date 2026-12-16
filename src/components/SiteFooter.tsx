@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMe, useStore } from "@/lib/store";
 import { accessTo, useAuth } from "@/lib/access";
 import { useTx } from "@/lib/i18n";
+import { AUTHOR_NAME, AUTHOR_URL } from "@/lib/site";
 import type { Lang } from "@/lib/types";
 import { Container, cx } from "./ui";
 
@@ -88,6 +89,13 @@ export function SiteFooter() {
             </p>
             <p className="mt-2 max-w-sm text-[0.95rem] text-sand">
               {tx("Open source under the MIT licence.", "MIT लाइसेंस के तहत ओपन सोर्स।", "MIT లైసెన్స్ కింద ఓపెన్ సోర్స్.", "MIT உரிமத்தின் கீழ் திறந்த மூலம்.", "MIT ಪರವಾನಗಿಯಡಿ ಮುಕ್ತ ಮೂಲ.")}
+            </p>
+            <p className="mt-2 max-w-sm text-[0.95rem] text-sand">
+              {tx("Designed and built by", "डिज़ाइन और निर्माण:", "రూపకల్పన, నిర్మాణం:", "வடிவமைத்து உருவாக்கியவர்:", "ವಿನ್ಯಾಸ ಮತ್ತು ನಿರ್ಮಾಣ:")}{" "}
+              <a href={AUTHOR_URL} target="_blank" rel="author noopener noreferrer" lang="en" className="font-bold text-paper underline decoration-aqua/50 underline-offset-4 hover:decoration-sun">
+                {AUTHOR_NAME}
+                <span className="sr-only"> (GitHub, {tx("opens in a new tab", "नए टैब में खुलता है", "కొత్త ట్యాబ్‌లో తెరుచుకుంటుంది", "புதிய தாவலில் திறக்கும்", "ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ")})</span>
+              </a>
             </p>
           </div>
           {columns.map((c) => (
